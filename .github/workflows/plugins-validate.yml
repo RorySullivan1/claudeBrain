@@ -50,6 +50,7 @@ jobs:
           python3 plugins/claudebrain/skills/token-optimizer/scripts/benchmark.py selfcheck
           python3 plugins/project-flow/hooks/probes/probe_fixes.py
           python3 plugins/asset-forge/hooks/probes/probe_fixes.py
+          python3 plugins/code-quality/hooks/probes/probe_fixes.py
           python3 plugins/project-flow/hooks/probes/probe_parallel_state.py
           python3 plugins/github-ops/skills/github-issues/probes/probe_issue_body.py
           python3 plugins/github-ops/skills/github-issues/probes/probe_epic_autoclose.py

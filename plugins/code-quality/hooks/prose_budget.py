@@ -101,6 +101,49 @@ def project_root() -> Path:
     return Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
 
 
+def _positive_int(value: object) -> bool:
+    """A usable cap. `bool` is excluded although Python counts it an int: `true` is not 1."""
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def read_source(path: Path) -> str:
+    """A file's text with any UTF-8 byte-order mark dropped; `ast` rejects U+FEFF as code."""
+    return path.read_text(encoding="utf-8-sig")
+
+
+def relative_to_project(path: Path, root: Path) -> str | None:
+    """`path` as a project-relative POSIX string, or None when it lies outside the project.
+
+    A relative path is taken from the project root, not from the hook's working directory.
+    The resolved forms are tried second because the harness may spell the project through a
+    symlink (macOS `/tmp` is `/private/tmp`) while the tool names the file by its real path.
+    """
+    if not path.is_absolute():
+        path = root / path
+    for candidate, base in ((path, root), (path.resolve(), root.resolve())):
+        try:
+            return candidate.relative_to(base).as_posix()
+        except ValueError:
+            continue
+    return None
+
+
+def in_scope(relative: str, budgets: Budgets) -> bool:
+    """Whether the gate would measure this project-relative path.
+
+    The hook asks this so it never reports a file `scan_tree` would skip: one under a
+    `SKIP_DIRS` folder, or outside the configured `include` roots. Only the parts below the
+    project root count, so a project that itself lives under `build/` is still measured.
+    """
+    parts = Path(relative).parts
+    if SKIP_DIRS & set(parts[:-1]):
+        return False
+    if not budgets.include:
+        return True
+    return any(parts[:len(base)] == base
+               for base in (Path(p).parts for p in budgets.include))
+
+
 def load_budgets(root: Path | None = None) -> Budgets | None:
     """Read the project's config, or return None when the project has not adopted this.
 
@@ -121,15 +164,15 @@ def load_budgets(root: Path | None = None) -> Budgets | None:
                        ("function", "function"), ("comment_run", "comment_run"),
                        ("attribute", "attribute")):
         value = raw.get(key)
-        if isinstance(value, int) and value > 0:
+        if _positive_int(value):
             budgets = replace(budgets, **{field: value})
 
     claude_md = raw.get("claude_md")
     if isinstance(claude_md, dict):
         lines_cap, chars_cap = claude_md.get("lines"), claude_md.get("chars")
-        if isinstance(lines_cap, int) and lines_cap > 0:
+        if _positive_int(lines_cap):
             budgets = replace(budgets, claude_md_lines=lines_cap)
-        if isinstance(chars_cap, int) and chars_cap > 0:
+        if _positive_int(chars_cap):
             budgets = replace(budgets, claude_md_chars=chars_cap)
 
     baseline: frozenset[str] = frozenset()
@@ -332,19 +375,19 @@ def scan_tree(root: Path | None = None, budgets: Budgets | None = None) -> list[
     for base in bases:
         if budgets.claude_md_lines or budgets.claude_md_chars:
             for path in sorted(base.rglob("CLAUDE.md")):
-                if SKIP_DIRS & set(path.parts):
+                if SKIP_DIRS & set(path.relative_to(root).parts):
                     continue
                 try:
-                    source = path.read_text(encoding="utf-8")
+                    source = read_source(path)
                 except (OSError, UnicodeDecodeError):
                     continue
                 findings.extend(scan_claude_md(source, path.relative_to(root).as_posix(), budgets))
         for suffix in _SCANNERS:
             for path in sorted(base.rglob(f"*{suffix}")):
-                if SKIP_DIRS & set(path.parts):
+                if SKIP_DIRS & set(path.relative_to(root).parts):
                     continue
                 try:
-                    source = path.read_text(encoding="utf-8")
+                    source = read_source(path)
                 except (OSError, UnicodeDecodeError):
                     continue
                 findings.extend(scan_source(source, path.relative_to(root).as_posix(), budgets))
@@ -362,11 +405,15 @@ def main() -> int:
         if budgets is None:
             return 0
         path = Path(file_path)
-        relative = path.relative_to(root).as_posix() if path.is_absolute() else path.as_posix()
+        if not path.is_absolute():
+            path = root / path
+        relative = relative_to_project(path, root)
+        if relative is None or not in_scope(relative, budgets):
+            return 0
         if path.name == "CLAUDE.md":
-            findings = scan_claude_md(path.read_text(encoding="utf-8"), relative, budgets)
+            findings = scan_claude_md(read_source(path), relative, budgets)
         elif path.suffix in _SCANNERS:
-            findings = scan_source(path.read_text(encoding="utf-8"), relative, budgets)
+            findings = scan_source(read_source(path), relative, budgets)
         else:
             return 0
     except Exception:
@@ -380,7 +427,10 @@ def main() -> int:
     if len(findings) > len(shown):
         lines.append(f"  ... and {len(findings) - len(shown)} more not listed")
     lines.append("  Trim to the scope's rule, or route the reasoning with knowledge-router.")
-    print("\n".join(lines))
+    # Plain stdout from a PostToolUse hook reaches only the transcript, never Claude;
+    # `additionalContext` is the channel that puts the note beside the tool result.
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                             "additionalContext": "\n".join(lines)}}))
     return 0
 
 
