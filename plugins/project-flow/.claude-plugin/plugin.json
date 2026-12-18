@@ -1,0 +1,15 @@
+{
+  "name": "project-flow",
+  "version": "0.1.0",
+  "description": "Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, and goal auditing.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "roadmap",
+    "versioning",
+    "verification",
+    "workflow"
+  ]
+}

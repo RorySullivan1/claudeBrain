@@ -1,0 +1,163 @@
+{
+  "name": "claudebrain",
+  "owner": {
+    "name": "RorySullivan1"
+  },
+  "metadata": {
+    "description": "claudeBrain: a core context plugin for Claude Code plus focused domain plugins."
+  },
+  "plugins": [
+    {
+      "name": "claudebrain",
+      "source": "./plugins/claudebrain",
+      "description": "Core context engine for Claude Code: durable session memory, knowledge routing, claim grounding, token and spend economy, and delegation to the right subagent.",
+      "keywords": [
+        "context",
+        "memory",
+        "tokens",
+        "knowledge",
+        "core"
+      ]
+    },
+    {
+      "name": "asset-forge",
+      "source": "./plugins/asset-forge",
+      "description": "Authoring kit for Claude Code assets: meta-skills for writing skills, agents and workflows, the /add-* scaffolders, and an asset-integrity guard.",
+      "keywords": [
+        "authoring",
+        "skills",
+        "agents",
+        "scaffolding"
+      ]
+    },
+    {
+      "name": "project-flow",
+      "source": "./plugins/project-flow",
+      "description": "Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, and goal auditing.",
+      "keywords": [
+        "roadmap",
+        "versioning",
+        "verification",
+        "workflow"
+      ]
+    },
+    {
+      "name": "github-ops",
+      "source": "./plugins/github-ops",
+      "description": "GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent.",
+      "keywords": [
+        "github",
+        "issues",
+        "pull-requests",
+        "releases"
+      ]
+    },
+    {
+      "name": "code-quality",
+      "source": "./plugins/code-quality",
+      "description": "Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook.",
+      "keywords": [
+        "standards",
+        "review",
+        "docstrings"
+      ]
+    },
+    {
+      "name": "python-dev",
+      "source": "./plugins/python-dev",
+      "description": "Python development, review, maintenance and deployment skills plus a senior Python developer agent.",
+      "keywords": [
+        "python",
+        "development",
+        "review",
+        "packaging"
+      ]
+    },
+    {
+      "name": "quant-finance",
+      "source": "./plugins/quant-finance",
+      "description": "Quantitative-finance Python: financial maths conventions, time-series hygiene, backtest validation, quant code review, and analyst agents.",
+      "keywords": [
+        "quant",
+        "finance",
+        "backtesting",
+        "pandas"
+      ]
+    },
+    {
+      "name": "vba-office",
+      "source": "./plugins/vba-office",
+      "description": "VBA for Excel, Word, Outlook and PowerPoint: development, object model, UserForms, data access, tests, add-ins, review and distribution.",
+      "keywords": [
+        "vba",
+        "excel",
+        "office",
+        "macros"
+      ]
+    },
+    {
+      "name": "vsto-office",
+      "source": "./plugins/vsto-office",
+      "description": "VSTO Office add-ins in C#/VB.NET: development, review, maintenance and ClickOnce/MSI distribution, plus a VSTO developer agent.",
+      "keywords": [
+        "vsto",
+        "csharp",
+        "office",
+        "add-in"
+      ]
+    },
+    {
+      "name": "power-platform",
+      "source": "./plugins/power-platform",
+      "description": "Power Apps canvas apps (pa-yaml, Power Fx, controls, design), SharePoint lists, Power BI DAX, Power Query M and Graph API, with developer and pre-paste review agents.",
+      "keywords": [
+        "power-apps",
+        "power-fx",
+        "sharepoint",
+        "power-bi"
+      ]
+    },
+    {
+      "name": "outlook-email",
+      "source": "./plugins/outlook-email",
+      "description": "HTML email that renders in classic Outlook: the rendering contract and an Outlook-safe email designer agent.",
+      "keywords": [
+        "outlook",
+        "email",
+        "html"
+      ]
+    },
+    {
+      "name": "brand-publishing",
+      "source": "./plugins/brand-publishing",
+      "description": "Brand identity to finished communication: branding, presentation design, and deck, one-pager, brochure, pamphlet and report builders.",
+      "keywords": [
+        "branding",
+        "presentation",
+        "design",
+        "documents"
+      ]
+    },
+    {
+      "name": "print-pdf",
+      "source": "./plugins/print-pdf",
+      "description": "Print-first HTML/CSS rendered to PDF with WeasyPrint, and a branded product factsheet template built on it.",
+      "keywords": [
+        "pdf",
+        "weasyprint",
+        "print",
+        "factsheet"
+      ]
+    },
+    {
+      "name": "tech-docs",
+      "source": "./plugins/tech-docs",
+      "description": "Developer-facing technical documentation and end-user guides.",
+      "keywords": [
+        "documentation",
+        "technical-writing",
+        "user-guides"
+      ]
+    }
+  ]
+}

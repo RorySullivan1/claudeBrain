@@ -1,18 +1,18 @@
 # MEMORY INDEX  ·  keep ≤ ~80 lines, ≤ ~200 chars per line
 
 ## State            (rewrite in place — current truth only, ≤ ~10 lines)
-- claudeBrain = a **factory**: `.claude/` authors meta-tooling; `example-project/` is the produced consumer. Inventory: its `CATALOG.md`, never here.
-- Families: Power Platform + canvas, VBA (9), VSTO, Python, quant, docs, branding→presentation, Outlook HTML, GitHub, print-PDF pair. Meta: *-authoring + `add-*`.
-- GitHub: `/epic`+`/issue` → issue templates (epics SEPARATE from roadmap); PR + issue templates in `.github/`; `installs.json` copies drift-checked.
-- Single-sourcing: operational assets canonical in `example-project/.claude/`; factory holds symlinks. `settings.json` + per-layer READMEs stay per-tree.
-- Hooks: `*.json` fragments compiled by `build-hooks.py` (drift-guarded); `git_guards.py` dispatcher; `catalog.py` → CATALOG.md; `asset_integrity.py` shape checks. Probes: `hooks/probes/`.
-- Verification, two altitudes: `claim-grounding`+`verify-claims` gate an ASSET's claims (ledger 154, all families); `establish-verification` + `context/verification-surface.md` gate a PROJECT's work.
-- Adoption: `init-project` — brief → `.claude/` by SELECTION (never copy-then-strip) → families from CATALOG → establish-verification → roadmap + ONE cursor (settled, not accidental).
-- Prose (#39): coding-standards scope table; `prose_budget.py` (opt-in, advisory); memory BUDGETS via `memory.py check`; skill-wins rule.
+- claudeBrain = a **plugin marketplace**: `.claude-plugin/marketplace.json` + 14 `plugins/<name>/`. Core `claudebrain` = context (memory, knowledge, grounding, tokens/spend, delegation).
+- Others: asset-forge (authoring), project-flow, github-ops, code-quality + 9 domain plugins (README table).
+- Plugins self-contained (no cross-plugin paths; `${CLAUDE_PLUGIN_ROOT}`); state stays in the project. Ledgers per plugin (154 rows).
+- Hooks: per-plugin `hooks.json`, all opt-in by presence (they fire in every enabling project).
+- Repo `.claude/` = settings (enables 4 plugins via github marketplace source) + memory + spend. `examples/consumer/` = sample adopter.
+- Checks: `claude plugin validate --strict` + offline probes (CI). `verify-claims` gates an ASSET; `establish-verification` a PROJECT.
+- Adoption: `init-project` — enable plugins by SELECTION, record exclusions, verify surfaces, roadmap + ONE cursor.
 - Memory: this INDEX (budgeted) + append-only `sessions/*.md`. Versions: `.meta/version` + `/version-set`/`/version-ship`; roadmap `.meta/roadmap/`.
 - Durable lesson: recurring defect = **verification steps that cannot verify** (inverted rules, plan-mode auditors, early-bound probes, fail-safes hiding failure). Check the check.
 
 ## Decisions        (append-only; supersede, never delete)
+- [2026-12-18] **Plugin marketplace** (user): core + 13 plugins; SUPERSEDES symlinks + hook fragments — sessions/2026-12-18-1806-plugin-marketplace-split.md
 - [2026-10-21] **A spend change is kept only past its noise floor with checks held** (#66) — sessions/2026-10-21-0400-epic-66-optimize-spend.md
 - [2026-10-21] **Spend review: a script ranks, a Haiku agent relays** (#62) — sessions/2026-10-21-0300-epic-62-spend-review.md
 - [2026-10-07] **Factory records its spend** (#61): `.claude/spend/log.jsonl`, upserted per `Stop` — sessions/2026-10-07-1845-epic-57-spend.md
@@ -45,6 +45,7 @@
   sessions/ARCHIVE-2026.md
 
 ## Threads          (open items; remove when closed)
+- **Plugin split:** domain agents still name old example paths; confirm hooks fire after merge; CI untested.
 - **AI-spend epics** #57 → #62 → #66: #57, #62 merged; #66 BUILT (#67–#69, PR open): benchmark +
   `optimize.py` + workflow. Gaps: `SessionEnd` on reclaim; Opus 5/Fable unreconciled.
 - **Print pair: page images never seen** — poppler absent, so `snapshot.py`'s rasterise + live
@@ -58,6 +59,7 @@
 - Possible future agent sibling: an orchestrator/coordinator.
 
 ## Log              (append-only pointers)
+- 2026-12-18 | 125 assets → 14 plugins; validate + probes green | sessions/2026-12-18-1806-plugin-marketplace-split.md
 - 2026-10-21 | Epic #66 built; real run kept python-developer on Haiku (-82%); ledger 148→154 | sessions/2026-10-21-0400-epic-66-optimize-spend.md
 - 2026-10-21 | Epic #62 built: levers (#63), audit + agent (#64), command (#65); ledger 133→148 | sessions/2026-10-21-0300-epic-62-spend-review.md
 - 2026-10-07 | Epic #57 built (usage.py, pricing, spend_record; ledger 112→133); #58 sources; #70 xlVizer |

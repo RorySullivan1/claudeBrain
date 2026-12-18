@@ -1,1 +1,0 @@
-../../example-project/.claude/commands/version-ship.md

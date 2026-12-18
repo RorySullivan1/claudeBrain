@@ -1,0 +1,15 @@
+{
+  "name": "power-platform",
+  "version": "0.1.0",
+  "description": "Power Apps canvas apps (pa-yaml, Power Fx, controls, design), SharePoint lists, Power BI DAX, Power Query M and Graph API, with developer and pre-paste review agents.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "power-apps",
+    "power-fx",
+    "sharepoint",
+    "power-bi"
+  ]
+}
