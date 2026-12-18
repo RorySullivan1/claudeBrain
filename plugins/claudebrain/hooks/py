@@ -15,4 +15,11 @@ if [ -z "$py" ]; then
   echo "claudebrain: no python3 or python on PATH; hook $script skipped" >&2
   exit 0
 fi
+# A moved or renamed script must not veto the call: Python exits 2 when it cannot open the
+# script, and exit 2 blocks the Read a PreToolUse hook matched, keeps a Stop hook from ending
+# the turn, and reports an error to Claude after every matched Bash call or edit.
+if [ ! -f "$root/$script" ]; then
+  echo "claudebrain: hook $script not found; skipped" >&2
+  exit 0
+fi
 exec "$py" "$root/$script" "$@"

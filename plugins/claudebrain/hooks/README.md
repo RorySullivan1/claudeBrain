@@ -6,7 +6,8 @@ nothing adds no output. Authoring rules for hooks: asset-forge's `guides/hooks.m
 
 Each hook runs through `hooks/py`, a small `sh` launcher that picks `python3` (macOS, Linux) or
 `python` (Windows, skipping the Microsoft Store `python3` stub). Shell-form hooks run under
-`/bin/sh`, or Git Bash on Windows. With no Python at all, the launcher exits 0 with a note.
+`/bin/sh`, or Git Bash on Windows. With no Python at all, or a hook script that has moved, the
+launcher exits 0 with a note: Python's own exit 2 would block a Read or keep a turn from ending.
 
 | Event (matcher) | Script | Effect | Opt-in marker |
 |---|---|---|---|

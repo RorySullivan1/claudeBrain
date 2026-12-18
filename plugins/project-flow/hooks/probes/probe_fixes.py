@@ -13,7 +13,8 @@ Every case runs the command that `hooks.json` wires (through the `hooks/py` laun
 - an INDEX that marks a version shipped while `.meta/version` is still in progress is drift;
 - SessionStart output stays bounded when the INDEX outgrows one screen, prints drift, and
   never prints a `<label>` placeholder as the active version;
-- no hook is wired to a bare `python`, which stock macOS lacks.
+- no hook is wired to a bare `python`, which stock macOS lacks, and a missing script exits 0
+  instead of 2 (which would block every Bash call).
 
 Every case not marked (control) fails on the code before its fix. The controls prove that a
 silent result is not just a broken hook.
@@ -141,24 +142,30 @@ def session_start(tmp: Path) -> dict:
     }
 
 
-def launcher() -> dict:
+def launcher(tmp: Path) -> dict:
     commands = [h["command"] for groups in HOOKS.values() for g in groups for h in g["hooks"]]
+    bare = tmp / "launcher"
+    bare.mkdir()
+    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}})
+    missing = wired("PreToolUse").replace("git_guards.py", "missing_hook.py")
+    gone = subprocess.run(missing, shell=True, input=payload, capture_output=True, text=True,
+                          env=dict(os.environ, CLAUDE_PROJECT_DIR=str(bare)), cwd=bare, timeout=60)
     return {"every hook runs through hooks/py, none through a bare `python`":
             all(c.startswith('sh "${CLAUDE_PLUGIN_ROOT}/hooks/py" ') for c in commands)
-            and shutil.which("sh") is not None}
+            and shutil.which("sh") is not None,
+            f"a missing hook script exits 0, not 2 (exit {gone.returncode})": gone.returncode == 0,
+            "the PreToolUse wiring on a bare project exits 0 (control)":
+            run("PreToolUse", bare, json.loads(payload)) == ""}
 
 
 def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        for fn in (push_detection, label_matching, goals_and_drift, session_start):
+        for fn in (push_detection, label_matching, goals_and_drift, session_start, launcher):
             for name, ok in fn(tmp).items():
                 print(f"{'PASS' if ok else 'FAIL'}  {fn.__name__}: {name}")
                 failed += not ok
-    for name, ok in launcher().items():
-        print(f"{'PASS' if ok else 'FAIL'}  launcher: {name}")
-        failed += not ok
     print(f"\n{failed} failed" if failed else "\nall passed")
     return 1 if failed else 0
 

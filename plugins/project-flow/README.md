@@ -41,7 +41,8 @@ adoption path for a new project: it enables plugins by selection.
 
 Every hook is advisory, fails safe (exit 0, no output, on any error) and is opt-in by
 presence. Each runs through `hooks/py`, a small `sh` launcher that picks `python3` (macOS,
-Linux) or `python` (Windows, skipping the Microsoft Store `python3` stub). `hooks/meta.py` is
+Linux) or `python` (Windows, skipping the Microsoft Store `python3` stub) and exits 0 if Python
+or the script is missing, so a moved script never blocks a Bash call. `hooks/meta.py` is
 the one parser the hooks share for `.meta/version`, the INDEX table and git commands.
 
 | Event (matcher) | Script | Effect | Opt-in marker |

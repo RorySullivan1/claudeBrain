@@ -87,3 +87,39 @@ Moved verbatim during index compactions; the session logs named in each line rem
   `references/contrast.py`, so the bar is COMPUTED and consumers point at it. Naming numbers here does
   not contradict #39's "no line counts in a standard" — a published external standard travels, a
   per-codebase cap does not — sessions/2026-09-03-wcag-aa-contrast-bar.md
+
+## Decisions relocated from INDEX.md on 2026-12-18 (budget pressure; all still binding)
+
+- [2026-09-15] **Print-to-PDF pair built** (`weasyprint-print-html` + `factsheet-template`): engine
+  skill + branded layer, split by change cadence. Renderer SWAPPABLE — `render_worker.py` is the only
+  file importing WeasyPrint. Three lessons generalize: (1) **a doc that IS a rule set must be
+  probe-backed and drift-checked**; (2) **a security flag that only warns is not a gate** —
+  `--strict-fetch` contained the fetch but the render finished, so `--fail-on-fetch-error` was added;
+  (3) **a realistic render is a good SCRATCH artifact and a poor repo fixture** — it found 3 defects
+  the small fixtures missed, but invented returns inside a factsheet template are the hazard the
+  compliance slots exist to prevent; trimmed 2026-09-16 to a same-footprint stand-in, round figures,
+  `_sample` marker. `print-qa` NOT built (phase 2) — sessions/2026-09-15-weasyprint-print-skills.md
+- [2026-08-29] PR #39 (prose-discipline port) merged; issues #40–#44 filed from findings —
+  sessions/2026-08-29-pr39-review-merge-issues.md
+- [2026-09-10] **Single-cursor state stays; the constraint is stated, not engineered away** (#51,
+  shipped in PR #53). Probed first (`example-project/.claude/hooks/probes/`, 4 controls PASSed) and the
+  filing was 2/3 wrong: `roadmap_guard` is ALREADY per-version (its `cursor` was dead code — removed),
+  worktrees have their own checkouts, and "append-only sections merge" is false — git has no notion of
+  append-only. Nothing is silently corrupted; collisions are LOUD merges preserving both sides. The real
+  constraint: the two hunks need OPPOSITE resolutions — append-only keep both; State rewrite from both,
+  NEVER take a side — sessions/2026-09-10-1131-epic-48-build.md
+
+## Log entries folded 2026-12-18 (verbatim)
+
+- 2026-09-10 | Epic #48 built (#49–#51, ledger 86→90) + shipped in PR #53; #52 stays open (human-gated) | sessions/2026-09-10-1131-epic-48-build.md
+- 2026-09-10 | Epic #48 filed; #47 UsedRange REFUTED | sessions/2026-09-10-epic-48-doctrine-vs-enforcement.md
+- 2026-09-03 | WCAG 2.2 AA contrast bar (#44, PR #46) | sessions/2026-09-03-wcag-aa-contrast-bar.md
+- 2026-08-29 | PR #39 merged; #40–#44 filed; #40 fixes + #41 INDEX compaction | sessions/2026-08-29-pr39-review-merge-issues.md
+- 2026-08-20 | Outlook HTML skill + designer agent; ledger 78→83 | sessions/2026-08-20-outlook-html-asset-pair.md
+- 2026-08-05 → 08-15 | taskmaster assimilation; xlflow → verification layer (PR #31) | sessions/2026-08-15-0100-xlflow-verification-layer-and-review.md
+
+## Threads closed by 2026-12-18
+
+- Plugin split: "CI untested" closed; plugins-validate.yml runs green on GitHub runners (main and every PR, #77–#80).
+- AI-spend epics: #66 closed with #67–#69; its two open questions moved to token-optimizer `references/usage-sources.md`.
+- Epic #48: shipped (PR #53; #48–#51 closed); the two unbuilt follow-ups stay as one thread line.
