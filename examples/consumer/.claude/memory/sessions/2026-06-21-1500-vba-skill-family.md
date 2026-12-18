@@ -8,7 +8,7 @@
 - Distilled them from the existing `context/vba-development.md` brief; matched
   the VSTO family's shape (clarify-first table → standards → recipes → "Watch Out";
   review uses severity-ordered Critical/Important/Minor).
-- Cross-linked descriptions: siblings defer to each other, and to VSTO-development
+- Cross-linked descriptions: siblings defer to each other, and to vsto-development
   for C#/VB.NET so the two Office stacks don't trigger-collide.
 - Regenerated `CATALOG.md` via `catalog.py`. Left `CLAUDE.md` untouched
   (its convention: don't enumerate assets, the catalog is the single source).

@@ -1,5 +1,5 @@
 ---
-name: VSTO-maintenance
+name: vsto-maintenance
 description: >-
   Fix VSTO add-ins that broke or got disabled: LoadBehavior, Event Viewer, Office updates,
   migrations. Use on "my add-in stopped working".

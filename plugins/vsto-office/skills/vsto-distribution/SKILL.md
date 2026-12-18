@@ -1,5 +1,5 @@
 ---
-name: VSTO-distribution
+name: vsto-distribution
 description: >-
   Deploy VSTO add-ins: ClickOnce, MSI/WiX, signing, prerequisites, registry, Group Policy,
   32/64-bit. Use on "how do I deploy" or an install failure.

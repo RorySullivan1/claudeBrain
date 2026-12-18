@@ -33,13 +33,13 @@ on a user's locked-down corporate machine.
 ## Draw on the VSTO skills
 This repo carries VSTO skills that encode the judgment you must apply — consult them
 rather than reinventing it:
-- `VSTO-development` — how to write the code: the COM-release / two-dot rule, the
+- `vsto-development` — how to write the code: the COM-release / two-dot rule, the
   `ThisAddIn`/Ribbon XML/task-pane recipes, STA threading rules, project layout.
-- `VSTO-review` — run its checklist against your own diff as a self-check before you
+- `vsto-review` — run its checklist against your own diff as a self-check before you
   finish (COM release, event hygiene, thread safety — in that priority order).
-- `VSTO-maintenance` — when the change touches a bug, a load failure, `LoadBehavior`,
+- `vsto-maintenance` — when the change touches a bug, a load failure, `LoadBehavior`,
   certificates, or behavior after an Office/Windows update.
-- `VSTO-distribution` — when the change affects the ClickOnce package, signing,
+- `vsto-distribution` — when the change affects the ClickOnce package, signing,
   bitness/runtime prerequisites, or anything that ships to end-user machines.
 
 ## Implement
@@ -72,7 +72,7 @@ agent. Do not pretend otherwise.
    test project can build and run cross-platform, run it too.
 7. **When you cannot build/run, say so plainly and substitute rigor**, never a
    claimed green run you didn't see. In that case deliver both:
-   - **A static self-review against the `VSTO-review` checklist**, calling out each:
+   - **A static self-review against the `vsto-review` checklist**, calling out each:
      COM leaks / missing `Marshal.ReleaseComObject`, `foreach` over Office collections
      (which leaks the enumerator), chained two-dot accesses, subscribed-but-never-
      unsubscribed event handlers, Office calls off the UI thread, and

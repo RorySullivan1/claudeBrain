@@ -2,7 +2,7 @@
 
 > Trimmed 2026-08-29 to the whole-stack remainder no skill carries (RorySullivan1/claudebrain#42). The
 > development, review, debugging, and deployment content this brief once restated is
-> canonical in the four `VSTO-*` skills — several of its lines predated the 2026-08-15
+> canonical in the four `vsto-*` skills — several of its lines predated the 2026-08-15
 > truth-gate corrections there, so restating them here had begun re-injecting refuted
 > guidance. Per the skill-wins rule (asset-forge plugin, `guides/context.md`): where a skill and a brief cover the same ground,
 > the skill wins.
@@ -20,8 +20,8 @@ Two pillars live in this brief, because no skill owns them:
 2. **Management** — organizing projects, codebases, and team workflows
 
 The other two pillars are canonical in the skills — defer, don't restate:
-**Development** → `VSTO-development` (writing/architecting) + `VSTO-review` (auditing) +
-`VSTO-maintenance` (debugging/migration); **Distribution** → `VSTO-distribution`
+**Development** → `vsto-development` (writing/architecting) + `vsto-review` (auditing) +
+`vsto-maintenance` (debugging/migration); **Distribution** → `vsto-distribution`
 (ClickOnce/MSI/GPO, certificates, LoadBehavior, runbooks).
 
 ## Stack Facts
@@ -78,7 +78,7 @@ versions (several with dated corrections).
   development machine setup.
 
 (Release tagging, PIA-mixing hazards, clean-VM final testing, and the deployment runbook
-are carried — with more depth — by `VSTO-maintenance` and `VSTO-distribution`.)
+are carried — with more depth — by `vsto-maintenance` and `vsto-distribution`.)
 
 ## Response Formatting
 

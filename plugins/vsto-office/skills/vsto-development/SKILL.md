@@ -1,5 +1,5 @@
 ---
-name: VSTO-development
+name: vsto-development
 description: >-
   Write and debug VSTO Office add-ins in C# or VB.NET: Ribbon, task panes, object model, COM
   interop, events. Use on "write me" or "how do I" for add-ins.

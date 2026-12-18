@@ -26,18 +26,19 @@ adopted nothing adds no output; `.claude/memory/`, `.claude/context/INDEX.md`,
 
 ## Agents
 
-- `claudebrain:spend-auditor` — Reviews what Claude Code sessions actually spent and returns a short, ranked list of the changes that would cut it, each tied to measured numbers and a groun…
-- `claudebrain:token-manager` — Delegate verbose or high-volume operations here so the bulk stays out of the main conversation and only a tight summary returns
+- `claudebrain:spend-auditor` (model: `haiku`) — Reviews what Claude Code sessions actually spent and returns a short, ranked list of the changes that would cut it, each tied to measured numbers and a groun…
+- `claudebrain:token-manager` (model: `haiku`) — Delegate verbose or high-volume operations here so the bulk stays out of the main conversation and only a tight summary returns
 
 ## Commands
 
 - `/reindex` — Regenerate .claude/CATALOG.md — the on-demand inventory of this project's own skills, agents, commands, and workflows
 - `/spend-audit` — Review what Claude Code sessions spent and get a ranked list of changes that would cut it — dispatches the read-only spend-auditor agent and relays its cappe…
+- `/verify-claims` — Check an asset's factual claims about external systems before shipping: tier, cite and correct each, and record the verdicts in its ledger. Runs `workflows/verify-claims.md`.
 
 ## Workflows (prose, run by name)
 
 - `workflows/optimize-spend.md`
-- `workflows/verify-claims.md`
+- `workflows/verify-claims.md` (run by `/verify-claims`)
 
 ## Hooks
 

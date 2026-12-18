@@ -82,5 +82,5 @@ hook reports any `.claude/settings.json` in a marketplace repo whose set overflo
 ## Adopting in a project
 
 Enable plugins in the project's `.claude/settings.json`; see `examples/consumer/.claude/settings.json`.
-project-flow's `init-project` workflow walks a new project through it: enable the core, select
+project-flow's `/init-project` command (the `init-project` workflow) walks a new project through it: enable the core, select
 domain plugins and record the exclusions, establish verification, seed a roadmap.

@@ -14,14 +14,14 @@ brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/con
 
 ## Skills
 
-- `VSTO-development` — Write and debug VSTO Office add-ins in C# or VB.NET: Ribbon, task panes, object model, COM interop, events
-- `VSTO-distribution` — Deploy VSTO add-ins: ClickOnce, MSI/WiX, signing, prerequisites, registry, Group Policy, 32/64-bit
-- `VSTO-maintenance` — Fix VSTO add-ins that broke or got disabled: LoadBehavior, Event Viewer, Office updates, migrations
-- `VSTO-review` — Review VSTO C# or VB.NET add-in code for COM release, event hygiene and threading first
+- `vsto-development` — Write and debug VSTO Office add-ins in C# or VB.NET: Ribbon, task panes, object model, COM interop, events
+- `vsto-distribution` — Deploy VSTO add-ins: ClickOnce, MSI/WiX, signing, prerequisites, registry, Group Policy, 32/64-bit
+- `vsto-maintenance` — Fix VSTO add-ins that broke or got disabled: LoadBehavior, Event Viewer, Office updates, migrations
+- `vsto-review` — Review VSTO C# or VB.NET add-in code for COM release, event hygiene and threading first
 
 ## Agents
 
-- `vsto-office:vsto-developer` — Senior C#/.NET VSTO engineer for this repo's Excel add-in (`src/AddIn/`)
+- `vsto-office:vsto-developer` (model: `sonnet`) — Senior C#/.NET VSTO engineer for this repo's Excel add-in (`src/AddIn/`)
 
 ## References
 
