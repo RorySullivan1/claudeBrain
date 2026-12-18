@@ -1,16 +1,8 @@
 ---
 name: context-vs-skill
-description: >
-  Decide WHERE a piece of durable knowledge belongs: a triggered skill, a passive
-  context doc, CLAUDE.md, or a reference note. Use whenever you're authoring or
-  curating factory assets and must place guidance — "should this be a skill or a
-  context doc", "where does this knowledge go", "skill vs context", "is this a brief
-  or a skill", "we have the same guidance in two places", "this overlaps an existing
-  skill", or you're about to write a how-to into a context brief (or facts into a
-  skill). Resolves duplication where a context brief and a skill teach the same
-  thing. This is the focused skill-vs-context placement call; defer the broader
-  routing across memory/CLAUDE.md/notes to knowledge-router, and the mechanics of
-  writing a SKILL.md to skill-authoring.
+description: >-
+  Decide whether guidance belongs in a skill, a context doc, CLAUDE.md or a reference note, and
+  fix duplicates. Use on "skill or context?", "this overlaps".
 ---
 
 # Context vs Skill

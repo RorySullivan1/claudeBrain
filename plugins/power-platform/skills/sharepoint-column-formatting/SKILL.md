@@ -1,12 +1,8 @@
 ---
 name: sharepoint-column-formatting
-description: >
-  SharePoint column and view formatting: the declarative JSON (elmType, txtContent, style,
-  expressions) that styles list cells and rows without code. Trigger on "format a SharePoint
-  column", "column formatting JSON", "view formatting", "color code status", "data bar", "status
-  pill", "conditional formatting in a list", "button that launches a Flow", "rowFormatter",
-  "customRowAction", "@currentField", or formatter JSON that won't render. HtmlText in a Power
-  App is power-apps-components.
+description: >-
+  SharePoint column and view formatting JSON: status pills, data bars, conditional colours, Flow
+  buttons. Use on "format a SharePoint column".
 ---
 
 # SharePoint Column & View Formatting Skill

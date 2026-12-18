@@ -16,11 +16,14 @@ payload on stdin, `CLAUDE_PROJECT_DIR` set) against a planted project:
 - the hook runs through `hooks/py`, never a bare `python` (stock macOS has none), and a
   missing script exits 0 instead of 2;
 - skill descriptions fit the listing: an entry past 1,536 chars (`when_to_use` included), a
-  `description` past 1,024, and a directory whose listing passes 8,000 chars are reported.
+  `description` past 1,024, and a directory whose listing passes 8,000 chars are reported;
+- the listing is shared, so a project's `.claude/settings.json` is measured over every plugin it
+  enables that a marketplace in the tree holds, with entries named `plugin:name` the way Claude
+  Code lists them.
 
 Every case not marked (control) fails on the hook it was added against: 0.1.0 for the first
-four groups, 0.2.0 for the listing group. The controls prove that a silent
-result is not just a broken hook; one runs the hook over this repository's real tree.
+four groups, 0.2.0 for the listing group, 0.3.1 for the enabled-set group. The controls prove that
+a silent result is not just a broken hook; one runs the hook over this repository's real tree.
 """
 from __future__ import annotations
 
@@ -149,7 +152,7 @@ def launcher(tmp: Path) -> dict:
                 for h in commands) and shutil.which("sh") is not None,
         f"a missing hook script exits 0, not 2 (exit {code})": code == 0,
         "project with no assets is silent (control)": guard(bare) == "",
-        "this repository's real tree is clean (control)": guard(REPO) == "",
+        "this repository's real tree is clean, its enabled sets included (control)": guard(REPO) == "",
     }
 
 
@@ -186,11 +189,55 @@ def listing(tmp: Path) -> dict:
     }
 
 
+def enabled_set(tmp: Path) -> dict:
+    """A marketplace tree with plugins of 7 skills x 600 chars (~4.3k each, under 8,000 alone)
+    and consumer projects that enable a set of them."""
+    def market(name: str, plugins: dict[str, int]) -> Path:
+        root = tmp / name
+        entries = []
+        for plugin, n in plugins.items():
+            base = root / "plugins" / plugin
+            write(base / ".claude-plugin" / "plugin.json", json.dumps({"name": plugin, "version": "1.0.0"}))
+            for i in range(n):
+                skill(base, f"{plugin}-s{i}", f"name: {plugin}-s{i}\ndescription: " + "d" * 600, base=".")
+            entries.append({"name": plugin, "source": f"./plugins/{plugin}"})
+        write(root / ".claude-plugin" / "marketplace.json", json.dumps({"name": "mkt", "plugins": entries}))
+        return root
+
+    def consumer(root: Path, enabled: dict[str, bool]) -> None:
+        write(root / "examples" / "app" / ".claude" / "settings.json",
+              json.dumps({"enabledPlugins": {f"{k}@mkt": v for k, v in enabled.items()}}))
+
+    pair = market("set-pair", {"alpha": 7, "beta": 7})
+    consumer(pair, {"alpha": True, "beta": True})
+    off = market("set-off", {"alpha": 7, "beta": 7})
+    consumer(off, {"alpha": True, "beta": False})
+    elsewhere = market("set-elsewhere", {"alpha": 7})
+    consumer(elsewhere, {"alpha": True, "remote": True})
+    # 10 skills x 780 chars: 7,820 by the 0.3.1 count (name + text), 8,059 as Claude Code lists
+    # them (`- prefixed-plugin-name:s0: ...`, one per line).
+    prefix = tmp / "set-prefix"
+    base = prefix / "plugins" / "a-long-plugin-name"
+    write(base / ".claude-plugin" / "plugin.json", json.dumps({"name": "a-long-plugin-name"}))
+    for i in range(10):
+        skill(base, f"s{i}", f"name: s{i}\ndescription: " + "d" * 780, base=".")
+    msg = guard(pair)
+    return {
+        "two plugins that each fit are reported together": "enables 2 plugins" in msg
+        and "8,000" in msg,
+        "the report gives how many skills lose descriptions": "lose their descriptions" in msg,
+        "plugin entries count as `plugin:name` lines": "list 8," in guard(prefix),
+        "a disabled plugin is not counted (control)": guard(off) == "",
+        "a plugin the tree doesn't hold is skipped (control)": guard(elsewhere) == "",
+    }
+
+
 def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        for fn in (commit_detection, frontmatter, plugin_citations, launcher, listing):
+        for fn in (commit_detection, frontmatter, plugin_citations, launcher, listing,
+                   enabled_set):
             for name, ok in fn(tmp).items():
                 print(f"{'PASS' if ok else 'FAIL'}  {fn.__name__}: {name}")
                 failed += not ok

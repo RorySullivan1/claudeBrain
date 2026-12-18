@@ -32,3 +32,18 @@ controls passed; 0.2.0 had no length check at all.
 
 The repo-tree control now also proves every shipped description fits: it failed until the
 descriptions were trimmed (67,315 → 37,724 chars across 67 skills; the longest is now 788).
+
+## Run log — 2026-12-18 (0.3.1 → 0.4.0)
+
+New `enabled_set` group: the listing budget is shared by every plugin a project enables, but
+0.3.1 measured each plugin alone, and counted a skill as name + description where Claude Code
+lists `- plugin:name: description`. Against 0.3.1: all 3 new cases failed, both new controls
+passed.
+
+| Gap in 0.3.1 | Effect |
+|---|---|
+| No enabled-set check | `examples/consumer`'s 9 plugins list 22,647 chars together (283% of 8,000) and this repo's own 4 list 12,571 (157%), while every plugin passed alone. |
+| Bare skill names | Each entry's `plugin:` prefix and line framing went uncounted, about 25 chars an entry. |
+
+The repo-tree control now covers both sets too: it failed until every description was trimmed to
+about 140 characters (consumer set 22,647 → 7,171 chars, this repo's 12,571 → 4,897).

@@ -1,12 +1,8 @@
 ---
 name: quant-code-review
 description: >-
-  Review quantitative-finance Python for what generic review misses: float precision and
-  cancellation, look-ahead and survivorship bias, RNG seeding and reproducibility, units and
-  sign conventions, vectorization and statistical soundness. Trigger on "review this quant
-  code", "is this backtest valid", "why are my numbers off", "check this pricing / risk code",
-  "is this reproducible", or numerical-finance code pasted with a question. Ordinary bugs,
-  security and style are python-review.
+  Review quant Python for precision, look-ahead and survivorship bias, seeding, units and signs.
+  Use on "review this quant code", "why are my numbers off".
 ---
 
 # Quant Code Review

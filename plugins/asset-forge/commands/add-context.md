@@ -1,5 +1,6 @@
 ---
-description: Scaffold a new context doc (.claude/context/<name>.md) — a whole-stack brief or a reference note.
+description: >-
+  Scaffold a new context doc (.claude/context/<name>.md): a brief or a reference note.
 argument-hint: <context-name|topic> [plugin name or project path] [— what it documents]
 ---
 

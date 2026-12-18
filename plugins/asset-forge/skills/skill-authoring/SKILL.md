@@ -1,12 +1,8 @@
 ---
 name: skill-authoring
-description: >
-  Author Claude Code skills (.claude/skills/[name]/SKILL.md): whether a task warrants a skill
-  rather than an agent, command, context brief or hook, a description that triggers reliably,
-  naming that matches the folder, and a body that teaches Claude how to think. Trigger on "write
-  a skill", "create a skill", "author a SKILL.md", "skill frontmatter", "fix my skill's
-  description", "why isn't my skill triggering", "is this a skill or an agent". Agents are
-  agent-authoring.
+description: >-
+  Author Claude Code skills (SKILL.md): whether to use one, a description that triggers, naming
+  and body. Use on "write a skill", "why isn't my skill triggering".
 ---
 
 # Skill Authoring
@@ -104,31 +100,30 @@ The body is markdown with no fixed schema, but the **best skills converge on a s
 ## Writing the `description` (the part that matters most)
 
 This single field decides whether the skill is ever loaded. Write it for *triggering*,
-not for documentation. The repo's strongest descriptions (see `vba-review`,
-`python-development`, `skill-distiller`) all do the same things:
+not for documentation, and write it short: every enabled skill's description shares one
+listing budget (8,000 characters on a 200k-token model, for every plugin a project enables
+at once), and past it Claude Code lists the least-used skills by name alone. Aim for about
+150 characters; this repo's descriptions average 140. The shape, from `vba-review`:
 
-- **Lead with what it is, in one clause.** "Expert VBA code reviewer for Excel/Word/
-  Outlook/PowerPoint macros…" — identity first, so a match is obvious.
-- **Add an explicit "use when…" with concrete scenarios.** Spell out the situations:
-  "whenever the user pastes VBA and asks for a review, audit, or help improving it."
-  Generic intent under-fires; concrete scenarios fire.
-- **List trigger phrases and synonyms.** Quote the things a user actually says —
-  "what's wrong with this macro", "is this correct", "why is this slow". Cover the
-  phrasings that *don't* contain the obvious keyword, too: `python-development` triggers
-  on "implement" / "I need code that" even without the word "Python"; `skill-distiller`
-  fires even when the user never says "skill".
-- **Name the implicit-trigger case.** If the skill should fire on a *signal* rather than
-  a keyword ("a freshly-derived reusable procedure is the signal"), say so — otherwise
-  it only fires when explicitly invoked.
-- **Draw the boundary lines.** End with deferral/collision clauses that keep it from
-  fighting its neighbors: "For C#/VB.NET Office add-ins use VSTO-review instead; to
-  author the tests a review asks for, use vba-code-test-writing." A crisp boundary is
-  what stops two adjacent skills from both under-firing. Every authoring skill in this
-  repo ends this way ("For authoring skills use skill-authoring; this skill is only
-  about agent definitions").
+> Review VBA macros and add-ins for correctness, error handling and performance. Use on
+> pasted VBA with "what's wrong", "check this", "why is this slow".
 
-If a skill never triggers, the description is too generic or collides with a sibling —
-sharpen the use case and tighten the boundary before touching the body.
+- **Lead with what it is, in one clause.** Identity first, with the nouns a match needs
+  (language, artifact, tool), so the fit is obvious.
+- **Then "Use on" two or three phrasings a user actually says.** Pick the ones that
+  *don't* contain the obvious keyword, or that separate this skill from a sibling:
+  `python-review` names "pasted Python with a question"; `vba-maintenance` names
+  "my macro stopped working".
+- **Name an implicit signal only if the skill must fire without a keyword**, in a few
+  words ("or any HTML-to-PDF work").
+- **Boundaries go in the body, not the description.** Sibling deferrals ("new code is
+  python-development") cost 40 to 80 characters each; put them in a `**Routes to:**` line
+  and the body. Keep one in the description only when two siblings would otherwise both
+  fire on the same words.
+
+If a skill never triggers, the description lacks the words users say or collides with a
+sibling: swap in sharper trigger phrases before lengthening it, and check the set with
+claudebrain's `hooks/listing_budget.py report`.
 
 ## Naming and the folder rule
 
@@ -201,9 +196,9 @@ to trust. Pair it with `claim-grounding` to tier and date the claims themselves.
 
 - [ ] Cleared the fold-first gates: significant, and net-new (not an extension of an existing skill).
 - [ ] `name` is unique, kebab-case, and **equals the folder name**.
-- [ ] `description` leads with identity, has a concrete "use when…", lists trigger phrases/synonyms.
+- [ ] `description` is about 150 characters: identity, then "Use on" two or three real phrasings.
 - [ ] `description` names the implicit-trigger signal if the skill should fire without a keyword.
-- [ ] `description` draws boundary/deferral lines against neighboring skills.
+- [ ] Boundaries against neighboring skills are in the body (`**Routes to:**`), not the description.
 - [ ] Body teaches behavior: principles, a method, worked examples, a "Watch Out".
 - [ ] Reference-only material is in a sidecar/context brief, not padding the body.
 - [ ] Tested: a realistic request actually loads the skill, and adjacent requests don't mis-route.
@@ -236,10 +231,8 @@ Run both on anything that carries external-system claims.
 ```markdown
 ---
 name: <kebab-case-name>            # unique; MUST equal the folder name
-description: >
-  <One-clause identity.> Use this skill whenever <concrete use-when scenarios>.
-  Trigger on phrases like "<phrase>", "<synonym>", or <implicit signal>.
-  <Boundary line: defer X to skill Y; for Z use W — this skill is only about …>.
+description: >-
+  <One-clause identity.> Use on "<phrase>", "<synonym>", or <implicit signal>.
 ---
 
 # <Title>

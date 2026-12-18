@@ -1,5 +1,6 @@
 ---
-description: Scaffold a new subagent (.claude/agents/<name>.md) following the agent-authoring conventions.
+description: >-
+  Scaffold a new subagent (.claude/agents/<name>.md) per agent-authoring.
 argument-hint: <agent-name> [plugin name or project path] [— one-line purpose]
 ---
 

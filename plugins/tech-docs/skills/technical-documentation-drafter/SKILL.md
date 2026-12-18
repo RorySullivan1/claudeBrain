@@ -1,14 +1,8 @@
 ---
 name: technical-documentation-drafter
-description: >
-  Write developer-facing documentation for engineers contributing to a codebase: architecture
-  overviews, setup guides, code conventions, contribution and PR workflows, API and module
-  references, release and deployment runbooks. Trigger on "write a CONTRIBUTING guide", "draft
-  developer docs", "document the architecture", "setup instructions for devs", "API reference",
-  "code style guide", "branching conventions", "deployment runbook", "onboard new engineers to
-  this repo", or a shared codebase with a request for contributor docs. Delivers a multi-file
-  Markdown `docs/` folder with an index unless asked otherwise. End-user guides are
-  user-guide-drafter.
+description: >-
+  Write developer docs: architecture, setup, conventions, CONTRIBUTING, API references,
+  runbooks. Use on "draft developer docs", "document the architecture".
 ---
 
 # Technical Documentation Drafter

@@ -7,17 +7,17 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install vsto-office@claudebrain
 ```
 
-**Always-on context cost:** ~859 tokens per session (`claude plugin details vsto-office@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~301 tokens per session (`claude plugin details vsto-office@claudebrain`). Skills and agents add more only when they fire.
 
 `references/vsto-project-instructions.md` is the whole-stack VSTO teaching and management
 brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/context/`.
 
 ## Skills
 
-- `VSTO-development` — Expert VSTO (Visual Studio Tools for Office) development assistant for writing, architecting, and debugging Office add-ins in C# or VB.NET
-- `VSTO-distribution` — Expert VSTO deployment and distribution specialist for Office add-ins
-- `VSTO-maintenance` — Expert VSTO add-in maintenance, troubleshooting, and lifecycle management specialist
-- `VSTO-review` — Expert VSTO code reviewer for Office add-ins written in C# or VB.NET
+- `VSTO-development` — Write and debug VSTO Office add-ins in C# or VB.NET: Ribbon, task panes, object model, COM interop, events
+- `VSTO-distribution` — Deploy VSTO add-ins: ClickOnce, MSI/WiX, signing, prerequisites, registry, Group Policy, 32/64-bit
+- `VSTO-maintenance` — Fix VSTO add-ins that broke or got disabled: LoadBehavior, Event Viewer, Office updates, migrations
+- `VSTO-review` — Review VSTO C# or VB.NET add-in code for COM release, event hygiene and threading first
 
 ## Agents
 

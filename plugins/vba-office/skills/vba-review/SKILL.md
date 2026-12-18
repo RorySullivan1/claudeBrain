@@ -1,14 +1,8 @@
 ---
 name: vba-review
-description: >
-  Review VBA macros and add-ins (Excel, Word, Outlook, PowerPoint). Use whenever the user pastes
-  VBA and asks for a review, audit, or help improving it, or reports a bug, slow macro, wrong
-  UDF result or odd Office behaviour with VBA as context, even without the word "review":
-  "what's wrong with this macro", "check this VBA", "is this correct", "why is this slow".
-  Correctness before style: Option Explicit, declarations, error handling, range/array
-  performance, application state, and how to verify a fix inside the host. For C#/VB.NET Office
-  add-ins use VSTO-review instead; to author the tests a review asks for, use
-  vba-code-test-writing.
+description: >-
+  Review VBA macros and add-ins for correctness, error handling and performance. Use on pasted
+  VBA with "what's wrong", "check this", "why is this slow".
 ---
 
 # VBA Code Review Skill

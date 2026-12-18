@@ -1,6 +1,8 @@
 ---
 name: python-development
-description: Expert Python development for new code — writing modules, functions, classes, scripts, APIs, and features from scratch. Use this skill whenever the user asks to write, build, implement, scaffold, or create Python code, including new functions, classes, modules, packages, CLI tools, web endpoints, data pipelines, or full applications. Trigger on phrases like "write a Python function", "build a script", "implement", "create a class for", "I need code that", or any greenfield Python work. Also trigger when the user wants to add a new feature to an existing Python codebase, even if they don't say "Python" explicitly — if the file is .py or the project context is Python, use this skill.
+description: >-
+  Write new Python: functions, classes, modules, scripts, CLIs, APIs, features. Use on "write a
+  Python function", "build a script", "implement" in a .py project.
 ---
 
 # Python Development

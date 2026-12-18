@@ -1,11 +1,8 @@
 ---
 name: powerapp-canvas-development
-description: >
-  Author canvas-app source in pa-yaml v3.0: the file structure and the Power Fx inside it.
-  Trigger on writing or fixing a `.pa.yaml`: "add a screen", "what goes in the App section",
-  "declare a data source", "why won't this YAML parse", "where does EditorState go", "write the
-  OnSelect", "Studio rejects this formula", "expecting an identifier name". Which control is
-  powerapp-canvas-controls; layout is powerapp-canvas-design.
+description: >-
+  Author canvas-app source in pa-yaml v3.0 and its Power Fx. Use on writing or fixing a
+  .pa.yaml: "add a screen", "why won't this YAML parse".
 ---
 
 # Canvas Development — pa-yaml v3.0 and the Power Fx inside it

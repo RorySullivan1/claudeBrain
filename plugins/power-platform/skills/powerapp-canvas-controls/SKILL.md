@@ -1,12 +1,8 @@
 ---
 name: powerapp-canvas-controls
-description: >
-  Grounded catalogue of canvas-app YAML controls: which `Control:` tokens, `Variant:` values,
-  enum members and output properties really exist. Use whenever a control is chosen, added or
-  swapped, and before writing any new control into authored source; one ungrounded token fails
-  the whole paste. Trigger on "which control should I use", "token for a dropdown / container",
-  "is Icon.Table real", "what does a combobox return", "convert to a modern control", "the paste
-  failed on this control".
+description: >-
+  Grounded catalogue of canvas YAML controls: real Control tokens, variants and outputs. Use
+  before writing any control, or on "which control should I use".
 ---
 
 # Canvas Controls — the grounded catalogue

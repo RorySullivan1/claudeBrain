@@ -1,13 +1,8 @@
 ---
 name: weasyprint-print-html
-description: >
-  Author HTML and CSS that WeasyPrint renders to PDF: print-first markup, paged-media CSS, and
-  the render → rasterize → inspect → fix loop, for factsheets, reports, statements, invoices,
-  certificates or any HTML-to-PDF pipeline. Trigger on WeasyPrint, `@page`, print CSS,
-  `break-inside`, running headers, `counter(page)`, `pdftoppm`, `pdffonts`, PDF/A, embedded
-  fonts, "the table splits across pages", "the heading is stranded", "the PDF differs on the
-  server", "this renders blank", "the font is wrong", or a PDF, report or printable built from
-  HTML even without naming WeasyPrint. The branded factsheet itself is `factsheet-template`.
+description: >-
+  Author HTML and CSS that WeasyPrint renders to PDF: @page, print CSS, page breaks, fonts, the
+  render-inspect loop. Use on any HTML-to-PDF work.
 ---
 
 # WeasyPrint print HTML

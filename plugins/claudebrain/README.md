@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install claudebrain@claudebrain
 ```
 
-**Always-on context cost:** ~1,290 tokens per session (`claude plugin details claudebrain@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~615 tokens per session (`claude plugin details claudebrain@claudebrain`). Skills and agents add more only when they fire.
 
 The core of the marketplace: what Claude remembers across sessions, what it loads into
 context and when, which agent it delegates to, whether the facts it writes are grounded, and
@@ -17,12 +17,12 @@ adopted nothing adds no output; `.claude/memory/`, `.claude/context/INDEX.md`,
 
 ## Skills
 
-- `agent-finder` — Find and delegate to the optimal Claude Code subagent(s) for a task instead of defaulting to general-purpose or doing everything in the main thread
-- `claim-grounding` — Establish whether a factual claim is true and record the judgment so it isn't re-litigated or eroded
-- `knowledge-router` — When durable, reusable knowledge surfaces in a conversation — a concept, a key fact, a domain or system model, a decision, a procedure, a hard-won codebase i…
-- `session-memory` — Persist and recall project state across Claude Code sessions via a .claude/memory/ directory — a small auto-loaded INDEX.md plus append-only timestamped logs…
-- `skill-distiller` — Spot reusable know-how produced during a plan or conversation and decide whether to promote it into a new skill
-- `token-optimizer` — Keep a Claude Code session token-efficient by deciding where work runs before it floods the main context, and by triaging context when a session gets heavy
+- `agent-finder` — Pick and delegate to the right subagent instead of general-purpose or the main thread
+- `claim-grounding` — Check whether a factual claim about an external system is true and record the verdict
+- `knowledge-router` — Decide where durable knowledge lives: skill, memory, CLAUDE.md, reference note or docstring
+- `session-memory` — Project memory across sessions in .claude/memory/ (INDEX.md plus session logs)
+- `skill-distiller` — Decide whether a reusable procedure from a plan or conversation should become a skill, after a significance and redundancy check
+- `token-optimizer` — Keep a session token-efficient: route bulk reads, logs and test runs off the main context, slice reads, triage a heavy session
 
 ## Agents
 
@@ -41,9 +41,9 @@ adopted nothing adds no output; `.claude/memory/`, `.claude/context/INDEX.md`,
 
 ## Hooks
 
-Memory lifecycle, context index, catalog freshness, read guard, bash-output filter, plan nudge and spend recording. Details: `hooks/README.md`.
+Memory lifecycle, context index, catalog freshness, skill listing budget, read guard, bash-output filter, plan nudge and spend recording. Details: `hooks/README.md`.
 
-Measured impact (`python3 benchmarks/impact.py`): about 100 ms of hooks at session start, about 100 ms per prompt, and 20–35 ms per tool call. The Bash filter cuts a 5,000-line output from about 26k tokens to under 700, and the Read guard keeps a 370 KB log to its first 1,500 lines.
+Measured impact (`python3 benchmarks/impact.py`): about 190 ms of hooks at session start (about 50 of it the listing-budget check), about 100 ms per prompt, and 20–35 ms per tool call. The Bash filter cuts a 5,000-line output from about 26k tokens to under 700, and the Read guard keeps a 370 KB log to its first 1,500 lines.
 
 ## Claim ledger
 

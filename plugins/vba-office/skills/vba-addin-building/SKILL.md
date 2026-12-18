@@ -1,13 +1,8 @@
 ---
 name: vba-addin-building
-description: >
-  Build distributable Office VBA add-ins (.xlam, .ppam, .otm, Word .dotm) from plain-text
-  .bas/.cls/.frm source by COM-driving Office: import modules, inject document-module and ribbon
-  customUI code, rebuild UserForms (.frx, MSForms version), share modules across hosts, re-seal
-  the OpenXML container. Trigger on "build the add-in from source", "compile my .bas files into
-  an .xlam", "Git-friendly VBA build", "inject the ribbon XML", "round-trip export my modules",
-  "rebuild the .frx", "why won't my .frm import", VBComponents.Import failures, HRESULT
-  0x800AEA9D, or the .pptm→.ppam content-type step. Signing and deployment are vba-distribution.
+description: >-
+  Build Office VBA add-ins (.xlam, .ppam, .dotm) from .bas/.cls/.frm source over COM, with
+  ribbon XML and UserForms. Use on "build the add-in from source".
 ---
 
 # VBA Add-in Building Skill

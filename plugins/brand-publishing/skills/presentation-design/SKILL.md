@@ -1,13 +1,8 @@
 ---
 name: presentation-design
-description: >
-  Visual design and copy for one communication artifact (deck, brochure, one-pager, report,
-  poster): hierarchy, layout and grid, typography, color, imagery, chart styling, slide or panel
-  composition, final headline and body copy. Trigger on "design this slide", "make this slide
-  look good", "lay out this one-pager", "fix the visual hierarchy", "choose fonts / colors for
-  this", "style this chart", "tighten this headline", "make this less cluttered". Tool-agnostic
-  design decisions, not a file: flow comes from the presentation-architect agent, building is
-  deck-builder, the reusable identity is branding.
+description: >-
+  Visual design and copy for one artifact: hierarchy, layout, type, colour, chart style,
+  headlines. Use on "design this slide", "make this less cluttered".
 ---
 
 # Presentation Design

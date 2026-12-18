@@ -1,14 +1,8 @@
 ---
 name: VSTO-development
-description: >
-  Expert VSTO (Visual Studio Tools for Office) development assistant for writing,
-  architecting, and debugging Office add-ins in C# or VB.NET. Use this skill whenever
-  the user asks to write, scaffold, or fix VSTO code — including Ribbon XML/Designer,
-  Custom Task Panes, Office object model interactions, COM interop patterns, event
-  handlers, or ThisAddIn entry point logic. Also trigger for questions about project
-  structure, add-in architecture, Excel/Word/Outlook/PowerPoint object models, or any
-  task that involves producing working VSTO code. If the user says "how do I..." or
-  "write me..." in the context of Office add-ins, use this skill.
+description: >-
+  Write and debug VSTO Office add-ins in C# or VB.NET: Ribbon, task panes, object model, COM
+  interop, events. Use on "write me" or "how do I" for add-ins.
 ---
 
 # VSTO Development Skill

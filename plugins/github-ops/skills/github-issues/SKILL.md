@@ -1,13 +1,8 @@
 ---
 name: github-issues
-description: >
-  Write, triage, organize and close GitHub issues: bug reports and feature requests, labels,
-  types and milestones, epics split into sub-issues, links that let a merge close an issue,
-  duplicate search, backlog curation. Ships epic/task/bug/feature templates, a render/check
-  script and an epic auto-close workflow; `/epic` and `/issue` drive it. Trigger on "open an
-  issue", "file a bug", "feature request", "plan this as an epic", "triage these issues", "break
-  this into sub-issues", "is there a duplicate", "close issue #N", "link this issue to the PR".
-  Uses the GitHub MCP tools where present, else `gh`. Don't file noise.
+description: >-
+  Write, triage, link and close GitHub issues and epics with sub-issues and templates. Use on
+  "file a bug", "open an issue", "plan this as an epic".
 ---
 
 # GitHub Issues Skill

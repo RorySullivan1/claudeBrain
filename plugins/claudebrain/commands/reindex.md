@@ -1,5 +1,7 @@
 ---
-description: Regenerate .claude/CATALOG.md — the on-demand inventory of this project's own skills, agents, commands, and workflows.
+description: >-
+  Regenerate .claude/CATALOG.md, the on-demand inventory of this project's skills, agents,
+  commands and workflows.
 argument-hint: (no args)
 ---
 

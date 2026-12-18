@@ -1,5 +1,6 @@
 ---
-description: Scaffold a new multi-step workflow (.claude/workflows/<name>.md).
+description: >-
+  Scaffold a new multi-step workflow (.claude/workflows/<name>.md).
 argument-hint: <workflow-name> [plugin name or project path] [— what it orchestrates]
 ---
 

@@ -1,5 +1,6 @@
 ---
-description: Scaffold a new lifecycle hook script and wire it into a plugin's hooks.json (or a project's settings.json).
+description: >-
+  Scaffold a hook script and wire it into hooks.json or settings.json.
 argument-hint: <hook-name> [PreToolUse|PostToolUse|SessionStart|Stop|…] [plugin name or project path]
 ---
 

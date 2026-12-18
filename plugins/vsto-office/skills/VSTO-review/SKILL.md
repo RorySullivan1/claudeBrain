@@ -1,15 +1,8 @@
 ---
 name: VSTO-review
-description: >
-  Expert VSTO code reviewer for Office add-ins written in C# or VB.NET. Use this
-  skill whenever the user pastes VSTO code and asks for a review, audit, feedback,
-  or help improving it. Also trigger when the user reports a bug, memory leak, crash,
-  performance problem, or unexpected Office behavior and shares code as context —
-  even if they don't explicitly say "review". Trigger on phrases like "what's wrong
-  with this", "can you check this", "is this correct", "why does this crash", "review
-  my add-in", or any paste of VSTO/Office interop code followed by a question.
-  Prioritize correctness over style. Always check COM release, event hygiene, and
-  thread safety before anything else.
+description: >-
+  Review VSTO C# or VB.NET add-in code for COM release, event hygiene and threading first. Use
+  on pasted add-in code with "what's wrong" or "why does it crash".
 ---
 
 # VSTO Code Review Skill

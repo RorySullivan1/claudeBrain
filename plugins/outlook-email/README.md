@@ -7,11 +7,11 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install outlook-email@claudebrain
 ```
 
-**Always-on context cost:** ~413 tokens per session (`claude plugin details outlook-email@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~274 tokens per session (`claude plugin details outlook-email@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
-- `outlook-html-specifications` — The rendering contract for HTML email in Microsoft Outlook: what classic Outlook's Word engine supports, strips and mangles, and the MSO/VML dialect that wor…
+- `outlook-html-specifications` — Make HTML email render in classic Outlook: safe CSS, MSO conditionals, VML buttons, spacing, dark mode
 
 ## Agents
 

@@ -1,12 +1,8 @@
 ---
 name: github-releases
-description: >
-  Cut GitHub releases: the next semver number, tags, release notes and CHANGELOG entries grouped
-  from merged PRs, pre-releases and drafts, attached artifacts; Keep a Changelog and
-  Conventional-Commits notes. Trigger on "cut a release", "tag v2.0", "what version is this",
-  "write release notes", "update the changelog", "major or minor", "draft the GitHub release",
-  "publish a pre-release". Reads release state through the GitHub MCP tools; creates releases
-  with `gh release create` or the API where the MCP server is read-only.
+description: >-
+  Cut GitHub releases: next semver, tags, release notes and CHANGELOG from merged PRs. Use on
+  "cut a release", "tag v2.0", "write release notes".
 ---
 
 # GitHub Releases Skill

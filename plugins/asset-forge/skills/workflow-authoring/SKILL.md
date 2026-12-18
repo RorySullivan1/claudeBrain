@@ -1,12 +1,8 @@
 ---
 name: workflow-authoring
-description: >
-  Author Claude Code workflows (.claude/workflows/[name].md): whether a task warrants a workflow
-  rather than a command, agent or skill, ordered steps that invoke existing assets, inputs,
-  outputs, control flow and STOP conditions, approval gates on outward-facing actions. Trigger
-  on "write a workflow", "should this be a workflow or a command", "orchestrate these steps",
-  "multi-step automation", "workflow stop conditions", "loop / branch / spawn agents to do X".
-  Agents are agent-authoring; skills, skill-authoring.
+description: >-
+  Author multi-step workflows: ordered steps over existing assets, stop conditions and approval
+  gates. Use on "write a workflow", "workflow or command?".
 ---
 
 # Workflow Authoring

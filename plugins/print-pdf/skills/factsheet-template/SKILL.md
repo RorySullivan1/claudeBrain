@@ -1,13 +1,8 @@
 ---
 name: factsheet-template
-description: >
-  Build a branded, standardized product factsheet as a PDF: layout, brand tokens, data contract
-  and mandatory compliance blocks. Use for a factsheet, tearsheet, index or fund one-pager, QIS
-  or strategy product sheet, or any periodic product document with performance, risk statistics
-  and a disclaimer. Trigger on "factsheet", "tearsheet", "index factsheet", "product one-pager",
-  "monthly report for the index", "add the returns table", "where does the disclaimer go",
-  "as-of date", rendering from a data dict or JSON, a missing required field, or disclaimer copy
-  not yet available. Print-HTML rules and tooling come from `weasyprint-print-html`.
+description: >-
+  Build a branded product factsheet PDF: layout, brand tokens, data contract, compliance blocks.
+  Use on "factsheet", "tearsheet", "fund one-pager".
 ---
 
 # Factsheet template

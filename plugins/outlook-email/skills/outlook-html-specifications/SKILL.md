@@ -1,14 +1,8 @@
 ---
 name: outlook-html-specifications
-description: >
-  The rendering contract for HTML email in Microsoft Outlook: what classic Outlook's Word engine
-  supports, strips and mangles, and the MSO/VML dialect that works around it. Use whenever HTML
-  must survive Outlook: an email, newsletter or OFT template that renders wrong, safe CSS, MSO
-  conditional comments and `mso-` properties, VML backgrounds and bulletproof buttons, spacing,
-  line-height, DPI and dark-mode fixes. Trigger on "Outlook renders this wrong", "[if mso]",
-  "VML button", "background image in Outlook", "mso-line-height-rule", "ghost table", "Outlook
-  dark mode", "gaps between sections", "fine in the browser, broken in Outlook". Building a
-  whole email end to end is the `outlook-html-designer` agent.
+description: >-
+  Make HTML email render in classic Outlook: safe CSS, MSO conditionals, VML buttons, spacing,
+  dark mode. Use on "Outlook renders this wrong", "[if mso]".
 ---
 
 # Outlook HTML — the rendering contract

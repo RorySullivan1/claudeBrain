@@ -1,5 +1,5 @@
 {
-  "description": "Memory lifecycle, context index, catalog freshness, read guard, bash-output filter, plan nudge and spend recording.",
+  "description": "Memory lifecycle, context index, catalog freshness, skill listing budget, read guard, bash-output filter, plan nudge and spend recording.",
   "hooks": {
     "SessionStart": [
       {
@@ -18,6 +18,16 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/catalog.py --warn-if-stale",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/listing_budget.py --session-start",
             "timeout": 10
           }
         ]

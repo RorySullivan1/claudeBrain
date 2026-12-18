@@ -1,11 +1,8 @@
 ---
 name: powerapp-canvas-project-management
-description: >
-  Run a canvas-app project as a repo: source control, provisioning, hand-off discipline and the
-  records that make a one-way gap survivable. Use for process, not code: "what's the state of
-  the app", "what's left to build", "get the source out of Studio", "pac canvas download",
-  "what's in an .msapp", "update the build book", "the lists are provisioned", "what next".
-  Clipboard mechanics are studio-transfer.
+description: >-
+  Run a canvas-app project as a repo: source control, provisioning, build book, hand-off. Use on
+  "what's left to build", "pac canvas download".
 ---
 
 # Canvas Project Management — the paper trail is the product

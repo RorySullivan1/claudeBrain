@@ -1,11 +1,8 @@
 ---
 name: power-fx-review
-description: >
-  Review Power Fx in canvas apps for delegation, performance and correctness. Treat pasted Power
-  Fx (Filter, LookUp, ForAll, Patch, gallery Items, OnStart) followed by a question as a review
-  request, even without the word "review": "what's wrong with this app", "why is this slow", "is
-  this correct", "why doesn't it show all my records". Checks 500-row truncation, per-row
-  lookups in galleries and error handling before style. New formulas are power-fx-development.
+description: >-
+  Review canvas-app Power Fx for delegation, performance and correctness. Use on pasted Power Fx
+  with "why is this slow" or "why are records missing".
 ---
 
 # Power Fx Code Review Skill

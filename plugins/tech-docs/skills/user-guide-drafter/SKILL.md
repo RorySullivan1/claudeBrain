@@ -1,12 +1,8 @@
 ---
 name: user-guide-drafter
-description: >
-  Write end-user documentation for non-technical users of a project, tool, script, app, macro,
-  spreadsheet or dashboard. Trigger on "write a user guide", "README for users", "how-to doc",
-  "onboarding doc", "user manual", "docs for my tool / macro / dashboard", "explain how to use
-  this", "write instructions for the team / the desk", or a finished tool shared with a request
-  for a guide aimed at its users. Delivers Markdown unless asked otherwise; API, architecture
-  and contributor docs are technical-documentation-drafter.
+description: >-
+  Write end-user guides for a tool, app, macro or dashboard. Use on "write a user guide",
+  "README for users", "explain how to use this".
 ---
 
 # User Guide Drafter

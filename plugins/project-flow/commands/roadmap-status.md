@@ -1,5 +1,6 @@
 ---
-description: Show where the project is on its development map — the cursor version, what's shipped, and what's next.
+description: >-
+  Show where the project is on its roadmap: current version, shipped, next.
 argument-hint: (none)
 ---
 

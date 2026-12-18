@@ -1,11 +1,8 @@
 ---
 name: power-bi-dax
-description: >
-  DAX for Power BI: measures, CALCULATE and filter context, time intelligence and model
-  calculations over a star schema. Trigger on "write a DAX measure", "year over year", "running
-  total", "% of total", "why is my total wrong", "context transition", "measure vs calculated
-  column", "ALLEXCEPT", "SAMEPERIODLASTYEAR", or a measure right at the leaf but wrong in the
-  total. Loading and shaping data is power-query-m; Power Fx is power-fx-development.
+description: >-
+  DAX for Power BI: measures, CALCULATE and filter context, time intelligence. Use on "write a
+  DAX measure", "year over year", "why is my total wrong".
 ---
 
 # Power BI DAX Skill

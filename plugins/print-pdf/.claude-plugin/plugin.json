@@ -1,6 +1,6 @@
 {
   "name": "print-pdf",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Print-first HTML/CSS rendered to PDF with WeasyPrint, and a branded product factsheet template built on it.",
   "author": {
     "name": "RorySullivan1"

@@ -1,17 +1,8 @@
 ---
 name: financial-timeseries-analysis
 description: >-
-  Financial time-series hygiene in pandas/numpy — returns vs prices,
-  resampling/alignment, market calendars and missing data, stationarity,
-  autocorrelation, volatility estimation (EWMA/GARCH), rolling windows, and
-  building features without look-ahead. Use whenever the work touches a price or
-  return series, a DatetimeIndex, resampling, rolling/expanding windows,
-  volatility estimation, or lagged/rolling feature construction. Trigger on
-  phrases like "compute returns", "resample to monthly", "rolling window",
-  "estimate volatility", "EWMA", "stationarity", "lag this feature", "align
-  these series", or "reindex to trading days". Defer pricing/risk math to
-  quantitative-finance, backtest evaluation to backtesting-validation, and
-  generic Python to python-development.
+  Financial time series in pandas: returns, resampling, calendars, volatility, rolling features
+  without look-ahead. Use on "compute returns", "rolling window".
 ---
 
 # Financial Time-Series Analysis

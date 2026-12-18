@@ -1,13 +1,8 @@
 ---
 name: claim-grounding
 description: >-
-  Establish whether a factual claim is true and record the judgment so it isn't re-litigated or
-  eroded. Use when authoring or reviewing an asset that asserts facts about an external system
-  (API signatures, control properties, platform limits, tool behaviour), when provenance is
-  unclear ("is this actually true", "where did this fact come from", "verify this against the
-  docs"), or when triaging findings, updating a snapshot or lint baseline, or judging whether
-  evidence supports a fix. An unsourced factual assertion in a durable asset is the signal, even
-  if nobody says "verify".
+  Check whether a factual claim about an external system is true and record the verdict. Use on
+  "verify this", unsourced facts in assets, triage and baselines.
 ---
 
 # Claim Grounding

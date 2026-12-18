@@ -1,12 +1,8 @@
 ---
 name: agent-authoring
-description: >
-  Author Claude Code subagents (.claude/agents/[name].md): whether a task warrants an agent, a
-  description that triggers reliable delegation, the tools allowlist, default permissions, the
-  model, and the system-prompt mandate. Trigger on "write an agent", "create a subagent", "draft
-  a .claude/agents file", "agent frontmatter", "what tools / model should this agent have", "why
-  isn't my agent being used", "should this be an agent or a skill". For authoring skills use
-  skill-authoring; this skill is only about agent definitions.
+description: >-
+  Author Claude Code subagents (.claude/agents/*.md): whether to use one, description, tools,
+  model and prompt. Use on "write an agent", "why isn't my agent used".
 ---
 
 # Agent Authoring

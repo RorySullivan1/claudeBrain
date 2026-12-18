@@ -1,12 +1,8 @@
 ---
 name: vba-development
-description: >
-  Write, architect and debug VBA macros and add-ins across Excel, Word, Outlook and PowerPoint:
-  standard and class modules, UserForms, worksheet UDFs, event handlers (Workbook_Open,
-  Worksheet_Change), object-model automation, late vs early binding, Scripting.Dictionary,
-  FileSystemObject, MSXML HTTP + JSON, project structure and naming, `.xlsm`/`.xlam`
-  deliverables. Trigger on "write a macro", "how do I... in VBA", "write me a VBA function", or
-  pasted VBA to extend. VBA only; C#/VB.NET add-ins are VSTO-development.
+description: >-
+  Write and debug VBA macros across Excel, Word, Outlook and PowerPoint: modules, classes,
+  events, UDFs, binding. Use on "write a macro", "how do I in VBA".
 ---
 
 # VBA Development Skill

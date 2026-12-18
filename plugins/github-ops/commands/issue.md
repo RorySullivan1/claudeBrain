@@ -1,5 +1,6 @@
 ---
-description: File one templated GitHub issue (task, bug, or feature) on the git remote, optionally as a sub-issue of an epic, with a ready-to-paste closing line.
+description: >-
+  File one templated GitHub issue (task, bug or feature), optionally under an epic.
 argument-hint: <what the issue is about> [--parent #N] [--kind task|bug|feature]
 ---
 

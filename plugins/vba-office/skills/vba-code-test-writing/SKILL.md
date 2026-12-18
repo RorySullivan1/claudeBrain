@@ -1,12 +1,8 @@
 ---
 name: vba-code-test-writing
-description: >
-  Write tests for VBA macros and add-ins, where the runner lives inside the host Office app and
-  there is no headless CI: Rubberduck test modules (annotations, Assert, Fakes for MsgBox/Now),
-  a no-add-in fallback harness (Immediate-window runner, Debug.Assert), making
-  object-model-bound code testable, and driving a test run over COM. Trigger on "write tests for
-  this macro", "unit test this VBA", "set up Rubberduck", "test a UDF", "make this testable",
-  "CI for VBA", "mock MsgBox". Pairs with vba-review, which flags what to test.
+description: >-
+  Write tests for VBA: Rubberduck modules, a fallback harness, testable object-model code, COM
+  test runs. Use on "unit test this VBA", "set up Rubberduck".
 ---
 
 # VBA Test-Writing Skill

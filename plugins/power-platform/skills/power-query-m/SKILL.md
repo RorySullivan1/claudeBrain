@@ -1,11 +1,8 @@
 ---
 name: power-query-m
-description: >
-  Power Query and M: shaping, cleaning and combining data before it reaches the Power BI or
-  Excel model. Trigger on "Power Query", "M code", "connect Power BI to a SharePoint list",
-  "SharePoint.Tables", "query folding", "View Native Query", "unpivot", "merge queries",
-  "append", "expand column", "slow refresh", "incremental refresh", "RangeStart", a pasted `let
-  … in`, or a lookup column showing [Record]. Measures after load are power-bi-dax.
+description: >-
+  Power Query M: shape, clean and combine data before the model, query folding, SharePoint
+  sources. Use on "Power Query", "M code", "slow refresh".
 ---
 
 # Power Query / M Skill

@@ -1,13 +1,8 @@
 ---
 name: vba-data-access
-description: >
-  Get data into and out of external stores from VBA (SQL Server, Access/ACE, ODBC, other
-  workbooks) via ADO and DAO: connection strings, Recordset and Command, parameterised queries,
-  CopyFromRecordset, bulk inserts, transactions, connection lifetime, reading a closed workbook.
-  Trigger on "query the database from Excel", "connect to SQL Server in VBA", "ADO recordset",
-  "DAO", "Provider=", "Microsoft.ACE.OLEDB", "parameterise this SQL", "escape the apostrophe in
-  this query", "ODBC call failed", "my query returns nulls". Worksheet objects are
-  vba-excel-object-model; HTTP/JSON is vba-development.
+description: >-
+  VBA data access via ADO and DAO: SQL Server, Access, ODBC, closed workbooks, parameterised
+  queries. Use on "query the database from Excel", "ADO recordset".
 ---
 
 # VBA Data Access — ADO, DAO, and SQL from a macro

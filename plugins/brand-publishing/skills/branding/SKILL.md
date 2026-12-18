@@ -1,13 +1,8 @@
 ---
 name: branding
-description: >
-  Define and apply a brand identity, the reusable system every artifact draws from: positioning,
-  personality, name and tagline, voice and tone, palette, typography, logo rules, imagery style,
-  and the brand-guidelines document. Trigger on "define our brand", "brand identity", "brand
-  guidelines", "style guide", "voice and tone", "pick brand colors / fonts", "logo usage rules",
-  "is this on-brand", "rebrand", "brand kit", "design system for the company". Identity across
-  deliverables, not one piece: one artifact's design is presentation-design; building the file
-  is the format builders.
+description: >-
+  Define and apply a brand identity: positioning, voice, palette, type, logo rules, guidelines.
+  Use on "brand identity", "style guide", "is this on-brand".
 ---
 
 # Branding

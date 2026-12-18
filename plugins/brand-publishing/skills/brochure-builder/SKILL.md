@@ -1,13 +1,8 @@
 ---
 name: brochure-builder
-description: >
-  Build a folded brochure as a finished, print-ready file: tri-fold, bi-fold, gate-fold or
-  z-fold single-sheet marketing piece (product brochure, service overview, event handout,
-  mailer), with panel geometry and fold imposition right. Trigger on "build this brochure",
-  "make a tri-fold", "lay out this brochure for print", "generate the brochure PDF", "set up the
-  panels for a folded leaflet". A flat page is one-pager-builder, a stitched booklet
-  pamphlet-builder; content comes from the presentation-architect agent and design from
-  presentation-design.
+description: >-
+  Build a print-ready folded brochure (tri-fold, bi-fold, z-fold) with correct panels and
+  imposition. Use on "make a tri-fold", "build this brochure".
 ---
 
 # Brochure Builder

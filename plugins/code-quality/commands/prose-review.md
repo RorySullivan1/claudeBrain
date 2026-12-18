@@ -1,6 +1,8 @@
 ---
-description: Audit comments and docstrings against the prose scope discipline — dispatches the prose-auditor agent over the named paths (default — the branch's changed files) and relays its findings.
-argument-hint: [paths or globs to audit — omit for the branch's changed files] [--apply]
+description: >-
+  Audit comments and docstrings for prose scope via the prose-auditor agent (default: the
+  branch's changed files).
+argument-hint: "[paths or globs to audit — omit for the branch's changed files] [--apply]"
 ---
 
 You are running a prose audit: comments and docstrings judged against the agreed

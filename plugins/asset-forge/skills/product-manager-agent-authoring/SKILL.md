@@ -1,11 +1,8 @@
 ---
 name: product-manager-agent-authoring
-description: >
-  Design product-manager agents: Claude Code subagents that judge changes against the whole
-  project's scope and design rather than line by line, for fit with goals, organization and
-  sound system design. Trigger on "create a product-manager agent", "design a PM agent", "agent
-  that assesses code against project scope", "architecture / scope review agent", "system-design
-  reviewer agent". Adds project-altitude assessment traits on top of `agent-authoring`.
+description: >-
+  Design product-manager agents that judge changes against project scope and system design. Use
+  on "create a PM or scope-review agent". Builds on agent-authoring.
 ---
 
 # Product-Manager Agent Authoring

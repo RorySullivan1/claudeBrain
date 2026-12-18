@@ -1,12 +1,8 @@
 ---
 name: studio-transfer
-description: >
-  Move canvas-app source between Power Apps Studio on a locked-down machine and a git repo
-  across a manual clipboard air gap: the authored → audited → landed lifecycle and code-view
-  mechanics. Trigger on "paste this into Studio", "copy the control code", "why won't my YAML
-  paste", "the paste created Gallery1_1", "get App.OnStart in", "is the repo in sync with the
-  live app", "log this paste", "did this land", or a rejected paste. Formulas are
-  power-fx-development.
+description: >-
+  Move canvas-app source between Power Apps Studio and git across a clipboard air gap. Use on
+  "paste this into Studio", "why won't my YAML paste".
 ---
 
 # Studio Transfer Skill

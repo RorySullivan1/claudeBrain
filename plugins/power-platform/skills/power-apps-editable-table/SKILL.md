@@ -1,11 +1,8 @@
 ---
 name: power-apps-editable-table
-description: >
-  Editable, spreadsheet-style grid in a canvas Power App: a collection-backed gallery with
-  per-row inputs, add/insert/delete rows and one bulk save. Trigger on "editable grid",
-  "editable gallery", "spreadsheet in Power Apps", "bulk edit rows", "add a row in a gallery",
-  "line items", "timesheet grid", "save all rows at once", "Patch a whole gallery", or a
-  read-only DataTable that needs edits. Delegation and Patch mechanics are power-fx-development.
+description: >-
+  Editable, spreadsheet-style grid in a canvas app: a collection-backed gallery with add, delete
+  and bulk save. Use on "editable grid", "save all rows".
 ---
 
 # Power Apps Editable Table Skill
