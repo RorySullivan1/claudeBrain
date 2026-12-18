@@ -11,7 +11,8 @@ matters, a planted HOME), the way the harness or the model would run it:
 - context.py reindex/search survive a note that is not UTF-8;
 - usage.py finds the log folder Claude Code really uses for paths with `_`, `.` or spaces;
 - skills.py and agents.py see installed plugins' skills and agents, scoped to the project;
-- hooks/py runs python3 where it exists and skips a Windows Store stub.
+- hooks/py runs python3 where it exists, skips a Windows Store stub, and exits 0 instead of
+  2 when the script it is given is missing.
 """
 from __future__ import annotations
 
@@ -148,13 +149,19 @@ def launcher_cases(tmp: Path) -> dict:
         win = subprocess.run(sh, capture_output=True, text=True, env=env, timeout=30)
         env2 = dict(os.environ, PATH=f"{tmp / 'empty'}")
         none = subprocess.run(["/bin/sh", str(LAUNCHER), probe], capture_output=True, text=True, env=env2, timeout=30)
+        # The wiring with its script renamed away, fed a PreToolUse Read payload.
+        read = json.dumps({"tool_name": "Read", "tool_input": {"file_path": str(root / "x")}})
+        gone = subprocess.run(["sh", str(LAUNCHER), "hooks/missing_hook.py"], input=read,
+                              capture_output=True, text=True, timeout=30)
     finally:
         script.unlink()
     return {"launcher runs the script with a working python": here.returncode == 0 and here.stdout.strip() != "",
             "launcher skips a WindowsApps python3 stub for python": win.returncode == 0
             and "STORE-STUB" not in win.stdout and win.stdout.strip() != "",
             "[control] no python at all: exits 0 with a note, never blocks": none.returncode == 0
-            and "no python3 or python" in none.stderr}
+            and "no python3 or python" in none.stderr,
+            f"a missing hook script exits 0, not 2 (exit {gone.returncode})": gone.returncode == 0
+            and "not found" in gone.stderr}
 
 
 def main() -> int:

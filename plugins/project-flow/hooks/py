@@ -15,4 +15,10 @@ if [ -z "$py" ]; then
   echo "project-flow: no python3 or python on PATH; hook $script skipped" >&2
   exit 0
 fi
+# A moved or renamed script must not veto the call: Python exits 2 when it cannot open the
+# script, and exit 2 from a PreToolUse hook blocks the tool call it matched (every Bash call).
+if [ ! -f "$root/$script" ]; then
+  echo "project-flow: hook $script not found; skipped" >&2
+  exit 0
+fi
 exec "$py" "$root/$script" "$@"

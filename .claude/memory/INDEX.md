@@ -16,26 +16,10 @@
 - [2026-10-21] **A spend change is kept only past its noise floor with checks held** (#66) — sessions/2026-10-21-0400-epic-66-optimize-spend.md
 - [2026-10-21] **Spend review: a script ranks, a Haiku agent relays** (#62) — sessions/2026-10-21-0300-epic-62-spend-review.md
 - [2026-10-07] **Factory records its spend** (#61): `.claude/spend/log.jsonl`, upserted per `Stop` — sessions/2026-10-07-1845-epic-57-spend.md
-- [2026-09-15] **Print-to-PDF pair built** (`weasyprint-print-html` + `factsheet-template`): engine
-  skill + branded layer, split by change cadence. Renderer SWAPPABLE — `render_worker.py` is the only
-  file importing WeasyPrint. Three lessons generalize: (1) **a doc that IS a rule set must be
-  probe-backed and drift-checked**; (2) **a security flag that only warns is not a gate** —
-  `--strict-fetch` contained the fetch but the render finished, so `--fail-on-fetch-error` was added;
-  (3) **a realistic render is a good SCRATCH artifact and a poor repo fixture** — it found 3 defects
-  the small fixtures missed, but invented returns inside a factsheet template are the hazard the
-  compliance slots exist to prevent; trimmed 2026-09-16 to a same-footprint stand-in, round figures,
-  `_sample` marker. `print-qa` NOT built (phase 2) — sessions/2026-09-15-weasyprint-print-skills.md
 - [2026-09-22] **Epics stay separate from the roadmap** (user); a roadmap→epic link waits until it's a chore.
   Epics close from their CHILDREN (`epic-autoclose`), never a PR keyword — sessions/2026-09-22-1850-epic-issue-commands.md
-- [2026-08-29] PR #39 (prose-discipline port) merged; issues #40–#44 filed from findings —
-  sessions/2026-08-29-pr39-review-merge-issues.md
-- [2026-09-10] **Single-cursor state stays; the constraint is stated, not engineered away** (#51,
-  shipped in PR #53). Probed first (`example-project/.claude/hooks/probes/`, 4 controls PASSed) and the
-  filing was 2/3 wrong: `roadmap_guard` is ALREADY per-version (its `cursor` was dead code — removed),
-  worktrees have their own checkouts, and "append-only sections merge" is false — git has no notion of
-  append-only. Nothing is silently corrupted; collisions are LOUD merges preserving both sides. The real
-  constraint: the two hunks need OPPOSITE resolutions — append-only keep both; State rewrite from both,
-  NEVER take a side — sessions/2026-09-10-1131-epic-48-build.md
+- [2026-09-10, 09-15] Archived: single-cursor state stays, the constraint stated (#51); print-to-PDF
+  pair + its three lessons; PR #39 merged. All binding — sessions/ARCHIVE-2026.md
 - [2026-09-02, 09-03] Archived: UsedRange REFUTED by live probe (#47); WCAG 2.2 AA is the contrast bar,
   computed by `branding/references/contrast.py` (#44). Both binding — sessions/ARCHIVE-2026.md
 - [2026-07-24 → 2026-08-15] Archived: verifying-agent posture (no `permissionMode: plan`),
@@ -45,16 +29,15 @@
   sessions/ARCHIVE-2026.md
 
 ## Threads          (open items; remove when closed)
-- **Plugin split:** domain agents still name old example paths; confirm hooks fire after merge; CI untested.
-- **AI-spend epics** #57 → #62 → #66: #57, #62 merged; #66 BUILT (#67–#69, PR open): benchmark +
-  `optimize.py` + workflow. Gaps: `SessionEnd` on reclaim; Opus 5/Fable unreconciled.
+- **Plugin split:** python-developer, finance-quantitative-developer, vsto-developer still name `tools/`,
+  `src/AddIn/`; make them project-agnostic. Confirm the hooks fire in a live interactive session.
+- **AI spend** (#57/#62/#66 closed): open questions (SessionEnd on reclaim, Opus 5/Fable unreconciled) are
+  tracked in claudebrain token-optimizer `references/usage-sources.md`.
 - **Print pair: page images never seen** — poppler absent, so `snapshot.py`'s rasterise + live
   `pdffonts` are the one untested surface; run on the first real factsheet. Pending from the user:
   brand fonts (slot empty), approved compliance copy (placeholders), internal-repo copy.
-- **Epic #48 SHIPPED** (PR #53; #48–#51 closed). Two follow-ups deliberately not built: the
-  verification-surface check as a `SessionStart`/`Stop` hook (decide after a real adoption proves the
-  doc's shape), and `/worktree-start` — now unblocked, but its first step must be "refuse if another
-  cursor is in flight".
+- **Epic #48 follow-ups, not built:** verification-surface hook (decide after a real adoption);
+  `/worktree-start` (its first step must refuse if another cursor is in flight).
 - **#52 open** — run the Outlook probe kit; human-gated (needs classic Outlook). Kit parse-verified; row 78 stands.
 - Possible future agent sibling: an orchestrator/coordinator.
 
@@ -68,10 +51,5 @@
 - 2026-09-23 | PR + issue templates in .github/ (issue ones = the skill's, slot format); installs.json drift check; ledger 101→104 | sessions/2026-09-23-1159-pr-template.md
 - 2026-09-22 | /epic + /issue, issue templates, issue_body.py gate, epic-autoclose (14/14) | sessions/2026-09-22-1850-epic-issue-commands.md
 - 2026-09-15 | WeasyPrint + factsheet skills built, probed live; ledger 91→96 | sessions/2026-09-15-weasyprint-print-skills.md
-- 2026-09-10 | Epic #48 built (#49–#51, ledger 86→90) + shipped in PR #53; #52 stays open (human-gated) | sessions/2026-09-10-1131-epic-48-build.md
-- 2026-09-10 | Epic #48 filed; #47 UsedRange REFUTED | sessions/2026-09-10-epic-48-doctrine-vs-enforcement.md
-- 2026-09-03 | WCAG 2.2 AA contrast bar (#44, PR #46) | sessions/2026-09-03-wcag-aa-contrast-bar.md
-- 2026-08-29 | PR #39 merged; #40–#44 filed; #40 fixes + #41 INDEX compaction | sessions/2026-08-29-pr39-review-merge-issues.md
-- 2026-08-20 | Outlook HTML skill + designer agent; ledger 78→83 | sessions/2026-08-20-outlook-html-asset-pair.md
-- 2026-08-05 → 08-15 | taskmaster assimilation; xlflow → verification layer (PR #31) | sessions/2026-08-15-0100-xlflow-verification-layer-and-review.md
+- 2026-08-05 → 09-10 | Log entries folded 2026-12-18 | sessions/ARCHIVE-2026.md
 - ≤2026-06-21 | June build-out (memory adoption, hooks/catalog systems, token economy, agent family, presentation pipeline, quant layer) + pre-June history | sessions/ARCHIVE-2026.md
