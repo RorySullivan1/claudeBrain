@@ -1,20 +1,13 @@
 ---
 name: branding
 description: >
-  Expert at defining and applying a brand identity — the durable, reusable system that every
-  artifact and channel draws from. Use this skill whenever the user wants to create, refine,
-  document, or apply a brand: positioning and personality, name and tagline, voice and tone,
-  the color palette, the typography system, logo usage rules, imagery/iconography style, and the
-  brand-guidelines (style-guide) document itself. Trigger on phrases like "define our brand",
-  "create a brand identity", "brand guidelines / style guide", "what's our voice and tone",
-  "pick brand colors / fonts", "logo usage rules", "is this on-brand", "make this consistent with
-  our brand", "rebrand", "brand kit", "design system for the company", or any request about the
-  identity that spans deliverables rather than the design of one specific piece. This is the
-  org/product-level identity layer that sits *upstream* of any single artifact: it is reused across
-  decks, print, web, social, email, and signage. Defer the design of one specific artifact (laying
-  out a given slide/page, choosing its composition and final copy) to `presentation-design`, and
-  building the actual file to the format builders (`deck-builder`, `one-pager-builder`,
-  `brochure-builder`, `pamphlet-builder`) — those consume the brand; they don't define it.
+  Define and apply a brand identity, the reusable system every artifact draws from: positioning,
+  personality, name and tagline, voice and tone, palette, typography, logo rules, imagery style,
+  and the brand-guidelines document. Trigger on "define our brand", "brand identity", "brand
+  guidelines", "style guide", "voice and tone", "pick brand colors / fonts", "logo usage rules",
+  "is this on-brand", "rebrand", "brand kit", "design system for the company". Identity across
+  deliverables, not one piece: one artifact's design is presentation-design; building the file
+  is the format builders.
 ---
 
 # Branding

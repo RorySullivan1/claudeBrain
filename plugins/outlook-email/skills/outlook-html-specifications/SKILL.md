@@ -1,21 +1,14 @@
 ---
 name: outlook-html-specifications
 description: >
-  The rendering contract for HTML email in Microsoft Outlook — what classic Outlook's
-  Word-based engine supports, strips, and mangles, and the MSO/VML dialect that works
-  around it. Use this skill whenever HTML must survive Outlook: authoring or fixing an
-  email/newsletter/OFT template that renders wrong in Outlook, deciding what CSS is safe,
-  writing MSO conditional comments or `mso-` properties, adding a VML background or
-  bulletproof button, fixing spacing/line-height/DPI/dark-mode differences, or answering
-  "why does this look fine in the browser and broken in Outlook". Trigger on "Outlook
-  renders this wrong", "MSO conditional", "VML button", "background image in Outlook",
-  "[if mso]", "mso-line-height-rule", "email looks different in Outlook", "ghost table",
-  "Outlook dark mode", "gaps between sections", "email shows as black". Boundaries: the
-  overall email design system, cross-client (Gmail/Apple Mail) compatibility, and
-  Python/VBA delivery automation are the email-newsletter skill; brand identity (colors,
-  type, voice) is `branding`; driving Outlook itself from VBA is the vba-development
-  family; the agent that *builds* Outlook-safe emails end-to-end is
-  `outlook-html-designer`. This skill owns *what Outlook's renderer does to your HTML*.
+  The rendering contract for HTML email in Microsoft Outlook: what classic Outlook's Word engine
+  supports, strips and mangles, and the MSO/VML dialect that works around it. Use whenever HTML
+  must survive Outlook: an email, newsletter or OFT template that renders wrong, safe CSS, MSO
+  conditional comments and `mso-` properties, VML backgrounds and bulletproof buttons, spacing,
+  line-height, DPI and dark-mode fixes. Trigger on "Outlook renders this wrong", "[if mso]",
+  "VML button", "background image in Outlook", "mso-line-height-rule", "ghost table", "Outlook
+  dark mode", "gaps between sections", "fine in the browser, broken in Outlook". Building a
+  whole email end to end is the `outlook-html-designer` agent.
 ---
 
 # Outlook HTML — the rendering contract

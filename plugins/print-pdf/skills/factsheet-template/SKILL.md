@@ -1,18 +1,13 @@
 ---
 name: factsheet-template
 description: >
-  Building a branded, standardized product factsheet as a PDF — the layout, the brand
-  tokens, the data contract, and the mandatory compliance blocks. Use this skill whenever
-  the work is a factsheet, tearsheet, index or fund one-pager, QIS or systematic-strategy
-  product sheet, or any periodic product document with performance figures, risk statistics
-  and a disclaimer. Trigger on "factsheet", "tearsheet", "index factsheet", "product
-  one-pager", "monthly report for the index", "strategy sheet", "add the returns table",
-  "where does the disclaimer go", "as-of date", "data contract for the report", and on
-  requests to render one from a data dict or a JSON context. Also use it when a factsheet
-  fails to render, when a required field is missing, or when disclaimer copy is not yet
-  available. Depends on `weasyprint-print-html` for all print-HTML rules and tooling —
-  follow that skill for CSS support, pagination, linting, rendering and snapshotting; this
-  skill owns only the factsheet's brand, layout, data contract and compliance handling.
+  Build a branded, standardized product factsheet as a PDF: layout, brand tokens, data contract
+  and mandatory compliance blocks. Use for a factsheet, tearsheet, index or fund one-pager, QIS
+  or strategy product sheet, or any periodic product document with performance, risk statistics
+  and a disclaimer. Trigger on "factsheet", "tearsheet", "index factsheet", "product one-pager",
+  "monthly report for the index", "add the returns table", "where does the disclaimer go",
+  "as-of date", rendering from a data dict or JSON, a missing required field, or disclaimer copy
+  not yet available. Print-HTML rules and tooling come from `weasyprint-print-html`.
 ---
 
 # Factsheet template

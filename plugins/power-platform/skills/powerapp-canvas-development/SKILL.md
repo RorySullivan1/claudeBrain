@@ -1,16 +1,11 @@
 ---
 name: powerapp-canvas-development
 description: >
-  Authoring canvas-app source in pa-yaml v3.0 — the file structure itself and the Power Fx
-  that lives inside it. Use this skill when writing or fixing a `.pa.yaml` file: "add a screen",
-  "what goes in the App section", "how do I declare a data source", "why won't this YAML
-  parse", "where does EditorState go", "write the OnSelect for this", "this formula is
-  rejected by Studio", "IfError is complaining", "expecting an identifier name".
-  Boundaries: WHICH control
-  to use and what it returns is powerapp-canvas-controls; geometry, spacing and responsive
-  layout are powerapp-canvas-design; delegation strategy and SharePoint column policy are
-  power-fx-development; auditing before a paste is the pre-paste-review agent; moving the file
-  into Studio is studio-transfer. This skill owns *the file and the formulas in it*.
+  Author canvas-app source in pa-yaml v3.0: the file structure and the Power Fx inside it.
+  Trigger on writing or fixing a `.pa.yaml`: "add a screen", "what goes in the App section",
+  "declare a data source", "why won't this YAML parse", "where does EditorState go", "write the
+  OnSelect", "Studio rejects this formula", "expecting an identifier name". Which control is
+  powerapp-canvas-controls; layout is powerapp-canvas-design.
 ---
 
 # Canvas Development — pa-yaml v3.0 and the Power Fx inside it

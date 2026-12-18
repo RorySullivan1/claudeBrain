@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install asset-forge@claudebrain
 ```
 
-**Always-on context cost:** ~2,351 tokens per session (`claude plugin details asset-forge@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~1,131 tokens per session (`claude plugin details asset-forge@claudebrain`). Skills and agents add more only when they fire.
 
 The format rules for each asset layer are in `guides/` (`skills.md`, `agents.md`, `commands.md`,
 `workflows.md`, `hooks.md`, `context.md`); the meta-skills teach the craft in depth. New assets
@@ -15,13 +15,13 @@ go into the plugin they are about (see `guides/skills.md`, *Which plugin*).
 
 ## Skills
 
-- `agent-authoring` — Expert guidance for authoring Claude Code subagents — the agent definitions that live in a project's .claude/agents/<name>.md
+- `agent-authoring` — Author Claude Code subagents (.claude/agents/[name].md): whether a task warrants an agent, a description that triggers reliable delegation, the tools allowli…
 - `context-vs-skill` — Decide WHERE a piece of durable knowledge belongs: a triggered skill, a passive context doc, CLAUDE.md, or a reference note
-- `developer-agent-authoring` — Expert guidance for designing **developer agents** — Claude Code subagents specialized at writing and maintaining code in a specific language or stack
-- `knowledge-agent-authoring` — Expert guidance for designing **knowledge agents** — Claude Code subagents focused on maintaining context and knowledge bases and on the optimal retrieval of…
-- `product-manager-agent-authoring` — Expert guidance for designing **product-manager agents** — Claude Code subagents that review and assess code *in the context of the whole project's scope and…
-- `skill-authoring` — Expert guidance for authoring Claude Code skills — the skill bundles that live in a project's .claude/skills/<name>/SKILL.md
-- `workflow-authoring` — Expert guidance for authoring Claude Code workflows — the multi-step orchestration recipes that live in a project's .claude/workflows/<name>.md
+- `developer-agent-authoring` — Design developer agents: Claude Code subagents that write and maintain code in one language or stack, follow the codebase's conventions, keep changes organiz…
+- `knowledge-agent-authoring` — Design knowledge agents: Claude Code subagents that curate a corpus (docs, notes, memory, a vector store) and answer queries from it with grounded, well-rank…
+- `product-manager-agent-authoring` — Design product-manager agents: Claude Code subagents that judge changes against the whole project's scope and design rather than line by line, for fit with g…
+- `skill-authoring` — Author Claude Code skills (.claude/skills/[name]/SKILL.md): whether a task warrants a skill rather than an agent, command, context brief or hook, a descripti…
+- `workflow-authoring` — Author Claude Code workflows (.claude/workflows/[name].md): whether a task warrants a workflow rather than a command, agent or skill, ordered steps that invo…
 
 ## Commands
 
@@ -40,7 +40,7 @@ go into the plugin they are about (see `guides/skills.md`, *Which plugin*).
 
 | Event | Script | What it does |
 |---|---|---|
-| PreToolUse (Bash) | `hooks/asset_integrity.py` | On a real `git commit` or `git push`, reports asset defects: skill folder != `name:`, missing or empty `name:`/`description:`, missing cited `references/` files, broken symlinks, drifted installed copies, `**Routes to:**` drift, and `${CLAUDE_PLUGIN_ROOT}/...` paths a plugin's skills, agents, commands or `hooks.json` cite that don't exist. Advisory only; never vetoes. |
+| PreToolUse (Bash) | `hooks/asset_integrity.py` | On a real `git commit` or `git push`, reports asset defects: skill folder != `name:`, missing or empty `name:`/`description:`, missing cited `references/` files, broken symlinks, drifted installed copies, `**Routes to:**` drift, `${CLAUDE_PLUGIN_ROOT}/...` paths a plugin's skills, agents, commands or `hooks.json` cite that don't exist, and descriptions that overflow the skill listing (an entry over 1,536 chars, a `description` over 1,024, a plugin listing over 8,000). Advisory only; never vetoes. |
 
 Hooks run through `hooks/py`, which uses `python3` or `python` and exits 0 if the script is
 missing. `python3 plugins/asset-forge/hooks/probes/probe_fixes.py` runs the hook as
@@ -48,4 +48,4 @@ missing. `python3 plugins/asset-forge/hooks/probes/probe_fixes.py` runs the hook
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 2 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 3 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

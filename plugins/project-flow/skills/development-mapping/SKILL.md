@@ -1,18 +1,13 @@
 ---
 name: development-mapping
 description: >
-  Expert at turning a whole-project objective into a **development map** — an ordered
-  plan of stages → versions → milestones that drives iterative delivery. Use this skill
-  whenever the user wants to plan a project's trajectory above the level of a single
-  change: laying out a roadmap, breaking an objective into phases/stages, slicing work
-  into shippable versions, defining milestones and acceptance criteria, sequencing by
-  dependency and risk, or deciding what the next version should be. Trigger on "plan the
-  project", "lay out a roadmap", "break this objective into stages", "what should the
-  versions be", "development plan", "milestones", "what do we build first", "sequence
-  this work". Authors/maintains `.meta/roadmap/` (via the `/roadmap-set` command). This
-  is the *sequence/scope-over-time* altitude — it sits ABOVE `software-architect`
-  (which designs structure, not order) and ABOVE `.meta/version` (one current unit of
-  work); each version it plans is executed by the `advance-roadmap-step` workflow.
+  Turn a whole-project objective into a development map: an ordered plan of stages → versions →
+  milestones with acceptance criteria, sequenced by dependency and risk, kept in
+  `.meta/roadmap/` via `/roadmap-set`. Trigger on "plan the project", "lay out a roadmap",
+  "break this objective into stages", "what should the versions be", "development plan",
+  "milestones", "what do we build first", "sequence this work". Order over time, above one
+  `.meta/version` unit of work and above `software-architect`, which designs structure; the
+  `advance-roadmap-step` workflow executes each version.
 ---
 
 # Development Mapping Skill

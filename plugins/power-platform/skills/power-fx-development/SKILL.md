@@ -1,26 +1,12 @@
 ---
 name: power-fx-development
 description: >
-  Expert Power Fx developer for writing, architecting, and debugging formulas in
-  canvas Power Apps backed by a SharePoint list. Use this skill whenever the user
-  asks to author or fix Power Fx: "write a Power Fx formula", "Patch this to
-  SharePoint", "how do I set a variable / collection in Power Apps", "SubmitForm
-  isn't saving", "Navigate to a screen and pass context", "my gallery only shows
-  500 rows", "why is my app slow", or pastes a formula and asks to make it work.
-  Trigger especially on delegation questions — "delegation warning", "blue
-  underline under my Filter", "StartsWith vs Search", "in operator won't
-  delegate", "should I raise the data row limit to 2000", "ForAll to write many
-  records", "ClearCollect to cache my list", "Set vs UpdateContext vs With",
-  "App.Formulas vs OnStart". Also fire on implicit signals: the user mentions a
-  gallery/form/screen returning wrong or partial results, aggregates
-  (Sum/CountRows) over a big list, or IfError/Notify error handling in an app.
-  This skill WRITES and architects formulas. For auditing/reviewing existing Power
-  Fx for delegation and performance defer to power-fx-review; for building reusable
-  UI components and HtmlText rich content defer to power-apps-components; for
-  designing the list schema, indexing, and view-threshold strategy defer to
-  sharepoint-list-architecture; for programmatic (non-in-app) data access defer to
-  graph-api-integration. DAX belongs to power-bi-dax and Power Query/M to
-  power-query-m — this skill is canvas Power Fx only.
+  Write, architect and debug Power Fx in canvas apps backed by SharePoint, delegation above all.
+  Trigger on "write a Power Fx formula", "Patch this to SharePoint", "SubmitForm isn't saving",
+  "gallery only shows 500 rows", "delegation warning", "blue underline under my Filter",
+  "StartsWith vs Search", "data row limit 2000", "ForAll to write many records", "ClearCollect",
+  "Set vs UpdateContext", "App.Formulas vs OnStart", or a slow app. Reviews are power-fx-review;
+  list schema is sharepoint-list-architecture.
 ---
 
 # Power Fx Development Skill

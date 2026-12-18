@@ -1,19 +1,14 @@
 ---
 name: technical-documentation-drafter
 description: >
-  Expert technical writer for developer-facing documentation. Use this skill whenever the user wants
-  to produce documentation for engineers contributing to a codebase — including architecture overviews,
-  developer setup guides, code conventions, contribution workflows, API/module references, and
-  release/deployment procedures. Trigger on phrases like "write a CONTRIBUTING guide", "draft developer
-  docs", "document the architecture", "write setup instructions for devs", "API reference", "module
-  documentation", "code style guide", "PR/branching conventions", "deployment runbook", "release
-  process docs", "onboard new engineers to this repo", "document this codebase for contributors", or
-  any request to produce documentation aimed at developers, engineers, or technical contributors
-  rather than end users. Also trigger when the user shares a codebase, library, or system and asks
-  for technical docs, contributor guides, or anything a developer would consult before submitting
-  code. Output is always developer documentation (not end-user guides, not marketing copy) delivered
-  as a multi-file Markdown `docs/` folder with an index, unless the user explicitly requests
-  otherwise.
+  Write developer-facing documentation for engineers contributing to a codebase: architecture
+  overviews, setup guides, code conventions, contribution and PR workflows, API and module
+  references, release and deployment runbooks. Trigger on "write a CONTRIBUTING guide", "draft
+  developer docs", "document the architecture", "setup instructions for devs", "API reference",
+  "code style guide", "branching conventions", "deployment runbook", "onboard new engineers to
+  this repo", or a shared codebase with a request for contributor docs. Delivers a multi-file
+  Markdown `docs/` folder with an index unless asked otherwise. End-user guides are
+  user-guide-drafter.
 ---
 
 # Technical Documentation Drafter

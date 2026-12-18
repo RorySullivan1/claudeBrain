@@ -1,21 +1,13 @@
 ---
 name: presentation-design
 description: >
-  Expert visual-design and copy craft for communication artifacts — the subjective *how* that
-  turns a flow blueprint into something people can read and look at. Use this skill whenever the
-  user wants to design the look and wording of a deck, brochure, one-pager, report, or poster:
-  visual hierarchy, layout and grid, typography, color, imagery and iconography, data-visualization
-  styling, slide/panel composition, and the final headline and body copy. Trigger on phrases like
-  "design this slide/deck", "make this slide look good", "lay out this one-pager/brochure", "what
-  layout for this", "fix the visual hierarchy", "choose fonts/colors for this", "style this chart",
-  "tighten this headline/copy", "how should this page look", "make this less cluttered", or any
-  request about how a presentation *looks and reads* rather than how it is sequenced or which tool
-  builds it. Format-spanning (decks, brochures, one-pagers, reports) and tool-agnostic — it produces
-  concrete design and copy decisions, not a file. Defer the narrative flow, message hierarchy, and
-  section order to `presentation-architect` (that is an input here, not a call this skill makes); and
-  defer actually assembling the artifact in a tool (PowerPoint, Google Slides, Beamer, Markdown) to
-  `deck-builder`. Inherit the reusable identity (palette, type, logo, voice) from `branding` when a
-  brand exists, rather than re-choosing it per artifact.
+  Visual design and copy for one communication artifact (deck, brochure, one-pager, report,
+  poster): hierarchy, layout and grid, typography, color, imagery, chart styling, slide or panel
+  composition, final headline and body copy. Trigger on "design this slide", "make this slide
+  look good", "lay out this one-pager", "fix the visual hierarchy", "choose fonts / colors for
+  this", "style this chart", "tighten this headline", "make this less cluttered". Tool-agnostic
+  design decisions, not a file: flow comes from the presentation-architect agent, building is
+  deck-builder, the reusable identity is branding.
 ---
 
 # Presentation Design

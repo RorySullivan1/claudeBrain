@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install vsto-office@claudebrain
 ```
 
-**Always-on context cost:** ~1,228 tokens per session (`claude plugin details vsto-office@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~859 tokens per session (`claude plugin details vsto-office@claudebrain`). Skills and agents add more only when they fire.
 
 `references/vsto-project-instructions.md` is the whole-stack VSTO teaching and management
 brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/context/`.

@@ -1,19 +1,12 @@
 ---
 name: powerapp-canvas-controls
 description: >
-  The grounded control catalogue for canvas-app YAML — which `Control:` tokens, `Variant:`
-  values, enum members and OUTPUT properties actually exist, and which are guesses. Use this
-  skill whenever a control is being chosen, added, or swapped: "which control should I use",
-  "what's the token for a dropdown / date picker / container", "is Icon.Table real", "what
-  does a combobox return", "convert this to a modern control", "why did the paste fail on
-  this control", "add a text input / gallery / tab list". Also use before writing ANY new
-  control into your authored-source directory (e.g. `src/authored/`) — an ungrounded token fails
-  the whole paste and comes back only as "it didn't work".
-  Boundaries: the FORMULAS inside a control's properties are
-  powerapp-canvas-development and power-fx-development; screen layout and geometry are
-  powerapp-canvas-design; getting the YAML into Studio is studio-transfer; reusable component
-  contracts are power-apps-components. This skill owns *what a control is called and what it
-  gives back*.
+  Grounded catalogue of canvas-app YAML controls: which `Control:` tokens, `Variant:` values,
+  enum members and output properties really exist. Use whenever a control is chosen, added or
+  swapped, and before writing any new control into authored source; one ungrounded token fails
+  the whole paste. Trigger on "which control should I use", "token for a dropdown / container",
+  "is Icon.Table real", "what does a combobox return", "convert to a modern control", "the paste
+  failed on this control".
 ---
 
 # Canvas Controls — the grounded catalogue

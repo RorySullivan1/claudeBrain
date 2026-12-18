@@ -1,22 +1,14 @@
 ---
 name: report-builder
 description: >
-  Expert at building a long-form report or document — the execution tier that turns a structure +
-  design spec into a finished, multi-page document file. Use this skill whenever the user wants to
-  *build*, *generate*, *assemble*, or *export* a long document: a research report, whitepaper, annual
-  report, technical/business report, proposal, dossier, manual, or any multi-section, multi-page
-  read-alone document. Trigger on phrases like "build this report", "generate the whitepaper / annual
-  report", "assemble this document", "turn this outline into a report", "produce the PDF/docx report",
-  "add a table of contents and sections", "lay out this long document for print/PDF", "compile this
-  into a report", or any request to produce a *long-form document* file. This is the multi-page,
-  text-heavy, read-alone format with document structure (ToC, sections, cross-references, figures/
-  tables, footnotes, pagination) — for slide decks use `deck-builder`, a flat single page use
-  `one-pager-builder`, a folded marketing piece use `brochure-builder`, and a stitched booklet use
-  `pamphlet-builder`. Defer the narrative/section structure to `presentation-architect`, the visual +
-  copy design to `presentation-design`, and the reusable identity to `branding` — those are inputs
-  this skill renders, not calls it makes. This skill picks the tool, gets document structure and long
-  text flow right, and verifies the output. For a large job, delegate the verbose build to the
-  `token-manager` agent so the bulk stays out of the main context.
+  Build a long-form, multi-page document file: research report, whitepaper, annual report,
+  proposal, dossier, manual, with ToC, sections, cross-references, figures, footnotes and
+  pagination right. Trigger on "build this report", "generate the whitepaper / annual report",
+  "assemble this document", "turn this outline into a report", "produce the PDF / docx report",
+  "add a table of contents", "lay out this long document for print". Decks, one-pagers,
+  brochures and booklets have their own builders; structure comes from the
+  presentation-architect agent, design from presentation-design. Delegate a large build to the
+  token-manager agent.
 ---
 
 # Report Builder

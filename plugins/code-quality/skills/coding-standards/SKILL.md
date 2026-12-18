@@ -1,17 +1,12 @@
 ---
 name: coding-standards
 description: >
-  Baseline cross-project coding conventions — descriptive naming, readability,
-  immutability, error handling, type safety, and code-quality / code-smell review —
-  with worked examples in both C# and Python (this project's stacks: VSTO/.NET and
-  Python). Use this skill as the shared floor when starting a new module, reviewing
-  code for quality and maintainability, refactoring toward conventions, enforcing
-  naming/structure consistency, or onboarding contributors. Trigger on phrases like
-  "review this for quality", "is this clean", "refactor to our standards", "naming
-  conventions", "code smells", or any request about baseline code hygiene that isn't
-  tied to one framework. It is the shared floor, not the framework playbook — defer
-  language- and stack-specific patterns to the dedicated skills (`python-development`,
-  `python-review`, `VSTO-development`).
+  Baseline cross-project coding conventions with C# and Python examples: naming, readability,
+  immutability, error handling, type safety, code smells. The shared floor when starting a
+  module, reviewing for quality, refactoring toward conventions or onboarding contributors.
+  Trigger on "review this for quality", "is this clean", "refactor to our standards", "naming
+  conventions", "code smells", or code hygiene not tied to one framework. Stack-specific
+  patterns are `python-development`, `python-review` and `VSTO-development`.
 ---
 
 # Coding Standards & Best Practices

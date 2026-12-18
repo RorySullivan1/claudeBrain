@@ -1,6 +1,11 @@
 ---
 name: python-maintenance
-description: Expert Python maintenance work — debugging, refactoring, fixing bugs, upgrading dependencies, modernizing legacy code, improving performance, and resolving technical debt in existing Python codebases. Use this skill whenever the user wants to debug an error, fix a bug, refactor code, modernize legacy Python, upgrade a dependency or Python version, improve performance, eliminate deprecation warnings, fix flaky tests, or clean up technical debt. Trigger on phrases like "fix this bug", "debug this error", "why is this slow", "refactor this", "upgrade to Python 3.12", "this is broken", "stack trace", "deprecation warning", "memory leak", "modernize this", or any work on existing Python code that already runs (or used to). Distinct from new development — use this when the code exists and needs to change.
+description: >
+  Change existing Python that runs (or used to): debugging, bug fixes, refactoring, dependency
+  and Python-version upgrades, legacy modernization, performance, deprecation warnings, flaky
+  tests, technical debt. Trigger on "fix this bug", "debug this error", "why is this slow",
+  "refactor this", "upgrade to Python 3.12", "this is broken", a stack trace, "deprecation
+  warning", "memory leak", "modernize this". New code is python-development.
 ---
 
 # Python Maintenance

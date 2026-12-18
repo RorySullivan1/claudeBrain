@@ -1,21 +1,11 @@
 ---
 name: power-apps-svg
 description: >
-  Expert at rendering dynamic SVG inside a canvas Power App — vector charts, KPI rings,
-  gauges, progress bars, sparklines, badges, and custom icons drawn with Power Fx and
-  shown in an Image control via a data URI. Use this skill whenever the user wants a
-  chart or visual that native controls and Power BI don't give them: "progress ring",
-  "donut/gauge in Power Apps", "draw a chart without Power BI", "custom icon that changes
-  colour by value", "SVG in Power Apps", "data:image/svg+xml", "EncodeUrl an SVG",
-  "thermometer/battery indicator", "spark line in a gallery", or a KPI visual for users
-  who have no Power BI licence. Trigger on implicit signals too: someone building native
-  dashboard visuals, a status indicator that must scale crisply, or a gallery cell that
-  needs a tiny inline chart. Boundary: this skill owns SVG rendered *in the app* through
-  the Image control's data URI. Rich HTML text/tables/badges via the HtmlText control are
-  power-apps-components; declarative JSON that styles a SharePoint *list cell/view* is
-  sharepoint-column-formatting; the Power Fx data/aggregation feeding the visual is
-  power-fx-development; DAX/Power BI visuals are power-bi-dax. This skill is the in-app
-  vector-graphics layer only.
+  Dynamic SVG in a canvas Power App, drawn with Power Fx into an Image control's data URI:
+  progress rings, gauges, donuts, sparklines, badges, colour-by-value icons, charts without a
+  Power BI licence. Trigger on "SVG in Power Apps", "progress ring", "gauge", "chart without
+  Power BI", "data:image/svg+xml", "EncodeUrl an SVG", "sparkline in a gallery". HtmlText rich
+  content is power-apps-components.
 ---
 
 # Power Apps SVG Skill

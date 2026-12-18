@@ -1,20 +1,12 @@
 ---
 name: github-pull-requests
 description: >
-  Expert at opening and formatting GitHub pull requests well — turning a finished
-  branch into a clean, reviewable PR. Use this skill whenever the user wants to open,
-  draft, format, or improve a PR: writing the title and body, detecting and filling a
-  PR template, linking issues with closing keywords, choosing draft vs. ready, keeping
-  the diff reviewable, setting reviewers/labels, or updating an existing PR's
-  description. Trigger on "open a PR", "create a pull request", "write the PR
-  description", "format this PR", "fill the PR template", "link this to issue #N",
-  "mark ready for review", "should this be draft". Ships the house PR template
-  (Summary · Closes · Changes · Verification · Notes), installable as
-  `.github/pull_request_template.md`. Prefers the GitHub MCP tools
-  (`mcp__github__create_pull_request` / `update_pull_request`) where present, else the
-  `gh` CLI. Pairs with github-comments (review threads), github-issues (what the PR
-  closes), and github-releases (shipping merged work). Never open a PR unless the user
-  explicitly asked.
+  Open and format GitHub pull requests: title and body, filling a PR template, closing keywords
+  for linked issues, draft vs ready, a reviewable diff, reviewers and labels, updating an
+  existing PR's description. Ships the house template (Summary · Closes · Changes · Verification
+  · Notes). Trigger on "open a PR", "create a pull request", "write the PR description", "fill
+  the PR template", "link this to issue #N", "mark ready for review", "should this be draft".
+  Uses the GitHub MCP tools where present, else `gh`. Never opens a PR unless the user asked.
 ---
 
 # GitHub Pull Requests Skill

@@ -1,24 +1,11 @@
 ---
 name: power-bi-dax
 description: >
-  Expert at DAX for Power BI — measures, evaluation context, and model
-  calculations over a star-schema semantic model. Use this skill whenever the
-  user needs to write or fix a DAX measure, build time intelligence (YoY,
-  year-to-date, running total), compute a % of total or ranking, understand why
-  a subtotal or grand total comes out wrong, reason about CALCULATE and filter
-  context, or decide between a measure and a calculated column. Trigger on
-  phrases like "write a DAX measure", "year over year in Power BI", "running
-  total", "% of total", "CALCULATE", "why is my total wrong", "context
-  transition", "measure vs calculated column", "ALL / ALLEXCEPT / ALLSELECTED",
-  "SAMEPERIODLASTYEAR", or "my time intelligence returns blank". Implicit signals:
-  the user pastes a measure that gives the right leaf value but a wrong total,
-  asks why a number doesn't respond (or over-responds) to a slicer, or wants a
-  calculation that compares periods. Boundary — this skill is the model layer
-  only. Shaping, loading, merging, or cleaning data BEFORE it reaches the model
-  is power-query-m; designing the source SharePoint list is
-  sharepoint-list-architecture; Power Fx app formulas are a DIFFERENT language,
-  use power-fx-development (and power-fx-review to review them). Canvas UI is
-  power-apps-components; Graph calls are graph-api-integration.
+  DAX for Power BI: measures, CALCULATE and filter context, time intelligence and model
+  calculations over a star schema. Trigger on "write a DAX measure", "year over year", "running
+  total", "% of total", "why is my total wrong", "context transition", "measure vs calculated
+  column", "ALLEXCEPT", "SAMEPERIODLASTYEAR", or a measure right at the leaf but wrong in the
+  total. Loading and shaping data is power-query-m; Power Fx is power-fx-development.
 ---
 
 # Power BI DAX Skill

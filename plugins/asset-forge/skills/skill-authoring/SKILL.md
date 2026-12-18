@@ -1,16 +1,12 @@
 ---
 name: skill-authoring
 description: >
-  Expert guidance for authoring Claude Code skills — the skill bundles that live in a
-  project's .claude/skills/<name>/SKILL.md. Use this skill whenever the user wants to
-  design, write, scaffold, review, or fix a skill: deciding whether a task even warrants
-  a skill (vs an agent, command, context brief, or hook), writing a description that
-  triggers reliably, naming the skill and matching the folder, and structuring the
-  SKILL.md body so it teaches Claude how to think and behave. Trigger on phrases like
-  "write a skill", "create a skill", "author a SKILL.md", "draft a .claude/skills file",
-  "skill frontmatter", "fix my skill's description", "why isn't my skill triggering",
-  "is this a skill or an agent / a context doc", or "should this be a skill". For
-  authoring agents use agent-authoring; this skill is only about skill definitions.
+  Author Claude Code skills (.claude/skills/[name]/SKILL.md): whether a task warrants a skill
+  rather than an agent, command, context brief or hook, a description that triggers reliably,
+  naming that matches the folder, and a body that teaches Claude how to think. Trigger on "write
+  a skill", "create a skill", "author a SKILL.md", "skill frontmatter", "fix my skill's
+  description", "why isn't my skill triggering", "is this a skill or an agent". Agents are
+  agent-authoring.
 ---
 
 # Skill Authoring

@@ -1,23 +1,14 @@
 ---
 name: vba-excel-object-model
 description: >
-  Expert on driving Excel's object model from VBA — the worksheet-shaped surface that
-  general VBA guidance doesn't cover. Use this skill whenever the task touches Excel
-  Tables/`ListObject`s (create, read, append rows, address a column by name, structured
-  references), PivotTables (`PivotCaches.Create` → `CreatePivotTable`, fields, refresh),
-  charts (`ChartObjects.Add`, `SetSourceData`, series), writing formulas from code
-  (`.Formula` vs `.Formula2` vs `.FormulaR1C1`, the implicit-intersection `@`), reading
-  cell values correctly (`.Value2` vs `.Value` vs `.Text`), or locating data on a sheet
-  (`UsedRange`, `End(xlUp)`, `SpecialCells`, `AutoFilter` + visible cells). Trigger on
-  "add a row to the table", "loop the ListObject", "why is DataBodyRange Nothing",
-  "create a pivot table in VBA", "refresh the pivot", "build a chart from this range",
-  "write this formula from code", "R1C1", "my formula got an @ in it", "find the last
-  row", "copy only the visible rows", "read the cell value without the format".
-  Boundaries: general VBA mechanics — error handling, the performance wrapper, the
-  Range⇄array round-trip, binding, naming — are vba-development, and this skill defers
-  to it rather than restating it; dialogs are vba-userforms; reviewing existing code is
-  vba-review; SQL/ADO/DAO against a database is vba-data-access; packaging is
-  vba-addin-building / vba-distribution. This skill owns *Excel's own objects*.
+  Drive Excel's own objects from VBA: Tables/ListObjects (append rows, columns by name,
+  structured references), PivotTables (PivotCaches.Create, fields, refresh), charts
+  (ChartObjects.Add, SetSourceData), formulas from code (.Formula vs .Formula2 vs .FormulaR1C1,
+  the implicit-intersection @), .Value2 vs .Value vs .Text, and locating data (UsedRange,
+  End(xlUp), SpecialCells, AutoFilter visible cells). Trigger on "add a row to the table", "why
+  is DataBodyRange Nothing", "create a pivot table in VBA", "build a chart from this range", "my
+  formula got an @ in it", "find the last row", "copy only the visible rows". General VBA
+  mechanics are vba-development; SQL is vba-data-access.
 ---
 
 # VBA — the Excel Object Model

@@ -1,19 +1,13 @@
 ---
 name: weasyprint-print-html
 description: >
-  Authoring HTML and CSS that is rendered to PDF by WeasyPrint — print-first markup,
-  paged-media CSS, and the render → rasterize → inspect → fix loop. Use this skill whenever
-  writing, editing, reviewing or debugging HTML/CSS whose output is a PDF rather than a
-  screen: factsheets, tearsheets, index or fund reports, statements, invoices, certificates,
-  any paginated document, or an HTML-to-PDF pipeline. Trigger on WeasyPrint, `@page`, print
-  CSS, `break-inside`, running headers and footers, `counter(page)`, `pdftoppm`, `pdffonts`,
-  PDF/A, embedded fonts, and on symptoms — "the table splits across pages", "the heading is
-  stranded at the bottom", "the PDF looks different on the server", "my chart is missing",
-  "this renders blank", "why is the font wrong". Trigger even when the user says only
-  "report", "PDF", "factsheet" or "printable" without naming WeasyPrint: if the deliverable
-  is a PDF built from HTML, this skill applies. Also use it before converting a dashboard,
-  webpage or screen template to print. For the branded factsheet layout, data contract and
-  compliance blocks, use `factsheet-template`, which depends on this skill.
+  Author HTML and CSS that WeasyPrint renders to PDF: print-first markup, paged-media CSS, and
+  the render → rasterize → inspect → fix loop, for factsheets, reports, statements, invoices,
+  certificates or any HTML-to-PDF pipeline. Trigger on WeasyPrint, `@page`, print CSS,
+  `break-inside`, running headers, `counter(page)`, `pdftoppm`, `pdffonts`, PDF/A, embedded
+  fonts, "the table splits across pages", "the heading is stranded", "the PDF differs on the
+  server", "this renders blank", "the font is wrong", or a PDF, report or printable built from
+  HTML even without naming WeasyPrint. The branded factsheet itself is `factsheet-template`.
 ---
 
 # WeasyPrint print HTML

@@ -1,6 +1,6 @@
 {
   "name": "vba-office",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "VBA for Excel, Word, Outlook and PowerPoint: development, object model, UserForms, data access, tests, add-ins, review and distribution.",
   "author": {
     "name": "RorySullivan1"

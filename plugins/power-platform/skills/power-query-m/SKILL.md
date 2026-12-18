@@ -1,24 +1,11 @@
 ---
 name: power-query-m
 description: >
-  Expert at Power Query and the M language — the ETL layer that shapes, cleans, and
-  combines data before it lands in the Power BI (or Excel) model. Use this skill whenever
-  the user connects Power BI to a SharePoint list or file, imports and transforms/cleans
-  source data, needs a query to fold for faster refresh, unpivots or pivots, merges or
-  appends queries, expands a lookup/person/choice column, parameterizes a source, writes a
-  custom M function, or sets up incremental refresh. Trigger on "Power Query", "M code",
-  "connect Power BI to SharePoint list", "SharePoint.Tables / SharePoint.Contents",
-  "query folding", "View Native Query", "unpivot", "merge queries", "append", "expand
-  column", "the query is slow to refresh", "reduce refresh time", "Table.SelectRows",
-  "RangeStart / RangeEnd", or a pasted `let … in` expression. Implicit signals: a report
-  refresh takes forever, a lookup column shows `[Record]` or `[Table]`, column internal
-  names differ from display names, or data arrives tall-and-narrow and needs reshaping.
-  Boundaries — for calculations, measures, and columns computed AFTER the data loads
-  (DAX / the model) use power-bi-dax; for designing the source list's schema, columns,
-  and content types use sharepoint-list-architecture; for JSON column/view formatting use
-  sharepoint-column-formatting; for reaching the data programmatically as an alternative
-  to the connector use graph-api-integration. Power Fx is a different language entirely —
-  for it use power-fx-development, power-fx-review, or power-apps-components.
+  Power Query and M: shaping, cleaning and combining data before it reaches the Power BI or
+  Excel model. Trigger on "Power Query", "M code", "connect Power BI to a SharePoint list",
+  "SharePoint.Tables", "query folding", "View Native Query", "unpivot", "merge queries",
+  "append", "expand column", "slow refresh", "incremental refresh", "RangeStart", a pasted `let
+  … in`, or a lookup column showing [Record]. Measures after load are power-bi-dax.
 ---
 
 # Power Query / M Skill

@@ -1,22 +1,13 @@
 ---
 name: vba-data-access
 description: >
-  Expert on getting data into and out of external stores from VBA — SQL Server, Access/
-  ACE, ODBC sources, and other workbooks — via ADO and DAO. Use this skill whenever the
-  task involves a connection string, a `Recordset`, a `Command`, running SQL from a macro,
-  **parameterised queries**, writing query results onto a sheet with `CopyFromRecordset`,
-  bulk-inserting sheet data into a table, transactions, connection lifetime/pooling, or
-  reading another workbook as a data source without opening it. Trigger on "query the
-  database from Excel", "connect to SQL Server in VBA", "ADO recordset", "DAO", "run this
-  SQL from a macro", "connection string", "Provider=", "Microsoft.ACE.OLEDB", "insert
-  these rows into the database", "why is my query returning nulls", "escape the
-  apostrophe in this query", "parameterise this SQL", "ODBC call failed",
-  "CopyFromRecordset". Boundaries: reading and writing the *worksheet* — tables, pivots,
-  charts, ranges, formulas — is vba-excel-object-model; general VBA mechanics (error
-  handling, binding, the performance wrapper) are vba-development; HTTP/REST/JSON
-  integration stays in vba-development; reviewing existing code is vba-review; packaging
-  and driver deployment onto user machines is vba-distribution. This skill owns
-  *the connection, the query, and the round trip*.
+  Get data into and out of external stores from VBA (SQL Server, Access/ACE, ODBC, other
+  workbooks) via ADO and DAO: connection strings, Recordset and Command, parameterised queries,
+  CopyFromRecordset, bulk inserts, transactions, connection lifetime, reading a closed workbook.
+  Trigger on "query the database from Excel", "connect to SQL Server in VBA", "ADO recordset",
+  "DAO", "Provider=", "Microsoft.ACE.OLEDB", "parameterise this SQL", "escape the apostrophe in
+  this query", "ODBC call failed", "my query returns nulls". Worksheet objects are
+  vba-excel-object-model; HTTP/JSON is vba-development.
 ---
 
 # VBA Data Access — ADO, DAO, and SQL from a macro

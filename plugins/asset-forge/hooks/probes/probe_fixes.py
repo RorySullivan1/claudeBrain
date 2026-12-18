@@ -14,9 +14,12 @@ payload on stdin, `CLAUDE_PROJECT_DIR` set) against a planted project:
 - a `${CLAUDE_PLUGIN_ROOT}/...` path that a plugin's skill, agent, command or `hooks.json`
   cites must exist (a moved hook script makes the interpreter exit 2, which vetoes the call);
 - the hook runs through `hooks/py`, never a bare `python` (stock macOS has none), and a
-  missing script exits 0 instead of 2.
+  missing script exits 0 instead of 2;
+- skill descriptions fit the listing: an entry past 1,536 chars (`when_to_use` included), a
+  `description` past 1,024, and a directory whose listing passes 8,000 chars are reported.
 
-Every case not marked (control) fails on the 0.1.0 hook. The controls prove that a silent
+Every case not marked (control) fails on the hook it was added against: 0.1.0 for the first
+four groups, 0.2.0 for the listing group. The controls prove that a silent
 result is not just a broken hook; one runs the hook over this repository's real tree.
 """
 from __future__ import annotations
@@ -150,11 +153,44 @@ def launcher(tmp: Path) -> dict:
     }
 
 
+def listing(tmp: Path) -> dict:
+    def folded(n: int) -> str:
+        """A `>` folded description of exactly n chars, wrapped the way the repo writes them."""
+        words = ("x" * 9 + " ") * (n // 10) + "x" * (n % 10)
+        lines = [words[i:i + 80].strip() for i in range(0, len(words), 80)]
+        text = " ".join(lines)
+        text += "x" * (n - len(text))
+        return "description: >\n" + "\n".join("  " + text[i:i + 80] for i in range(0, len(text), 80))
+
+    over_cap = tmp / "over-cap"
+    skill(over_cap, "foo", "name: foo\ndescription: " + "d" * 1600)
+    when = tmp / "when-to-use"
+    skill(when, "foo", "name: foo\ndescription: " + "d" * 1000 + "\nwhen_to_use: " + "w" * 600)
+    over_spec = tmp / "over-spec"
+    skill(over_spec, "foo", "name: foo\ndescription: " + "d" * 1100)
+    budget = tmp / "budget"
+    for i in range(12):
+        skill(budget, f"s{i}", f"name: s{i}\ndescription: " + "d" * 700)
+    at_limit = tmp / "at-limit"
+    skill(at_limit, "foo", "name: foo\n" + folded(1024))
+    under = tmp / "under-budget"
+    for i in range(10):
+        skill(under, f"s{i}", f"name: s{i}\ndescription: " + "d" * 700)
+    return {
+        "a 1,600-char description is reported against the 1,536 cap": "1,536" in guard(over_cap),
+        "when_to_use counts toward the 1,536 cap": "1,601 chars" in guard(when),
+        "a 1,100-char description is reported against the spec's 1,024": "1,024" in guard(over_spec),
+        "12 skills of 700 chars are reported against the 8,000 budget": "8,000" in guard(budget),
+        "a folded description of exactly 1,024 chars is silent (control)": guard(at_limit) == "",
+        "10 skills of 700 chars fit the budget (control)": guard(under) == "",
+    }
+
+
 def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
-        for fn in (commit_detection, frontmatter, plugin_citations, launcher):
+        for fn in (commit_detection, frontmatter, plugin_citations, launcher, listing):
             for name, ok in fn(tmp).items():
                 print(f"{'PASS' if ok else 'FAIL'}  {fn.__name__}: {name}")
                 failed += not ok

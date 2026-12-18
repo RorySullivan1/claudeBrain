@@ -1,18 +1,12 @@
 ---
 name: workflow-authoring
 description: >
-  Expert guidance for authoring Claude Code workflows — the multi-step
-  orchestration recipes that live in a project's .claude/workflows/<name>.md. Use
-  this skill whenever the user wants to design, write, scaffold, review, or fix a
-  workflow: deciding whether a task even warrants a workflow vs a command/agent/skill,
-  laying out ordered steps that invoke existing commands/agents/skills, specifying
-  inputs/outputs and the control-flow / STOP conditions people under-specify, placing
-  approval gates on outward-facing actions, and keeping the recipe declarative and
-  reference-based. Trigger on phrases like "write a workflow", "author a workflow",
-  "should this be a workflow or a command/agent", "orchestrate these steps",
-  "multi-step automation", "workflow stop conditions", or "loop/branch/spawn agents
-  to do X". For authoring agents use agent-authoring; for skills, skill-authoring;
-  this skill is only about workflow definitions.
+  Author Claude Code workflows (.claude/workflows/[name].md): whether a task warrants a workflow
+  rather than a command, agent or skill, ordered steps that invoke existing assets, inputs,
+  outputs, control flow and STOP conditions, approval gates on outward-facing actions. Trigger
+  on "write a workflow", "should this be a workflow or a command", "orchestrate these steps",
+  "multi-step automation", "workflow stop conditions", "loop / branch / spawn agents to do X".
+  Agents are agent-authoring; skills, skill-authoring.
 ---
 
 # Workflow Authoring

@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install project-flow@claudebrain
 ```
 
-**Always-on context cost:** ~1,167 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~820 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
 
 State lives in the project, not the plugin: `.meta/version` (the one cursor),
 `.meta/roadmap/` (the map), and the project's `.claude/context/verification-surface.md`
@@ -16,7 +16,7 @@ adoption path for a new project: it enables plugins by selection.
 
 ## Skills
 
-- `development-mapping` — Expert at turning a whole-project objective into a **development map** — an ordered plan of stages → versions → milestones that drives iterative delivery
+- `development-mapping` — Turn a whole-project objective into a development map: an ordered plan of stages → versions → milestones with acceptance criteria, sequenced by dependency an…
 
 ## Agents
 

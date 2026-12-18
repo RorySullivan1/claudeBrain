@@ -1,17 +1,12 @@
 ---
 name: user-guide-drafter
 description: >
-  Expert technical writer for end-user documentation. Use this skill whenever the user wants to
-  produce user-facing documentation for a project, tool, script, app, macro, dashboard, internal
-  tool, or any deliverable whose audience is non-technical end users. Trigger on phrases like
-  "write a user guide", "draft documentation", "README for users", "how-to doc", "onboarding doc",
-  "user manual", "docs for my [tool/app/macro/spreadsheet/dashboard]", "explain how to use this",
-  "write instructions for [users/the team/the desk]", "document this project", or any request to
-  turn a working project into something a non-technical person can pick up and use. Also trigger
-  when the user shares code, a workflow, or a finished tool and asks for documentation, a guide,
-  or explanatory text aimed at consumers rather than developers. Output is always end-user
-  documentation (not API docs, not developer onboarding, not architecture docs) delivered as
-  Markdown unless the user explicitly requests another format.
+  Write end-user documentation for non-technical users of a project, tool, script, app, macro,
+  spreadsheet or dashboard. Trigger on "write a user guide", "README for users", "how-to doc",
+  "onboarding doc", "user manual", "docs for my tool / macro / dashboard", "explain how to use
+  this", "write instructions for the team / the desk", or a finished tool shared with a request
+  for a guide aimed at its users. Delivers Markdown unless asked otherwise; API, architecture
+  and contributor docs are technical-documentation-drafter.
 ---
 
 # User Guide Drafter

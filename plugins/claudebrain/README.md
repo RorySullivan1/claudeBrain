@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install claudebrain@claudebrain
 ```
 
-**Always-on context cost:** ~1,737 tokens per session (`claude plugin details claudebrain@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~1,290 tokens per session (`claude plugin details claudebrain@claudebrain`). Skills and agents add more only when they fire.
 
 The core of the marketplace: what Claude remembers across sessions, what it loads into
 context and when, which agent it delegates to, whether the facts it writes are grounded, and
@@ -18,7 +18,7 @@ adopted nothing adds no output; `.claude/memory/`, `.claude/context/INDEX.md`,
 ## Skills
 
 - `agent-finder` — Find and delegate to the optimal Claude Code subagent(s) for a task instead of defaulting to general-purpose or doing everything in the main thread
-- `claim-grounding` — Establish whether a factual claim is actually true, and record the judgment so it isn't re-litigated or silently eroded
+- `claim-grounding` — Establish whether a factual claim is true and record the judgment so it isn't re-litigated or eroded
 - `knowledge-router` — When durable, reusable knowledge surfaces in a conversation — a concept, a key fact, a domain or system model, a decision, a procedure, a hard-won codebase i…
 - `session-memory` — Persist and recall project state across Claude Code sessions via a .claude/memory/ directory — a small auto-loaded INDEX.md plus append-only timestamped logs…
 - `skill-distiller` — Spot reusable know-how produced during a plan or conversation and decide whether to promote it into a new skill
