@@ -17,7 +17,7 @@ must *always* run, and a skill or command for everything that needs judgment.
 
 The shape is the same either way. A `hooks.json` wraps the event map in a top-level `"hooks"` key
 (plus an optional `"description"`); `settings.json` holds the same map under its own `"hooks"`
-key. Use **exec form** (`command` + `args`) for cross-platform reliability:
+key. Run a Python hook through the plugin's `hooks/py` launcher, never a bare `python`:
 
 ```json
 {
@@ -25,12 +25,19 @@ key. Use **exec form** (`command` + `args`) for cross-platform reliability:
   "hooks": {
     "PreToolUse": [
       { "matcher": "Bash",
-        "hooks": [ { "type": "command", "command": "python",
-                     "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/my_guard.py"], "timeout": 15 } ] }
+        "hooks": [ { "type": "command",
+                     "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/my_guard.py",
+                     "timeout": 15 } ] }
     ]
   }
 }
 ```
+
+Stock macOS has no `python`, and on Windows `python3` is often the Microsoft Store stub, so
+neither name works everywhere. `hooks/py` is a short `sh` script (hook commands run under
+`/bin/sh`, or Git Bash on Windows) that picks `python3`, falls back to `python`, and exits 0
+when it finds neither or when the script it was given is missing. Copy asset-forge's into the
+new plugin's `hooks/` and change the plugin name in its messages: plugins can't share files.
 
 `claude plugin validate --strict <plugin-dir>` checks the file, and `claude plugin details
 <name>` lists the events a plugin wires.
@@ -51,6 +58,14 @@ formatters as an explicit, reviewable step instead. A generator hook (such as `c
 nothing and exit 0. A guard that breaks the session it was meant to protect is worse than no
 guard. Remember that on `PreToolUse`, exit code **2 vetoes** the tool call, and Python exits 2
 when it cannot open the script, so a hook pointed at a moved file blocks every call it matches.
+The launcher checks for the script first, and `asset_integrity.py` reports a `hooks.json` that
+names a script which isn't there.
+
+**Match the command, not the text.** A guard for `git push` must not fire on `echo "git push"`,
+`git log --grep 'git push'` or a PR body that mentions one, and must fire on `git -C dir push`
+and `FOO=1 git push`. Tokenize the command with `shlex` and look at the word that starts each
+segment, as `asset_integrity.py` and project-flow's `meta.py` do; a regex over the raw text
+gets both cases wrong.
 
 **Prefer advisory to veto.** Emit only `additionalContext`, with no `permissionDecision`.
 Never emit `"allow"` from an advisory hook: it skips the user's permission prompt for the whole
@@ -68,6 +83,15 @@ that plugin a `check(command, root)` and register it there rather than adding a 
 look healthy. Ship a probe (`hooks/probes/`) that asserts the hook *did its job*, not only that
 it stayed quiet: claudebrain's `probe_spend_record.py` caught exactly that failure on its first
 run.
+
+## What `asset_integrity.py` checks
+
+On every real `git commit` or `git push`, in each `.claude/` tree and each plugin root: skill
+folder equals `name:`, skills and agents have a non-empty `name:` and `description:`, cited
+`references/` files exist, no broken symlinks, installed copies match their source, `**Routes
+to:**` lines match the skills they name, and in a plugin, every `${CLAUDE_PLUGIN_ROOT}/...` path
+a skill, agent, command or `hooks.json` cites exists. `hooks/probes/probe_fixes.py` runs it the
+way `hooks.json` wires it.
 
 ## Installed copies (drift-checked by `asset_integrity.py`)
 
@@ -89,6 +113,6 @@ aren't checked.
 | Plugin | Hooks |
 |---|---|
 | `claudebrain` | memory lifecycle (SessionStart/UserPromptSubmit/PreCompact/Stop), context-notes index, catalog freshness, Read guard, Bash-output filter, plan-approval nudge, spend record. See `plugins/claudebrain/hooks/README.md`. |
-| `project-flow` | roadmap status at SessionStart; version and roadmap drift guards on git commit/push. |
+| `project-flow` | roadmap status at SessionStart; version and roadmap drift guards on git push. |
 | `asset-forge` | asset integrity on git commit/push. |
 | `code-quality` | prose budget on edits (opt-in by `.claude/prose-budget.json`). |

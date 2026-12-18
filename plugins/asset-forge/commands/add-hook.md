@@ -6,14 +6,17 @@ argument-hint: <hook-name> [PreToolUse|PostToolUse|SessionStart|Stop|…] [plugi
 You are scaffolding a **hook** named `$1` on event `$2`.
 
 ## Conventions
-Follow `${CLAUDE_PLUGIN_ROOT}/guides/hooks.md`: one executable script per hook, exec-form
-wiring (`command` + `args`), opt-in by presence, fail safe (exit 0, no output, on any error),
-advisory rather than veto.
+Follow `${CLAUDE_PLUGIN_ROOT}/guides/hooks.md`: one executable script per hook, a Python hook
+wired through the plugin's `hooks/py` launcher (never a bare `python`), opt-in by presence, fail
+safe (exit 0, no output, on any error), advisory rather than veto. A guard keyed to a command
+(`git push`) tokenizes the command rather than matching a regex over its text.
 
 ## Where it goes
 Determine the target from `$ARGUMENTS`. If it isn't given, ask:
 - a **plugin** hook (the normal case): `plugins/<plugin>/hooks/$1.<ext>`, wired in
-  `plugins/<plugin>/hooks/hooks.json` with `${CLAUDE_PLUGIN_ROOT}/hooks/$1.<ext>`; or
+  `plugins/<plugin>/hooks/hooks.json` as `sh "${CLAUDE_PLUGIN_ROOT}/hooks/py" hooks/$1.py` for
+  Python (if the plugin has no `hooks/py`, copy `${CLAUDE_PLUGIN_ROOT}/hooks/py` and change
+  the `asset-forge:` prefix in its messages); or
 - a **project-only** hook: `<project>/.claude/hooks/$1.<ext>`, wired inline in
   `<project>/.claude/settings.json` under `hooks` with `${CLAUDE_PROJECT_DIR}/.claude/hooks/$1.<ext>`.
 

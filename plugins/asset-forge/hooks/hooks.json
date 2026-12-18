@@ -7,10 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/asset_integrity.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/asset_integrity.py",
             "timeout": 15
           }
         ]
