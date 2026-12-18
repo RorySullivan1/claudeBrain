@@ -10,38 +10,102 @@ those copies in `installs.json`, as {skill-relative source: project-relative tar
 targets that exist are compared: a copy that isn't installed is not a defect. A skill whose
 SKILL.md carries a `**Routes to:**` line declares the sibling skills it hands work to; each
 declared skill must be installed (a partial pull learns what else to take), and every installed
-skill the body names must be declared (the line can't drift from the text).
+skill the body names must be declared (the line can't drift from the text). In a plugin (a
+directory holding `.claude-plugin/`), every `${CLAUDE_PLUGIN_ROOT}/...` path that a skill, agent,
+command or `hooks/hooks.json` cites must exist: a moved file breaks the reference silently, and
+a hook script that moved makes the interpreter exit 2, which vetoes every call the hook matches.
 
-Opt-in BY PRESENCE: silent in a project with no `.claude/skills` or `.claude/agents`.
+Fires on a real `git commit` or `git push` only: the command is tokenized, so `git -C dir
+commit` counts and `echo "git commit"` or `git log --grep 'git push'` does not.
+
+Opt-in BY PRESENCE: silent in a project with no `.claude/skills` or `.claude/agents` and no
+plugin directory.
 
 **Non-mutating by contract.** It reads, it reports, it never writes — no reformatting, no
 renaming, no "helpful" fixes. A hook that edits files during a commit turns a review into a
 moving target, and the diff you approved is not the diff you push. If something is wrong,
 a human or the model fixes it deliberately.
 
-It never blocks: the dispatcher (`git_guards.py`) emits only an
-`additionalContext` warning, so a commit is never vetoed — the model just learns what's
-broken. Fails safe: on any unexpected shape or error it reports nothing and the command
-proceeds. Runs under `git_guards.py` (one interpreter for all git guards); `main()` keeps
-it standalone-runnable.
+It never blocks: it emits only an `additionalContext` warning, with no `permissionDecision`,
+so a commit is never vetoed; the model just learns what's broken. Fails safe: on any
+unexpected shape or error it reports nothing and the command proceeds. `hooks.json` runs it
+through `hooks/py`, which picks `python3` or `python` and exits 0 if this file is missing.
 """
 from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
-GIT_RE = re.compile(r"\bgit\s+(commit|push)\b")
+GIT_RE = re.compile(r"\bgit\s+(commit|push)\b")  # fallback when the command won't tokenize
+TRIGGERS = {"commit", "push"}
+# Option flags of `git` itself that take the next token as their value.
+GIT_OPTS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
+                       "--super-prefix", "--exec-path", "--config-env"}
+SEPARATORS = set(";&|()\n")
 FM_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.DOTALL)
 REF_RE = re.compile(r"`(references/[A-Za-z0-9._/-]+)`")
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
 FOLD_MARKERS = {">", ">-", ">+", "|", "|-", "|+"}
+# A plugin file cited as `${CLAUDE_PLUGIN_ROOT}/path`; the launcher form names its script after.
+CITE_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s`'\"()\[\]\\]+)")
+LAUNCHER_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/hooks/py\"?\s+([^\s\"']+)")
+PLACEHOLDER_CHARS = set("$<>*{}")
 MAX_FINDINGS = 12
 
 
 def project_root() -> Path:
     return Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+
+
+def git_subcommands(command: str) -> list[str]:
+    """The subcommand of every `git` invocation in a shell command, in order.
+
+    Only a `git` that starts a command counts: `echo "git commit"` and `git log --grep 'git
+    push'` are not commits, `git -C repo commit` and `FOO=1 git push` are. Unparseable input (an
+    unbalanced quote) falls back to a plain `git commit`/`git push` match.
+    """
+    try:
+        lex = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
+        lex.whitespace = " \t\r"
+        lex.whitespace_split = True
+        tokens = list(lex)
+    except ValueError:
+        return [m.group(1) for m in GIT_RE.finditer(command)]
+    found, segment = [], []
+    for tok in tokens + [";"]:
+        if tok and set(tok) <= SEPARATORS:
+            sub = _subcommand(segment)
+            if sub:
+                found.append(sub)
+            segment = []
+        else:
+            segment.append(tok)
+    return found
+
+
+def _subcommand(tokens: list[str]) -> str:
+    i = 0
+    while i < len(tokens) and re.match(r"^[A-Za-z_]\w*=", tokens[i]):
+        i += 1  # leading VAR=value assignments
+    if i >= len(tokens) or os.path.basename(tokens[i]) not in ("git", "git.exe"):
+        return ""
+    i += 1
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok in GIT_OPTS_WITH_VALUE:
+            i += 2
+        elif tok.startswith("-"):
+            i += 1
+        else:
+            return tok
+    return ""
+
+
+def is_plugin_root(path: Path) -> bool:
+    return (path / ".claude-plugin").is_dir()
 
 
 def claude_dirs(root: Path) -> list[Path]:
@@ -65,7 +129,8 @@ def claude_dirs(root: Path) -> list[Path]:
 def frontmatter(text: str) -> dict[str, str] | None:
     """Top-level frontmatter as {key: scalar}, or None if there is no block. One parse
     serves every check. Folded/literal values (`>-` etc.) resolve to their joined
-    continuation lines; quotes are stripped, so `name: "x"` and `name: x` agree."""
+    continuation lines; quotes and a trailing ` # comment` are dropped as YAML drops them, so
+    `name: "x"`, `name: x # note` and `name: x` agree."""
     m = FM_RE.match(text)
     if m is None:
         return None
@@ -80,8 +145,16 @@ def frontmatter(text: str) -> dict[str, str] | None:
         if k:
             key = k.group(1)
             val = k.group(2).strip()
-            fm[key] = "" if val in FOLD_MARKERS else val.strip("\"'")
+            fm[key] = "" if val in FOLD_MARKERS else scalar(val)
     return fm
+
+
+def scalar(val: str) -> str:
+    """A one-line YAML scalar: the text inside its quotes, or plain text up to a ` #` comment."""
+    if val[:1] in ("'", '"'):
+        end = val.find(val[0], 1)
+        return val[1:end] if end > 0 else val.strip("\"'")
+    return re.sub(r"(?:^|\s)#.*$", "", val).strip()
 
 
 def read(path: Path) -> str | None:
@@ -101,6 +174,8 @@ def check_frontmatter(text: str, rel: str, expected_name: str, out: list[str]) -
     for required in ("name", "description"):
         if required not in fm:
             out.append(f"{rel} frontmatter is missing `{required}:`")
+        elif not fm[required]:
+            out.append(f"{rel} frontmatter `{required}:` is empty")
     name = fm.get("name", "")
     if name and name != expected_name:
         out.append(f"{rel} frontmatter `name: {name}` != `{expected_name}` (they must match)")
@@ -162,6 +237,62 @@ def check_skill(folder: Path, rel: str, out: list[str], root: Path, installed: s
     check_routes(text, folder, rel, installed, out)
 
 
+def check_citations(text: str, plugin: Path, rel: str, root: Path, out: list[str]) -> None:
+    """Every `${CLAUDE_PLUGIN_ROOT}/path` in a plugin's loaded component must exist under the
+    plugin root. Placeholders (`$1`, `<name>`, globs) are templates, not paths, and are skipped."""
+    cited = set(CITE_RE.findall(text)) | set(LAUNCHER_RE.findall(text))
+    for path in sorted(cited):
+        path = path.split("#", 1)[0].rstrip(".,;:")
+        if not path or PLACEHOLDER_CHARS & set(path):
+            continue
+        if not (plugin / path).exists():
+            out.append(f"{rel} cites plugin file `{path}`, but "
+                       f"{(plugin / path).relative_to(root)} does not exist")
+
+
+def hook_strings(node: object) -> list[str]:
+    """Every `command` and `args` string in a hooks.json tree."""
+    found: list[str] = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "command" and isinstance(v, str):
+                found.append(v)
+            elif k == "args" and isinstance(v, list):
+                found.extend(a for a in v if isinstance(a, str))
+            else:
+                found.extend(hook_strings(v))
+    elif isinstance(node, list):
+        for v in node:
+            found.extend(hook_strings(v))
+    return found
+
+
+def scan_plugin(plugin: Path, root: Path, out: list[str]) -> None:
+    """Plugin-only checks: the `${CLAUDE_PLUGIN_ROOT}` paths its components and hooks cite."""
+    sources = [f / "SKILL.md" for f in sorted((plugin / "skills").glob("*")) if f.is_dir()]
+    sources += sorted((plugin / "agents").glob("*.md")) + sorted((plugin / "commands").glob("*.md"))
+    for path in sources:
+        text = read(path) if path.is_file() else None
+        if text is not None:
+            check_citations(text, plugin, str(path.relative_to(root)), root, out)
+    hooks = plugin / "hooks" / "hooks.json"
+    if hooks.is_file():
+        rel = str(hooks.relative_to(root))
+        try:
+            config = json.loads(hooks.read_text(encoding="utf-8"))
+        except ValueError:
+            out.append(f"{rel} is not valid JSON")
+            return
+        check_citations("\n".join(hook_strings(config)), plugin, rel, root, out)
+
+
+def has_assets(cdir: Path) -> bool:
+    if (cdir / "skills").is_dir() or (cdir / "agents").is_dir():
+        return True
+    return is_plugin_root(cdir) and ((cdir / "commands").is_dir()
+                                     or (cdir / "hooks" / "hooks.json").is_file())
+
+
 def scan(root: Path, dirs: list[Path]) -> list[str]:
     out: list[str] = []
     seen: set[Path] = set()  # canonical identities — a symlinked asset is checked once
@@ -196,19 +327,21 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
                     text = read(path)
                     if text is not None:
                         check_frontmatter(text, str(path.relative_to(root)), path.stem, out)
+        if is_plugin_root(cdir) and first_visit(cdir / ".claude-plugin"):
+            scan_plugin(cdir, root, out)
     return out
 
 
 def check(command: str, root: Path) -> str | None:
     """Advisory message for the dispatcher, or None to stay silent."""
-    if not GIT_RE.search(command):
+    if not TRIGGERS & set(git_subcommands(command)):
         return None
     try:
         dirs = claude_dirs(root)
-        if not any((c / "skills").is_dir() or (c / "agents").is_dir() for c in dirs):
+        if not any(has_assets(c) for c in dirs):
             return None  # no assets here — nothing this guard can speak to
         findings = scan(root, dirs)
-    except (OSError, RecursionError):
+    except (OSError, RecursionError, ValueError):
         return None
     if not findings:
         return None
@@ -223,9 +356,11 @@ def check(command: str, root: Path) -> str | None:
 def main() -> int:
     try:
         data = json.loads(sys.stdin.read() or "{}")
-    except ValueError:
+        command = (data.get("tool_input") or {}).get("command") or ""
+    except (ValueError, AttributeError):
         return 0
-    command = (data.get("tool_input") or {}).get("command") or ""
+    if not isinstance(command, str) or not command:
+        return 0
     msg = check(command, project_root())
     if not msg:
         return 0

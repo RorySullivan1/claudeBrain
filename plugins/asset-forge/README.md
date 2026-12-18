@@ -38,7 +38,13 @@ go into the plugin they are about (see `guides/skills.md`, *Which plugin*).
 
 ## Hooks
 
-Asset-integrity advisory on git commit/push.
+| Event | Script | What it does |
+|---|---|---|
+| PreToolUse (Bash) | `hooks/asset_integrity.py` | On a real `git commit` or `git push`, reports asset defects: skill folder != `name:`, missing or empty `name:`/`description:`, missing cited `references/` files, broken symlinks, drifted installed copies, `**Routes to:**` drift, and `${CLAUDE_PLUGIN_ROOT}/...` paths a plugin's skills, agents, commands or `hooks.json` cite that don't exist. Advisory only; never vetoes. |
+
+Hooks run through `hooks/py`, which uses `python3` or `python` and exits 0 if the script is
+missing. `python3 plugins/asset-forge/hooks/probes/probe_fixes.py` runs the hook as
+`hooks.json` wires it; CI runs it on every pull request.
 
 ## Claim ledger
 
