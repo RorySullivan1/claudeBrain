@@ -1,0 +1,18 @@
+#!/bin/sh
+# Run one of this plugin's Python scripts with whichever interpreter the machine has:
+# python3 on macOS and most Linux, python on Windows (whose `python3` is often the Microsoft
+# Store stub under WindowsApps, which opens the Store instead of running anything).
+#   sh "${CLAUDE_PLUGIN_ROOT}/hooks/py" <script relative to the plugin root> [args...]
+# Hook shell commands run under /bin/sh, or Git Bash on Windows, so this needs no other shell.
+root=$(cd "$(dirname "$0")/.." && pwd)
+script=$1
+shift
+py=$(command -v python3 2>/dev/null)
+case "$py" in
+  "" | *WindowsApps*) py=$(command -v python 2>/dev/null) ;;
+esac
+if [ -z "$py" ]; then
+  echo "claudebrain: no python3 or python on PATH; hook $script skipped" >&2
+  exit 0
+fi
+exec "$py" "$root/$script" "$@"

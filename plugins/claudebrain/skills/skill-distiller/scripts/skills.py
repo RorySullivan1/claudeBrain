@@ -11,7 +11,8 @@ Subcommands:
                                Append a structured stub to the candidate queue.
 
 Skill discovery (highest precedence first): project .claude/skills walking up from cwd
-to repo root (closest wins), then ~/.claude/skills. Each skill is a directory holding a
+to repo root (closest wins), then ~/.claude/skills, then installed plugins' skills (named
+plugin:skill). Each skill is a directory holding a
 SKILL.md. Similarity is purely lexical (token overlap), not semantic — treat it as a
 prompt to look, not a verdict.
 """
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import json
 import os
 import re
 import sys
@@ -58,7 +60,35 @@ def skill_dirs() -> list[tuple[Path, str]]:
     user = Path.home() / ".claude" / "skills"
     if user.is_dir():
         dirs.append((user, "user"))
+    for plugin, path in installed_plugins(root):
+        if (path / "skills").is_dir():
+            dirs.append((path / "skills", f"plugin:{plugin}"))
     return dirs
+
+
+def installed_plugins(project: Path) -> list[tuple[str, Path]]:
+    """(plugin name, install dir) for each plugin Claude Code has installed for this project:
+    user-scope installs, plus project/local installs whose projectPath is this project.
+    Read from ~/.claude/plugins/installed_plugins.json; empty if it is missing or unreadable.
+    Duplicated in agent-finder/scripts/agents.py and skill-distiller/scripts/skills.py on
+    purpose, so each skill folder stays liftable on its own."""
+    reg = Path.home() / ".claude" / "plugins" / "installed_plugins.json"
+    try:
+        plugins = json.loads(reg.read_text(encoding="utf-8")).get("plugins") or {}
+    except (OSError, ValueError, AttributeError):
+        return []
+    here = str(project.resolve())
+    out = []
+    for key, installs in sorted(plugins.items()):
+        for inst in installs if isinstance(installs, list) else []:
+            if not isinstance(inst, dict) or not inst.get("installPath"):
+                continue
+            proj = inst.get("projectPath")
+            if proj and str(Path(proj).resolve()) != here:
+                continue
+            out.append((key.split("@")[0], Path(inst["installPath"])))
+            break
+    return out
 
 
 def candidate_file() -> Path:
@@ -118,6 +148,8 @@ def load_skills() -> dict[str, dict]:
             except OSError:
                 continue
             name = fm.get("name") or skill_md.parent.name
+            if scope.startswith("plugin:"):  # plugin skills are invoked as plugin:name
+                name = f"{scope[len('plugin:'):]}:{name}"
             if name not in winners:
                 winners[name] = {
                     "name": name, "scope": scope, "path": str(skill_md),

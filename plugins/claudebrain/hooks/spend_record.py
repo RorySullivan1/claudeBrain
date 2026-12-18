@@ -12,9 +12,12 @@ The file is rewritten to a temp file and swapped in with `os.replace`, so a cras
 leaves the old log intact rather than a partial line. The normal commit flow carries the file.
 
 Why `Stop` and not just `SessionEnd`: a cloud container is reclaimed after inactivity, and
-nothing shows that `SessionEnd` fires then. `Stop` fires every turn, so the per-session line
-is always at most one turn stale. `SessionEnd` is wired too, so where it does fire it costs
-one idempotent rewrite. The harness's own total (`cost-state`) is written when the session
+nothing shows that `SessionEnd` fires then. `Stop` fires every turn. Measuring re-reads the
+whole transcript, so doing it every turn would make a session's total cost quadratic in its
+length: a `Stop` re-measures only once the transcript has grown by REGROW (10%) since the last
+record (or on the first one), so the work over a session sums to a few full reads and the line
+is at most ~10% of the session stale. `SubagentStop` (once per subagent run, writing only that
+run's line) and `SessionEnd` (where it fires) always record. The harness's own total (`cost-state`) is written when the session
 goes idle, after `Stop`, so `harness_usd_at_last_idle` lags by one turn.
 """
 from __future__ import annotations
@@ -86,18 +89,46 @@ def locked(log: Path):
     return fh
 
 
+#: Re-measure on Stop only once the transcript is this much larger than at the
+#: last record. Geometric growth keeps the summed cost over a session linear in its length.
+REGROW = 1.10
+
+
+def grown_enough(log: Path, session: str, transcript: Path, event: str | None) -> bool:
+    """True if this event should re-measure; remembers the size it measured at. The state is
+    kept in the temp dir, like the lock: a fresh container simply measures on its first Stop."""
+    key = hashlib.sha1(f"{log.resolve()}|{session}".encode()).hexdigest()[:16]
+    state = Path(tempfile.gettempdir()) / f"spend-record-{key}.size"
+    size = transcript.stat().st_size
+    try:
+        last = int(state.read_text())
+    except (OSError, ValueError):
+        last = -1
+    if event == "SubagentStop":
+        return True  # writes only its own run's line, so the session line's mark stays put
+    if event != "SessionEnd" and last >= 0 and size < last * REGROW:
+        return False
+    try:
+        state.write_text(str(size))
+    except OSError:
+        pass
+    return True
+
+
 def record(data: dict, root: Path) -> None:
     spend = root / ".claude" / "spend"
     if not spend.is_dir():
-        return
-    usage = load_usage(root)
-    if usage is None:
         return
     session = data.get("session_id")
     transcript = Path(data.get("transcript_path") or "")
     if not session or not transcript.is_file():
         return
     event = data.get("hook_event_name")
+    if not grown_enough(spend / "log.jsonl", str(session), transcript, event):
+        return
+    usage = load_usage(root)
+    if usage is None:
+        return
     agent_log = data.get("agent_transcript_path")
     corpus = usage.load([transcript], extra_agents=[agent_log] if agent_log else [])
     prices = usage.load_prices() if usage.PRICING.exists() else None

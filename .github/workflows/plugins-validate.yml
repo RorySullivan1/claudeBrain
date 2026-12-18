@@ -41,6 +41,8 @@ jobs:
           git config --global user.email ci@example.invalid
           git config --global user.name ci
           python3 plugins/claudebrain/hooks/probes/probe_spend_record.py
+          python3 plugins/claudebrain/hooks/probes/probe_fixes.py
+          python3 plugins/claudebrain/benchmarks/impact.py --check --repeat 1 --sizes 200,2000
           python3 plugins/claudebrain/skills/token-optimizer/probes/probe_usage.py --selftest
           python3 plugins/claudebrain/skills/token-optimizer/probes/probe_usage_sources.py --selftest
           python3 plugins/claudebrain/skills/token-optimizer/probes/probe_audit.py --selftest

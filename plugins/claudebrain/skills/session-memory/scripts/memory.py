@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 
 # How Claude should invoke this script: its real location, wherever the plugin is installed.
-SCRIPT = f"python {Path(__file__).resolve()}"
+SCRIPT = f"{'python' if os.name == 'nt' else 'python3'} {Path(__file__).resolve()}"
 
 # --- paths -----------------------------------------------------------------
 
@@ -272,30 +272,60 @@ def cmd_precompact_hook(_args) -> int:
     )
     return 0
 
+#: Edits since the last nudge that count as work worth capturing. A turn that edits
+#: nothing (a question, a lookup) never earns a nudge; a long stretch of work earns one
+#: each time it crosses this again, so the nudge lands when there is something to log.
+NUDGE_AFTER_EDITS = 3
+EDIT_RE = re.compile(rb'"type":\s*"tool_use",\s*"id":\s*"[^"]*",\s*"name":\s*"(?:Edit|Write|MultiEdit|NotebookEdit)"')
+
 def stop_nudge_marker(session_id: str) -> Path:
-    """Per-session marker so the Stop nudge fires at most once per session."""
+    """Per-session state: how far into the transcript we have counted, and edits since the last nudge."""
     safe = re.sub(r"[^A-Za-z0-9_.-]", "_", session_id)
-    return Path(tempfile.gettempdir()) / f"claude-session-memory-nudged-{safe}.flag"
+    return Path(tempfile.gettempdir()) / f"claude-session-memory-nudge-{safe}.json"
+
+def edits_since_last_nudge(session_id: str, transcript: Path) -> tuple[int, Path, dict]:
+    """Count edit tool calls appended to the transcript since the last Stop. Reads only the
+    new tail (from the saved byte offset), so the cost per turn does not grow with the session."""
+    marker = stop_nudge_marker(session_id)
+    try:
+        state = json.loads(marker.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
+    offset, edits = int(state.get("offset") or 0), int(state.get("edits") or 0)
+    with transcript.open("rb") as fh:
+        size = fh.seek(0, os.SEEK_END)
+        if size < offset:
+            offset = 0  # the transcript was replaced; count it afresh
+        fh.seek(offset)
+        tail = fh.read()
+    end = offset + tail.rfind(b"\n") + 1  # count whole lines only; a partial line waits
+    edits += len(EDIT_RE.findall(tail[: end - offset]))
+    return edits, marker, {"offset": end}
 
 def cmd_stop_hook(_args) -> int:
-    """Stop: nudge once per session to capture it. Guarded against loops."""
+    """Stop: nudge to capture the session once enough work has piled up. Guarded against loops."""
     payload = read_stdin_json()
     if payload.get("stop_hook_active") is True:
         return 0  # already blocked once this turn; let the session stop
     if not memory_dir().is_dir():
         return 0
-    # Block at most once per session: a marker keyed by session_id means we've
-    # already nudged, so subsequent Stops (e.g. on "continue") pass silently.
-    # Missing session_id → no dedup possible, fall back to nudging this once.
+    # Nudge only after NUDGE_AFTER_EDITS edits since the last nudge, counted from the
+    # transcript. Without a session or transcript there is no evidence: stay silent.
     session_id = str(payload.get("session_id") or "")
-    if session_id:
-        marker = stop_nudge_marker(session_id)
-        if marker.exists():
-            return 0
-        try:
-            marker.touch()
-        except OSError:
-            pass  # best-effort; a failed marker just means we may nudge again
+    transcript = Path(str(payload.get("transcript_path") or ""))
+    if not session_id or not transcript.is_file():
+        return 0
+    try:
+        edits, marker, state = edits_since_last_nudge(session_id, transcript)
+    except OSError:
+        return 0
+    nudge = edits >= NUDGE_AFTER_EDITS
+    try:
+        marker.write_text(json.dumps(dict(state, edits=0 if nudge else edits)), encoding="utf-8")
+    except OSError:
+        pass  # best-effort; a lost marker only means counting from the start again
+    if not nudge:
+        return 0
     out = {
         "decision": "block",
         "reason": (
