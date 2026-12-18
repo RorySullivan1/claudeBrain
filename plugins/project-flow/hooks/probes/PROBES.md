@@ -1,3 +1,10 @@
+# Probe kits
+
+`probe_fixes.py` runs both hooks the way `hooks.json` wires them (launcher, payload on stdin,
+`CLAUDE_PROJECT_DIR` set) and checks push detection, label matching, goal bullets, drift,
+the SessionStart output bound and the launcher wiring. Every case not marked (control) failed
+on the 0.1.0 hooks. CI runs it and `probe_parallel_state.py`.
+
 # Probe kit — parallel state (RorySullivan1/claudebrain#51)
 
 **Question:** the factory's state files are written as if exactly one unit of work is ever in

@@ -39,7 +39,18 @@ adoption path for a new project: it enables plugins by selection.
 
 ## Hooks
 
-Roadmap status at session start; version and roadmap drift guards on git commit/push.
+Every hook is advisory, fails safe (exit 0, no output, on any error) and is opt-in by
+presence. Each runs through `hooks/py`, a small `sh` launcher that picks `python3` (macOS,
+Linux) or `python` (Windows, skipping the Microsoft Store `python3` stub). `hooks/meta.py` is
+the one parser the hooks share for `.meta/version`, the INDEX table and git commands.
+
+| Event (matcher) | Script | Effect | Opt-in marker |
+|---|---|---|---|
+| `SessionStart` | `hooks/roadmap_status.py` | Prints the INDEX (cut at 80 lines or 6,000 chars, with a pointer to the file), the `.meta/version` cursor, and any drift between them. | `.meta/roadmap/INDEX.md` |
+| `PreToolUse` (Bash) | `hooks/git_guards.py` → `version_guard`, `roadmap_guard` | On a real `git push` (also `git -C dir push`, `FOO=1 git push`; not `echo "git push"`), nudges when `.meta/version` lacks a label or goals, or disagrees with its INDEX row. Labels match with or without the `v`. | `.meta/version` |
+
+`hooks/probes/probe_fixes.py` runs both hooks as `hooks.json` wires them and checks each of
+these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROBES.md`).
 
 ## References
 

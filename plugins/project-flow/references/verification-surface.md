@@ -73,6 +73,7 @@ formula that has to paste.
 | Factsheet data contract | `skills/factsheet-template/scripts/validate_context.py` | `agent-runnable` | Fail-closed gate; discrimination proved on six injected defects | 2026-09-15 — valid sample passes, all six caught |
 | Asset shape (`.claude/`) | `asset_integrity.py` fed a git-commit hook payload — **advisory: reports, never vetoes** | `agent-runnable` | Pure file-shape analysis | 2026-09-10 — silent on the real tree; caught a deliberate `name:`/folder mismatch |
 | Parallel-state model (`.meta/`, `memory/`) | `python3 ${CLAUDE_PLUGIN_ROOT}/hooks/probes/probe_parallel_state.py` | `agent-runnable` | Reproduces the two-worktree collision locally with git; four controls gate the run | 2026-09-10 — controls PASSed; 2 of 3 claims REFUTED |
+| Version/roadmap hooks (`.meta/`) | `python3 ${CLAUDE_PLUGIN_ROOT}/hooks/probes/probe_fixes.py` | `agent-runnable` | Runs both hooks as `hooks.json` wires them; controls prove silence is not a broken hook. Exit 1 on any FAIL | 2026-12-18 — 27/27 PASS; 17 cases FAIL on the 0.1.0 hooks |
 | Docs (`docs/`) | none | `unverified` | No link-check or build step exists. Owner: docs maintainer; next: add a link checker | — |
 
 **Reading `—` in *last-run*.** It means the tier is **claimed, not proved** — nobody has yet

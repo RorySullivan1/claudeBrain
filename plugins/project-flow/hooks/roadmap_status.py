@@ -3,57 +3,67 @@
 
 Opt-in BY PRESENCE: if the project has no `.meta/roadmap/INDEX.md`, this is silent (it
 hasn't adopted the development-map flow). When the map exists, it prints the INDEX
-dashboard plus the active version cursor from `.meta/version`, so every session opens
-knowing the overall plan and the current step.
+dashboard, the active version cursor from `.meta/version`, and any drift between the two,
+so every session opens knowing the overall plan, the current step, and what to reconcile.
+
+The INDEX is meant to be ~one screen, but nothing enforces that, and this output lands in
+every session's context. Past MAX_LINES or MAX_CHARS it is cut, with a pointer to the file.
 
 It never blocks and never fails the session: on any error it prints nothing and exits 0.
-The INDEX is meant to be ~one screen by design, so it's cheap to inject verbatim.
 """
-import os
+from __future__ import annotations
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-def project_root() -> Path:
-    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+import meta  # noqa: E402
+
+MAX_LINES = 80
+MAX_CHARS = 6000
 
 
-def cursor_line() -> str:
+def clip(text: str) -> str:
+    lines = text.splitlines()
+    kept, size = [], 0
+    for line in lines[:MAX_LINES]:
+        if size + len(line) + 1 > MAX_CHARS:
+            break
+        kept.append(line)
+        size += len(line) + 1
+    if len(kept) < len(lines):
+        kept.append(f"… ({len(lines) - len(kept)} more lines; the INDEX is meant to fit one "
+                    f"screen. Read `.meta/roadmap/INDEX.md` for the rest.)")
+    return "\n".join(kept)
+
+
+def cursor_line(root: Path) -> str:
     """The active version label + status from .meta/version, if present."""
-    mv = project_root() / ".meta" / "version"
-    if not mv.is_file():
-        return ""
-    label, status = "", ""
-    try:
-        for line in mv.read_text(encoding="utf-8", errors="replace").splitlines():
-            s = line.strip()
-            low = s.lower()
-            if low.startswith("# version:") or low.startswith("version:"):
-                label = s.split(":", 1)[1].strip()
-            elif low.startswith("status:"):
-                status = s.split(":", 1)[1].strip()
-    except OSError:
-        return ""
+    text = meta.read(root / ".meta" / "version")
+    label = meta.version_label(text)
     if not label:
         return ""
+    status = meta.version_status(text)
     return f"{label} ({status})" if status else label
 
 
 def main() -> int:
     try:
-        index = project_root() / ".meta" / "roadmap" / "INDEX.md"
-        if not index.is_file():
-            return 0  # project hasn't adopted the development map — stay silent
-        text = index.read_text(encoding="utf-8", errors="replace").strip()
+        root = meta.project_root()
+        text = meta.read(root / ".meta" / "roadmap" / "INDEX.md").strip()
         if not text:
-            return 0
-        print("Development map (.meta/roadmap/INDEX.md) — the project's stages, versions, "
-              "and current position:\n")
-        print(text)
-        cursor = cursor_line()
+            return 0  # project hasn't adopted the development map: stay silent
+        out = ["Development map (.meta/roadmap/INDEX.md): the project's stages, versions, "
+               "and current position:\n", clip(text)]
+        cursor = cursor_line(root)
         if cursor:
-            print(f"\nActive version (.meta/version cursor): {cursor}")
-        print("\nUse /roadmap-status to reconcile, /roadmap-set to (re)plan, and the "
-              "advance-roadmap-step workflow to build the cursor version.")
+            out.append(f"\nActive version (.meta/version cursor): {cursor}")
+        warning = meta.drift(root)
+        if warning:
+            out.append(f"\nDrift: {warning}")
+        out.append("\nUse /roadmap-status to reconcile, /roadmap-set to (re)plan, and the "
+                   "advance-roadmap-step workflow to build the cursor version.")
+        print("\n".join(out))
     except Exception:  # never break a session over a status print
         return 0
     return 0
