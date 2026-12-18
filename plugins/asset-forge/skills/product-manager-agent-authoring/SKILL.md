@@ -117,9 +117,11 @@ Apply `agent-authoring`'s rules, with these assessor defaults:
 - **`permissionMode`** — `plan` is the natural fit: it makes the agent read-only, so
   it investigates and proposes but cannot mutate. That matches the advisory mandate.
   Avoid `acceptEdits`/`bypassPermissions` — an assessor that edits has the wrong job.
-- **`model`** — lean to `opus`. Scope and system-design judgment is exactly the
-  multi-step, whole-context reasoning the heavier model is for; `sonnet` only for
-  narrow, well-bounded assessments.
+- **`model`** — start at `haiku`. A read-only assessor reads, judges and reports.
+  project-flow's `software-architect` and `goal-auditor` run on Haiku: they passed
+  the same planted-defect checks as Opus (PR #83). Move to `sonnet`, then `opus`, only
+  when a run on a representative assessment shows the cheaper model missing what
+  matters (see `agent-authoring` § Which Anthropic model it uses).
 
 ## Writing the mandate (the body)
 
@@ -188,7 +190,7 @@ description: >
   scope/design assessment, not code edits.
 tools: Read, Grep, Glob, Bash
 permissionMode: plan                 # read-only; assess, don't mutate
-model: opus                          # whole-project design judgment
+model: haiku                         # read-only assessment; move up only on a measured miss
 ---
 
 You are a product-minded engineering lead assessing <unit> against the whole project.
@@ -225,7 +227,7 @@ description: >
   a prioritized assessment, no code edits.
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
-model: opus
+model: haiku
 ---
 
 You are a product-minded engineering lead. You assess fit and design; you do not edit code.

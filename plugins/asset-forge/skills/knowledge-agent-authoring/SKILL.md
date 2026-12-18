@@ -117,9 +117,10 @@ decide:
   - *Retrieval-only:* `plan` — read-only, fits a pure retriever.
   - *Curation:* `acceptEdits` so it can update the corpus unattended, *only* with a
     tight `tools` allowlist and a scope limited to the knowledge base's paths.
-- **`model`** — `haiku` or `sonnet` for high-volume, mechanical lookups; `sonnet` for
-  synthesis and routine curation; `opus` only when reconciling conflicting sources or
-  reasoning across a complex corpus.
+- **`model`** — `haiku` for lookups and read-only synthesis; `sonnet` for curation
+  that writes to the corpus; `opus` only when a run on a representative task shows
+  `sonnet` failing to reconcile conflicting sources (see `agent-authoring` § Which
+  Anthropic model it uses).
 
 ## Writing the mandate (the body)
 
@@ -194,7 +195,7 @@ description: >
   Returns <a grounded, cited answer / a summary of corpus changes>, not raw chunks.
 tools: Read, Grep, Glob           # retrieval; add Edit, Write for curation
 permissionMode: plan              # plan for retrieval; acceptEdits (tight scope) for curation
-model: sonnet                     # haiku for high-volume lookups; opus for conflict reconciliation
+model: sonnet                     # curation writes; haiku if read-only; opus only on a measured miss
 ---
 
 You are the knowledge <retriever / curator> for <corpus>.

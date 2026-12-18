@@ -113,9 +113,15 @@ Apply `agent-authoring`'s rules, with these developer defaults:
   and run its toolchain unattended, *provided* `tools` and scope are tight. Use
   `default` when a human should approve each change; avoid `bypassPermissions` unless
   the automation is trusted and narrow.
-- **`model`** — `sonnet` for routine feature/maintenance work; `opus` when the job
-  involves architecture, tricky concurrency, or multi-file design judgment; `haiku`
-  only for the most mechanical, high-volume edits.
+- **`model`** — `sonnet` by default. A writing agent's misses land in the code.
+  - Use `haiku` for narrow, well-tested work: python-dev's `python-developer` runs on it
+    after a measured run.
+  - Use `opus` only when a run on a representative task shows `sonnet` missing what the
+    job needs.
+  - Writers with many cross-cutting rules are where Haiku slips. In PR #83,
+    `powerapp-canvas-developer` on Haiku built the change but missed its "fix every
+    instance of the defect" rule.
+  - See `agent-authoring` § Which Anthropic model it uses.
 
 ## Writing the mandate (the body)
 
@@ -185,7 +191,7 @@ description: >
   this repo. Use proactively when <situation>. Returns a diff plus a verification report.
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits        # tight scope; weakest posture that still works
-model: sonnet                      # opus for architecture-heavy work
+model: sonnet                      # haiku if a measured run holds; opus only on a measured miss
 ---
 
 You are a senior <language> <version> engineer working in this repository.
