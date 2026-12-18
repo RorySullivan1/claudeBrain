@@ -266,7 +266,7 @@ def mode_warn_if_stale() -> int:
         return 0  # opt in by presence: a project that never ran /reindex has adopted nothing
     if current_text() != render():
         print("WARNING: .claude/CATALOG.md is out of sync with the assets in .claude/. "
-              f"Run `/reindex` (or `python {Path(__file__).resolve()}`) to regenerate it.")
+              f"Run `/reindex` (or `{'python' if os.name == 'nt' else 'python3'} {Path(__file__).resolve()}`) to regenerate it.")
     return 0
 
 

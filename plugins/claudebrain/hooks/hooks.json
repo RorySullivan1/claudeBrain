@@ -7,29 +7,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/skills/session-memory/scripts/memory.py",
-              "index"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" skills/session-memory/scripts/memory.py index",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/skills/knowledge-router/scripts/context.py",
-              "index"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" skills/knowledge-router/scripts/context.py index",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/catalog.py",
-              "--warn-if-stale"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/catalog.py --warn-if-stale",
             "timeout": 10
           }
         ]
@@ -40,11 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/skills/session-memory/scripts/memory.py",
-              "prompt-hook"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" skills/session-memory/scripts/memory.py prompt-hook",
             "timeout": 10
           }
         ]
@@ -56,10 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/pre_read_guard.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/pre_read_guard.py",
             "timeout": 10
           }
         ]
@@ -71,10 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/post_bash_filter.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/post_bash_filter.py",
             "timeout": 10
           }
         ]
@@ -84,11 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/catalog.py",
-              "--on-edit"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/catalog.py --on-edit",
             "timeout": 10
           }
         ]
@@ -98,10 +72,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/skills/skill-distiller/scripts/plan_nudge.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" skills/skill-distiller/scripts/plan_nudge.py",
             "timeout": 10
           }
         ]
@@ -113,11 +84,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/skills/session-memory/scripts/memory.py",
-              "precompact-hook"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" skills/session-memory/scripts/memory.py precompact-hook",
             "timeout": 10
           }
         ]
@@ -128,19 +95,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/spend_record.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/spend_record.py",
             "timeout": 30
           },
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/skills/session-memory/scripts/memory.py",
-              "stop-hook"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" skills/session-memory/scripts/memory.py stop-hook",
             "timeout": 10
           }
         ]
@@ -151,10 +111,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/spend_record.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/spend_record.py",
             "timeout": 30
           }
         ]
@@ -165,10 +122,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/spend_record.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/spend_record.py",
             "timeout": 30
           }
         ]

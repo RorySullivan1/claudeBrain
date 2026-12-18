@@ -154,7 +154,9 @@ class Corpus:
 # --------------------------------------------------------------------------- loading
 def default_logs() -> Path:
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
-    return Path.home() / ".claude" / "projects" / ("-" + str(root).strip("/").replace("/", "-"))
+    # Claude Code names the folder by replacing every non-alphanumeric character with "-"
+    # (/home/u/a_b.c -> -home-u-a-b-c; C:\Users\u\p -> C--Users-u-p).
+    return Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root))
 
 
 def rows(path: Path, corpus: Corpus):

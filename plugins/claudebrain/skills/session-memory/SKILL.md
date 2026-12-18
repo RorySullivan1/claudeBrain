@@ -37,7 +37,7 @@ rewritten.
 
 If `.claude/memory/` doesn't exist and memory is wanted, create it (see Setup).
 
-> Commands below use `python` (this repo's interpreter); on macOS/Linux use `python3`.
+> Commands below use `python`; on macOS/Linux use `python3`. The plugin's hooks pick whichever exists.
 
 ## INDEX.md — four sections, two update rules
 

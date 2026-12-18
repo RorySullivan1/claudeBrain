@@ -4,23 +4,40 @@ Wired by `hooks.json` in this folder. Every hook is advisory, fails safe (exit 0
 any error), and is opt-in by presence, so enabling the plugin in a project that has adopted
 nothing adds no output. Authoring rules for hooks: asset-forge's `guides/hooks.md`.
 
+Each hook runs through `hooks/py`, a small `sh` launcher that picks `python3` (macOS, Linux) or
+`python` (Windows, skipping the Microsoft Store `python3` stub). Shell-form hooks run under
+`/bin/sh`, or Git Bash on Windows. With no Python at all, the launcher exits 0 with a note.
+
 | Event (matcher) | Script | Effect | Opt-in marker |
 |---|---|---|---|
 | `SessionStart` | `skills/session-memory/scripts/memory.py index` | Prints `.claude/memory/INDEX.md` into context. | `.claude/memory/` |
 | `SessionStart` | `skills/knowledge-router/scripts/context.py index` | Prints the `.claude/context/INDEX.md` notes catalog. | `.claude/context/INDEX.md` |
 | `SessionStart` | `hooks/catalog.py --warn-if-stale` | Warns if `.claude/CATALOG.md` no longer matches the project's own assets. | `.claude/CATALOG.md` |
 | `UserPromptSubmit` | `memory.py prompt-hook` | On "continue"/"last time" prompts, points at the INDEX and `memory.py search`. | `.claude/memory/INDEX.md` |
-| `PreToolUse` (Read) | `hooks/pre_read_guard.py` | Stops an unpaged whole-file read of a very large file. | — (always on) |
-| `PostToolUse` (Bash) | `hooks/post_bash_filter.py` | ANSI-strips and head/tail-elides long command output. | — (always on) |
+| `PreToolUse` (Read) | `hooks/pre_read_guard.py` | Caps an unpaged read of a large text file to its first lines. Skips images, PDFs, notebooks and binary files, and the project's exempt directories. | — (always on; tune in `.claude/claudebrain.json`) |
+| `PostToolUse` (Bash) | `hooks/post_bash_filter.py` | ANSI-strips and head/tail-elides long stdout and stderr, keeping the Bash result's shape (the harness ignores any other). | — (always on) |
 | `PostToolUse` (Edit/Write/MultiEdit) | `hooks/catalog.py --on-edit` | Rebuilds `CATALOG.md` when a project asset changes. | `.claude/CATALOG.md` |
 | `PostToolUse` (ExitPlanMode) | `skills/skill-distiller/scripts/plan_nudge.py` | After a plan is approved, asks whether it holds a reusable skill. | — (always on) |
 | `PreCompact` | `memory.py precompact-hook` | Reminds the model to persist state before compaction. | `.claude/memory/` |
-| `Stop` | `memory.py stop-hook` | Once-guarded reminder to log a substantial session. | `.claude/memory/` |
+| `Stop` | `memory.py stop-hook` | Reminds the model to log the session once 3 edits have piled up since the last reminder; reads only the transcript's new tail. | `.claude/memory/` |
 | `Stop`, `SubagentStop`, `SessionEnd` | `hooks/spend_record.py` | Upserts one line per session and per subagent run into `.claude/spend/log.jsonl` (tokens by model, a labelled USD estimate, no prompt text), measured with this plugin's `token-optimizer`. | `.claude/spend/` |
 
 **Why `Stop` and not just `SessionEnd`:** a cloud container is reclaimed after inactivity, and
-whether `SessionEnd` fires then is untested. `Stop` fires every turn, so the record is at most
-one turn stale.
+whether `SessionEnd` fires then is untested, so `Stop` keeps the record fresh. Measuring re-reads
+the whole transcript, so a `Stop` re-measures only once the transcript has grown 10% since the
+last record: the session's total cost stays linear and the line is at most ~10% stale.
+`SubagentStop` and `SessionEnd` always record.
+
+## Project settings: `.claude/claudebrain.json`
+
+The installed plugin is replaced on update, so per-project tuning lives in the project:
+
+```json
+{"read_guard": {"exempt_dirs": ["src", "lib"], "threshold_bytes": 60000, "max_lines": 1500}}
+```
+
+Every key is optional. `exempt_dirs` (default `["src", "schema"]`) names the top-level
+directories holding the authoritative source, which the Read guard never caps.
 
 ## probes/
 
@@ -32,6 +49,18 @@ first run caught a total failure the fail-safe was hiding: a dataclass module lo
 path must be in `sys.modules` before it runs, or the hook exits 0 having done nothing. **A
 silent fail-safe hook needs a probe that asserts it did its job, not just that it stayed quiet.**
 
+`probe_fixes.py` covers the Stop nudge's edit threshold, non-UTF-8 context notes, the session-log
+folder name, plugin-aware skill and agent discovery, and the `py` launcher. Each case fails on
+the code before its fix.
+
 ```bash
 python3 plugins/claudebrain/hooks/probes/probe_spend_record.py
+python3 plugins/claudebrain/hooks/probes/probe_fixes.py
 ```
+
+## Measuring the plugin: `benchmarks/impact.py`
+
+`python3 plugins/claudebrain/benchmarks/impact.py` runs every hook from `hooks.json` the way the
+harness does and reports, per hook: latency (bare and adopted project), the tokens it adds to
+context, the tokens the Bash filter and Read guard save, and spend_record's time per `Stop` as
+the transcript grows. `--check` exits 1 if an effect regresses (CI runs it); `--json` for data.

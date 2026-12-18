@@ -11,10 +11,14 @@ it only fires on genuinely huge files, and the truncation is announced so the mo
 re-read a specific slice. Tune THRESHOLD_BYTES / MAX_LINES or remove the hook if you'd
 rather never auto-limit. Fails safe: any error → no change, read proceeds.
 
-EXEMPT_DIRS is not a tuning knob in the same sense — see the comment on it. Set it to the
-top-level directories holding the project's AUTHORITATIVE source. In a repo whose biggest
-files are exactly its golden source, an unset EXEMPT_DIRS means the hook fires almost
-exclusively on the files it must never truncate.
+EXEMPT_DIRS is not a tuning knob in the same sense — see the comment on it. A project sets
+its own in `.claude/claudebrain.json` (the installed plugin is replaced on update, so the
+setting lives in the project):
+
+    {"read_guard": {"exempt_dirs": ["src", "lib"], "threshold_bytes": 60000, "max_lines": 1500}}
+
+Each key is optional and replaces the default below. Images, PDFs and notebooks are never
+capped: the Read tool renders them by page or cell, not by line.
 """
 import json
 import os
@@ -31,6 +35,37 @@ MAX_LINES = 1500           # lines to keep when we do cap
 # golden source lives there. Empty tuple = guard everything.
 EXEMPT_DIRS: tuple[str, ...] = ("src", "schema")
 
+# Read renders these itself (pages, cells, pixels); a line cap means nothing for them.
+NOT_LINES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".svgz", ".pdf", ".ipynb"}
+
+
+def settings(root: Path) -> tuple[int, int, tuple[str, ...]]:
+    """(threshold_bytes, max_lines, exempt_dirs) from .claude/claudebrain.json, else defaults."""
+    try:
+        cfg = json.loads((root / ".claude" / "claudebrain.json").read_text(encoding="utf-8"))
+        rg = cfg.get("read_guard") or {}
+    except (OSError, ValueError, AttributeError):
+        rg = {}
+    if not isinstance(rg, dict):
+        rg = {}
+    exempt = rg.get("exempt_dirs", EXEMPT_DIRS)
+    return (int(rg.get("threshold_bytes", THRESHOLD_BYTES)), int(rg.get("max_lines", MAX_LINES)),
+            tuple(exempt) if isinstance(exempt, (list, tuple)) else EXEMPT_DIRS)
+
+
+def count_lines(p: Path, stop_after: int) -> int:
+    """Newlines + 1, read in chunks, stopping early once past stop_after. 0 for a binary file
+    (a NUL byte in the first chunk), which has no lines to cap."""
+    n = 1
+    with p.open("rb") as fh:
+        while chunk := fh.read(1 << 20):
+            if n == 1 and b"\0" in chunk:
+                return 0
+            n += chunk.count(b"\n")
+            if n > stop_after:
+                break
+    return n
+
 
 def main() -> int:
     try:
@@ -46,32 +81,35 @@ def main() -> int:
     fp = ti.get("file_path")
     if not fp:
         return 0
+    p = Path(fp)
+    if p.suffix.lower() in NOT_LINES:
+        return 0
     try:
-        p = Path(fp)
         size = p.stat().st_size
     except OSError:
         return 0
-    if size <= THRESHOLD_BYTES:
-        return 0
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
+    threshold, max_lines, exempt = settings(root)
+    if size <= threshold:
+        return 0
     try:
         parts = p.resolve().relative_to(root.resolve()).parts
     except (OSError, ValueError):
         parts = p.parts
-    if parts and parts[0] in EXEMPT_DIRS:
+    if parts and parts[0] in exempt:
         return 0
     try:
-        line_count = p.read_bytes().count(b"\n") + 1
+        line_count = count_lines(p, max_lines)
     except OSError:
         return 0
-    if line_count <= MAX_LINES:
+    if line_count <= max_lines:
         return 0
 
     new_input = dict(ti)
     new_input["offset"] = 1
-    new_input["limit"] = MAX_LINES
+    new_input["limit"] = max_lines
     approx_tok = round(size / 4 / 1000, 1)
-    msg = (f"Read auto-limited to the first {MAX_LINES} of {line_count} lines: "
+    msg = (f"Read auto-limited to the first {max_lines} lines: "
            f"{fp} is ~{approx_tok}k tokens and reading it whole would crowd the main "
            f"context. Re-read with an explicit offset/limit for a specific section, or "
            f"delegate analysis of the full file to the token-manager agent.")

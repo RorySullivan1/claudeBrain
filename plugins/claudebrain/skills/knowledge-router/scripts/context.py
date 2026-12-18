@@ -83,7 +83,7 @@ def note_meta(path: Path) -> tuple[str, str]:
     """Return (title, type) from a note's H1 and `type:` line."""
     title, ntype = path.stem, "reference"
     try:
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             if line.startswith("# ") and title == path.stem:
                 title = line[2:].strip()
             m = KEY_RE.match(line)
@@ -109,7 +109,7 @@ def reindex() -> int:
     idx.parent.mkdir(parents=True, exist_ok=True)
     preamble = HEADER
     if idx.exists():
-        existing = idx.read_text(encoding="utf-8")
+        existing = idx.read_text(encoding="utf-8", errors="replace")
         if CATALOG_MARKER in existing:
             preamble = existing.split(CATALOG_MARKER)[0]
     idx.write_text(preamble.rstrip("\n") + "\n\n" + catalog, encoding="utf-8")
@@ -157,7 +157,7 @@ def cmd_search(args: argparse.Namespace) -> int:
     hits = 0
     for f in targets:
         try:
-            for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for i, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
                 if pat.search(line):
                     print(f"{f.relative_to(cd.parent)}:{i}: {line.strip()}")
                     hits += 1

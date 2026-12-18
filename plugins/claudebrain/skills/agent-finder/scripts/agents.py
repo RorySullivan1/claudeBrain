@@ -6,7 +6,8 @@ context, so reach for this only to grep a large pool or to inspect an agent's re
 tools/model/scope before a borderline routing call.
 
 Reads project agents from <root>/.claude/agents/*.md and user agents from
-~/.claude/agents/*.md (project wins on a name collision), and always includes the
+~/.claude/agents/*.md (project wins on a name collision), then the agents of installed
+plugins (named plugin:agent, from ~/.claude/plugins/installed_plugins.json), and always includes the
 three built-ins (Explore, Plan, general-purpose).
 
     python ${CLAUDE_PLUGIN_ROOT}/skills/agent-finder/scripts/agents.py list          # all agents + built-ins
@@ -20,6 +21,7 @@ macOS/Linux invoke with `python3`.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -70,7 +72,32 @@ def agent_dirs() -> list[tuple[str, Path]]:
     return [
         ("project", project_root() / ".claude" / "agents"),
         ("user", Path.home() / ".claude" / "agents"),
-    ]
+    ] + [(f"plugin:{name}", path / "agents") for name, path in installed_plugins(project_root())]
+
+
+def installed_plugins(project: Path) -> list[tuple[str, Path]]:
+    """(plugin name, install dir) for each plugin Claude Code has installed for this project:
+    user-scope installs, plus project/local installs whose projectPath is this project.
+    Read from ~/.claude/plugins/installed_plugins.json; empty if it is missing or unreadable.
+    Duplicated in agent-finder/scripts/agents.py and skill-distiller/scripts/skills.py on
+    purpose, so each skill folder stays liftable on its own."""
+    reg = Path.home() / ".claude" / "plugins" / "installed_plugins.json"
+    try:
+        plugins = json.loads(reg.read_text(encoding="utf-8")).get("plugins") or {}
+    except (OSError, ValueError, AttributeError):
+        return []
+    here = str(project.resolve())
+    out = []
+    for key, installs in sorted(plugins.items()):
+        for inst in installs if isinstance(installs, list) else []:
+            if not isinstance(inst, dict) or not inst.get("installPath"):
+                continue
+            proj = inst.get("projectPath")
+            if proj and str(Path(proj).resolve()) != here:
+                continue
+            out.append((key.split("@")[0], Path(inst["installPath"])))
+            break
+    return out
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -117,6 +144,8 @@ def load_custom_agents() -> dict[str, dict]:
             name = fm.get("name")
             if not name:  # not an agent file (e.g. README.md)
                 continue
+            if scope.startswith("plugin:"):  # plugin agents are dispatched as plugin:name
+                name = f"{scope[len('plugin:'):]}:{name}"
             if name in found:  # earlier scope (project) wins
                 continue
             found[name] = {
