@@ -18,7 +18,7 @@ claude plugin install python-dev@claudebrain
 
 ## Agents
 
-- `python-dev:python-developer` — Senior Python engineer for this repo's general tooling layer (`tools/`)
+- `python-dev:python-developer` (model: `sonnet`) — Senior Python engineer for this repo's general tooling layer (`tools/`)
 
 ## Claim ledger
 

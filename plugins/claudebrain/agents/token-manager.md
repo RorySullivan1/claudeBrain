@@ -8,7 +8,7 @@ description: >-
   for quick edits or anything needing back-and-forth. Returns a distilled, capped result,
   never raw dumps.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
-model: inherit
+model: haiku
 maxTurns: 20
 ---
 

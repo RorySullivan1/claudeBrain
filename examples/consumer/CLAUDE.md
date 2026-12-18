@@ -44,7 +44,7 @@ Don't enumerate assets here: the harness already surfaces each skill and agent.
   or the reason a human must gate it. Read it before claiming any work is confirmed. (This
   example's worked table ships as project-flow's `references/verification-surface.md`.)
 - VSTO teaching/management brief — vsto-office's `references/vsto-project-instructions.md`
-  (dev/deploy live in the `VSTO-*` skills).
+  (dev/deploy live in the `vsto-*` skills).
 - **Reference notes** — small declarative cards in `.claude/context/notes/`, catalogued in the
   always-loaded `.claude/context/INDEX.md` (managed by claudebrain's `knowledge-router`).
 

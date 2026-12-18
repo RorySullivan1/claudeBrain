@@ -21,10 +21,10 @@ runs one must name it, as `/version-ship` names `ship-version`.
 | Plugin | Workflow | What it does |
 |---|---|---|
 | asset-forge | `author-asset` | Classify → load conventions once → scaffold via `add-*` → batch the wiring → verify structurally. |
-| project-flow | `init-project` | Adopt a project: brief → objective, enable plugins by selection, establish verification, seed the roadmap and one cursor. |
+| project-flow | `init-project` | Adopt a project: brief → objective, enable plugins by selection, establish verification, seed the roadmap and one cursor (`/init-project`). |
 | project-flow | `ship-version` | Label a unit of work in `.meta/version`, then name and ship the PR from its goals (`/version-set` + `/version-ship`). |
 | project-flow | `advance-roadmap-step` | Graduate the cursor card, implement → review → goal-audit, stop for approval, ship. |
 | project-flow | `establish-verification` | Per surface: can the agent confirm it, or must a human? Prove each check can fail; write `.claude/context/verification-surface.md`. |
-| claudebrain | `verify-claims` | The truth gate for an asset that asserts facts about an external system; engine: `claim-grounding`. |
+| claudebrain | `verify-claims` | The truth gate for an asset that asserts facts about an external system; engine: `claim-grounding` (`/verify-claims`). |
 | claudebrain | `optimize-spend` | Audit, stop for approval, benchmark a baseline with its noise floor, apply, re-measure, keep or revert. |
 | power-platform | `screen-build`, `change-end-to-end`, `control-grounding` | Canvas-app delivery across the one-way air gap. |

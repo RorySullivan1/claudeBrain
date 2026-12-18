@@ -11,7 +11,7 @@ claude plugin install project-flow@claudebrain
 
 State lives in the project, not the plugin: `.meta/version` (the one cursor),
 `.meta/roadmap/` (the map), and the project's `.claude/context/verification-surface.md`
-(`references/verification-surface.md` is its template and tier rules). `init-project` is the
+(`references/verification-surface.md` is its template and tier rules). `/init-project` is the
 adoption path for a new project: it enables plugins by selection.
 
 ## Skills
@@ -25,6 +25,7 @@ adoption path for a new project: it enables plugins by selection.
 
 ## Commands
 
+- `/init-project` — Adopt a new project from a brief: enable plugins by selection, write CLAUDE.md, establish verification, seed the roadmap and one cursor. Runs `workflows/init-project.md`; user-invoked only (`disable-model-invocation`), so it costs no listing budget.
 - `/roadmap-set` — Author or update the development map in .meta/roadmap/ — decompose the project objective into ordered stages, versions, and milestones
 - `/roadmap-status` — Show where the project is on its development map — the cursor version, what's shipped, and what's next
 - `/version-set` — Define or update the current version in .meta/version — a semver label plus the goals/objectives of this unit of work
@@ -34,7 +35,7 @@ adoption path for a new project: it enables plugins by selection.
 
 - `workflows/advance-roadmap-step.md`
 - `workflows/establish-verification.md`
-- `workflows/init-project.md`
+- `workflows/init-project.md` (run by `/init-project`)
 - `workflows/ship-version.md`
 
 ## Hooks

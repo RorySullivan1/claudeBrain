@@ -127,7 +127,7 @@ Example header guard pattern:
 - Use expression-bodied members where they improve readability
 - For everything else (naming, `var`, nullability, records, immutability), follow
   **`coding-standards`** — it is canonical for C# conventions. For Office interop
-  resource handling follow **`VSTO-development`**/**`VSTO-review`**: COM objects (RCWs)
+  resource handling follow **`vsto-development`**/**`vsto-review`**: COM objects (RCWs)
   are released via `Marshal.ReleaseComObject` in `try/finally`, not `using` — "IDisposable
   for all resources" is the wrong mental model for exactly the code this project writes.
 

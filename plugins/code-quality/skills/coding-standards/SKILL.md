@@ -17,7 +17,7 @@ For stack-specific depth, use the dedicated skills instead:
 - **`python-development`** — writing new Python (idioms, packaging, project layout).
 - **`python-review`** — reviewing Python for bugs, security, and design.
 - **`python-maintenance`** — debugging, refactoring, modernizing existing Python.
-- **`VSTO-development`** — C#/VB.NET Office add-in patterns and the Office object model.
+- **`vsto-development`** — C#/VB.NET Office add-in patterns and the Office object model.
 
 ## Scope Boundaries
 
@@ -29,7 +29,7 @@ Do **not** use this skill as the primary source for:
 - deep framework architecture (ASP.NET request pipelines, WinForms/WPF, Office interop)
 - backend service/repository layering or database design
 - domain-specific guidance when a narrower skill already exists (defer to
-  `python-development`, `python-review`, or `VSTO-development`)
+  `python-development`, `python-review`, or `vsto-development`)
 
 ## Code Quality Principles
 

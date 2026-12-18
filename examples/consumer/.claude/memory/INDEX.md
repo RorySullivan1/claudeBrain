@@ -18,7 +18,7 @@
 
 ## Decisions        (append-only; supersede, never delete)
 - [2026-02-02] Adopt the typed `.claude/` layout; stack briefs in `context/`, not inline in CLAUDE.md — keeps every session lean — sessions/2026-02-02-1000-adopt-claude-layout.md
-- [2026-06-21] VBA gets a full lifecycle skill family mirroring VSTO, distilled from the existing vba-development.md brief; siblings cross-defer and defer to VSTO-development for .NET — sessions/2026-06-21-1500-vba-skill-family.md
+- [2026-06-21] VBA gets a full lifecycle skill family mirroring VSTO, distilled from the existing vba-development.md brief; siblings cross-defer and defer to vsto-development for .NET — sessions/2026-06-21-1500-vba-skill-family.md
 - [2026-06-27] Orchestration = a workflow (advance-roadmap-step), not an agent; the planner = a skill+command. Roadmap is the route, `.meta/version` the cursor; the orchestrator reuses ship-version — sessions/2026-06-27-2138-github-and-roadmap-assets.md
 - [2026-06-27] Sample runtime state in example-project (`.meta/roadmap/`, `.meta/version`, memory) carries a "showcase sample" banner — teaching examples live with the skill, not as live plans — sessions/2026-06-27-2138-github-and-roadmap-assets.md
 - [2026-06-27] Build assessed enhancements via one-file-per-agent fan-out; integrate shared files (catalogs/READMEs) sequentially. Context briefs point to skills (skills own how-to) — sessions/2026-06-27-2209-code-review-and-enhancements.md
