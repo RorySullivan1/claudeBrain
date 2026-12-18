@@ -140,23 +140,6 @@ def plugin_citations(tmp: Path) -> dict:
     }
 
 
-# The two enabled sets this repository ships are over the shared listing budget on a 200k-token
-# model; README.md "Skill listing budget" has the numbers. Remove each entry when its set fits.
-KNOWN_OVER_BUDGET = {".claude/settings.json", "examples/consumer/.claude/settings.json"}
-
-
-def real_tree_findings() -> set[str]:
-    """The findings on this repository's tree: an enabled-set overflow by settings file, any
-    other finding verbatim, so a new defect still fails the control."""
-    found = set()
-    for line in guard(REPO).splitlines():
-        if line.startswith("  - "):
-            item = line[4:]
-            head, sep, _ = item.partition(" enables ")
-            found.add(head if sep and "lose their descriptions" in item else item)
-    return found
-
-
 def launcher(tmp: Path) -> dict:
     bare = tmp / "bare"
     bare.mkdir()
@@ -169,8 +152,7 @@ def launcher(tmp: Path) -> dict:
                 for h in commands) and shutil.which("sh") is not None,
         f"a missing hook script exits 0, not 2 (exit {code})": code == 0,
         "project with no assets is silent (control)": guard(bare) == "",
-        "this repository's real tree is clean, but for its known over-budget sets (control)":
-            real_tree_findings() == KNOWN_OVER_BUDGET,
+        "this repository's real tree is clean, its enabled sets included (control)": guard(REPO) == "",
     }
 
 

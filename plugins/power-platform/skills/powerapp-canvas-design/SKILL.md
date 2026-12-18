@@ -1,11 +1,8 @@
 ---
 name: powerapp-canvas-design
-description: >
-  Screen layout, geometry and interaction design for canvas apps: where controls go, their size
-  and overlap, and layouts that survive a paste. Trigger on "lay out this form", "the dropdown
-  covers the fields below", "controls are overlapping", "make this screen scroll", "more
-  compact", "build a modal", "my Y formula became a number", "nothing on this screen is
-  clickable", "design the header / nav", "the app looks stretched".
+description: >-
+  Canvas screen layout: placement, size, overlap, scrolling, modals, layouts that survive a
+  paste. Use on "controls are overlapping", "lay out this form".
 ---
 
 # Canvas Design — geometry you cannot see, so you must compute

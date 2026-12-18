@@ -7,16 +7,16 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install quant-finance@claudebrain
 ```
 
-**Always-on context cost:** ~1,038 tokens per session (`claude plugin details quant-finance@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~546 tokens per session (`claude plugin details quant-finance@claudebrain`). Skills and agents add more only when they fire.
 
 **Depends on:** `python-dev` (installed automatically).
 
 ## Skills
 
-- `backtesting-validation` — Backtest correctness and quant-model validation in Python: point-in-time data, train/test and walk-forward splits, transaction costs and slippage, Sharpe, So…
-- `financial-timeseries-analysis` — Financial time-series hygiene in pandas/numpy — returns vs prices, resampling/alignment, market calendars and missing data, stationarity, autocorrelation, vo…
-- `quant-code-review` — Review quantitative-finance Python for what generic review misses: float precision and cancellation, look-ahead and survivorship bias, RNG seeding and reprod…
-- `quantitative-finance` — Domain floor for quantitative-finance code in Python — financial-math conventions, numerical stability, library selection, and validating outputs against clo…
+- `backtesting-validation` — Backtest correctness: point-in-time data, walk-forward, costs, Sharpe and drawdown, overfitting
+- `financial-timeseries-analysis` — Financial time series in pandas: returns, resampling, calendars, volatility, rolling features without look-ahead
+- `quant-code-review` — Review quant Python for precision, look-ahead and survivorship bias, seeding, units and signs
+- `quantitative-finance` — Quant math conventions in Python: pricing, discounting, greeks, VaR, day counts, numerical stability
 
 ## Agents
 

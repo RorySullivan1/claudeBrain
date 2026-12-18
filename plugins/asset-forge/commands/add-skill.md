@@ -1,5 +1,6 @@
 ---
-description: Scaffold a new skill bundle (.claude/skills/<name>/SKILL.md) with correct frontmatter and structure.
+description: >-
+  Scaffold a new skill (.claude/skills/<name>/SKILL.md).
 argument-hint: <skill-name> [plugin name or project path] [— one-line purpose]
 ---
 

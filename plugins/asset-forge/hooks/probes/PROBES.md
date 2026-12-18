@@ -45,5 +45,5 @@ passed.
 | No enabled-set check | `examples/consumer`'s 9 plugins list 22,647 chars together (283% of 8,000) and this repo's own 4 list 12,571 (157%), while every plugin passed alone. |
 | Bare skill names | Each entry's `plugin:` prefix and line framing went uncounted, about 25 chars an entry. |
 
-The repo-tree control now allows exactly those two over-budget sets (`KNOWN_OVER_BUDGET`) and fails
-on any other finding. Remove an entry when its set fits.
+The repo-tree control now covers both sets too: it failed until every description was trimmed to
+about 140 characters (consumer set 22,647 → 7,171 chars, this repo's 12,571 → 4,897).

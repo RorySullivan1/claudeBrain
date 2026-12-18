@@ -1,13 +1,8 @@
 ---
 name: development-mapping
-description: >
-  Turn a whole-project objective into a development map: an ordered plan of stages → versions →
-  milestones with acceptance criteria, sequenced by dependency and risk, kept in
-  `.meta/roadmap/` via `/roadmap-set`. Trigger on "plan the project", "lay out a roadmap",
-  "break this objective into stages", "what should the versions be", "development plan",
-  "milestones", "what do we build first", "sequence this work". Order over time, above one
-  `.meta/version` unit of work and above `software-architect`, which designs structure; the
-  `advance-roadmap-step` workflow executes each version.
+description: >-
+  Turn a project objective into a roadmap of stages, versions and milestones in .meta/roadmap/.
+  Use on "plan the project", "roadmap", "what do we build first".
 ---
 
 # Development Mapping Skill

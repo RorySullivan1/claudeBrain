@@ -1,5 +1,6 @@
 ---
-description: Plan a body of work WITHOUT writing code and file it on the git remote as an epic with ordered, templated sub-issues that auto-close from their PRs.
+description: >-
+  Plan work without coding and file it as a GitHub epic with ordered, templated sub-issues.
 argument-hint: <goal, problem statement, or pasted plan>
 ---
 

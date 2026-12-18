@@ -1,11 +1,8 @@
 ---
 name: developer-agent-authoring
-description: >
-  Design developer agents: Claude Code subagents that write and maintain code in one language or
-  stack, follow the codebase's conventions, keep changes organized and verify their own work.
-  Trigger on "create a developer agent", "build a Python / TypeScript / Go coding agent", "agent
-  that writes [language] code", "language specialist subagent", "design a feature-dev agent".
-  Adds developer traits on top of `agent-authoring`.
+description: >-
+  Design developer agents that write and maintain code in one language or stack. Use on "create
+  a Python/TypeScript coding agent". Builds on agent-authoring.
 ---
 
 # Developer Agent Authoring

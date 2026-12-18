@@ -1,14 +1,8 @@
 ---
 name: skill-distiller
 description: >-
-  Spot reusable know-how produced during a plan or conversation and decide whether to
-  promote it into a new skill. Use whenever you've just worked out a non-obvious,
-  repeatable procedure, settled a recurring design pattern, or finished a plan that
-  encodes a reusable workflow — and whenever the user asks to "turn this into a skill",
-  capture/save this as a skill, or check whether something is skill-worthy. Runs a
-  significance gate and a redundancy check before anything is built, and prefers folding
-  into an existing skill over creating a new one. Trigger even if the user doesn't say
-  "skill": a freshly-derived reusable procedure is the signal.
+  Decide whether a reusable procedure from a plan or conversation should become a skill, after a
+  significance and redundancy check. Use on "turn this into a skill".
 ---
 
 # Skill Distiller

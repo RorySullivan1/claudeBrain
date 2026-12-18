@@ -1,5 +1,6 @@
 ---
-description: Author or update the development map in .meta/roadmap/ — decompose the project objective into ordered stages, versions, and milestones.
+description: >-
+  Author or update the development map in .meta/roadmap/: stages, versions and milestones.
 argument-hint: [overall objective, or the stage/version to add or revise]
 ---
 

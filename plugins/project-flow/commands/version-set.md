@@ -1,6 +1,7 @@
 ---
-description: Define or update the current version in .meta/version — a semver label plus the goals/objectives of this unit of work.
-argument-hint: [vX.Y.Z] [— goal; goal; …]
+description: >-
+  Define or update .meta/version: a semver label plus this unit of work's goals.
+argument-hint: "[vX.Y.Z] [— goal; goal; …]"
 ---
 
 You are labeling the current unit of work as a **version** in `.meta/version` (project root).

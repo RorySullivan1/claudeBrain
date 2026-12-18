@@ -1,17 +1,8 @@
 ---
 name: quantitative-finance
 description: >-
-  Domain floor for quantitative-finance code in Python — financial-math
-  conventions, numerical stability, library selection, and validating outputs
-  against closed-form benchmarks. Use whenever the work involves pricing
-  (options, bonds, swaps), discounting/present value, greeks, risk metrics
-  (VaR, expected shortfall, duration), or "is this formula numerically stable /
-  using the right convention". Trigger on phrases like "price this option",
-  "compute the greeks", "annualize this", "day-count", "discount factor",
-  "Black-Scholes", "is this stable", or any quant computation where the math
-  convention matters. This is the shared quant floor — defer time-series
-  mechanics to financial-timeseries-analysis, backtest design to
-  backtesting-validation, and generic Python to python-development.
+  Quant math conventions in Python: pricing, discounting, greeks, VaR, day counts, numerical
+  stability. Use on "price this option", "Black-Scholes".
 ---
 
 # Quantitative Finance

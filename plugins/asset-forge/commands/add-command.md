@@ -1,5 +1,6 @@
 ---
-description: Scaffold a new slash command (.claude/commands/<name>.md).
+description: >-
+  Scaffold a new slash command (.claude/commands/<name>.md).
 argument-hint: <command-name> [plugin name or project path] [— what it does]
 ---
 

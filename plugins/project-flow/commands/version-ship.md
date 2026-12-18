@@ -1,5 +1,6 @@
 ---
-description: Name and ship the PR from .meta/version — branch, commit, push, and open the PR with a title/body derived from the version's goals.
+description: >-
+  Ship .meta/version as a PR: branch, commit, push, and a title and body from its goals.
 argument-hint: [— optional theme/title override]
 ---
 

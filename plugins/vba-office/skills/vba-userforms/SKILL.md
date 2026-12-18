@@ -1,13 +1,8 @@
 ---
 name: vba-userforms
-description: >
-  Build VBA UserForms, the dialog layer of Office macros: settings, input and wizard dialogs;
-  TextBox, ComboBox, ListBox, Frame, MultiPage and other controls; control events (Click,
-  Change, BeforeUpdate, KeyPress); validation; filling lists from a range; modal vs modeless;
-  runtime-built controls; tab order and resizing; replacing InputBox prompts with a real dialog.
-  Trigger on "create a UserForm", "build a dialog in VBA", "add a dropdown to my form",
-  "validate form input", "make a wizard", "populate this combobox", "userform won't close".
-  Non-UI logic is vba-development.
+description: >-
+  Build VBA UserForms: dialogs, controls, events, validation, filled lists, modeless forms. Use
+  on "create a UserForm", "add a dropdown to my form".
 ---
 
 # VBA UserForms Skill

@@ -1,11 +1,8 @@
 ---
 name: python-maintenance
-description: >
-  Change existing Python that runs (or used to): debugging, bug fixes, refactoring, dependency
-  and Python-version upgrades, legacy modernization, performance, deprecation warnings, flaky
-  tests, technical debt. Trigger on "fix this bug", "debug this error", "why is this slow",
-  "refactor this", "upgrade to Python 3.12", "this is broken", a stack trace, "deprecation
-  warning", "memory leak", "modernize this". New code is python-development.
+description: >-
+  Change Python that runs: debug, fix bugs, refactor, upgrade versions, fix slowness or
+  deprecations. Use on a stack trace, "fix this bug", "refactor this".
 ---
 
 # Python Maintenance

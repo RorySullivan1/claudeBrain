@@ -1,12 +1,8 @@
 ---
 name: vba-distribution
-description: >
-  Package, sign and deploy VBA macros and add-ins onto end-user machines: `.xlsm` vs `.xlam` vs
-  exported `.bas`, installing an add-in, code-signing a VBAProject, Trusted Locations and the
-  Trust Center, Mark-of-the-Web, Protected View and "macros blocked", UDF categories,
-  locked-down corporate fleets. Trigger on "deploy this macro", "package as an add-in", "sign my
-  VBA", "macros are blocked", "install the .xlam", "Trusted Location", "ship this to the team".
-  VSTO, ClickOnce and MSI add-ins are VSTO-distribution.
+description: >-
+  Package, sign and deploy VBA add-ins: .xlam install, code signing, Trusted Locations,
+  Mark-of-the-Web. Use on "macros are blocked", "deploy this macro".
 ---
 
 # VBA Distribution Skill

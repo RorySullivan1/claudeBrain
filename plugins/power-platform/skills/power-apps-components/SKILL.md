@@ -1,12 +1,8 @@
 ---
 name: power-apps-components
-description: >
-  Reusable Power Apps canvas components and UI: component libraries, custom
-  Input/Output/Behavior properties, responsive containers, themes, and rich content via the
-  HtmlText control. Trigger on "reusable component", "component library", "custom output
-  property", "header component", "render HTML in Power Apps", "responsive layout",
-  "Parent.Width", "named formulas", copy-pasted control clusters, or X/Y that break on resize.
-  Formula logic and delegation are power-fx-development.
+description: >-
+  Reusable canvas components: component libraries, custom properties, responsive containers,
+  themes, HtmlText. Use on "reusable component", "responsive layout".
 ---
 
 # Power Apps Components Skill

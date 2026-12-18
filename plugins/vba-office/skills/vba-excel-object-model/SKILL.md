@@ -1,14 +1,8 @@
 ---
 name: vba-excel-object-model
-description: >
-  Drive Excel's own objects from VBA: Tables/ListObjects (append rows, columns by name,
-  structured references), PivotTables (PivotCaches.Create, fields, refresh), charts
-  (ChartObjects.Add, SetSourceData), formulas from code (.Formula vs .Formula2 vs .FormulaR1C1,
-  the implicit-intersection @), .Value2 vs .Value vs .Text, and locating data (UsedRange,
-  End(xlUp), SpecialCells, AutoFilter visible cells). Trigger on "add a row to the table", "why
-  is DataBodyRange Nothing", "create a pivot table in VBA", "build a chart from this range", "my
-  formula got an @ in it", "find the last row", "copy only the visible rows". General VBA
-  mechanics are vba-development; SQL is vba-data-access.
+description: >-
+  Drive Excel objects from VBA: tables, pivots, charts, .Formula2, .Value2, last row, visible
+  cells. Use on "add a row to the table", "find the last row".
 ---
 
 # VBA — the Excel Object Model

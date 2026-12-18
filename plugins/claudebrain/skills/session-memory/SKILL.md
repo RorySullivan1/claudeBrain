@@ -1,13 +1,8 @@
 ---
 name: session-memory
 description: >-
-  Persist and recall project state across Claude Code sessions via a
-  .claude/memory/ directory — a small auto-loaded INDEX.md plus append-only
-  timestamped logs in sessions/. Use whenever the user references a past session
-  ("what did we decide", "last time", "where did we leave off", "continue"), asks
-  to record/log/save/update/check project memory, starts work in a repo that has
-  .claude/memory/, or finishes a substantial session worth capturing. Trigger
-  even if the user doesn't say the word "memory".
+  Project memory across sessions in .claude/memory/ (INDEX.md plus session logs). Use on "last
+  time", "what did we decide", "continue", or to log a session.
 ---
 
 # Session Memory

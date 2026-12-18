@@ -1,11 +1,8 @@
 ---
 name: knowledge-agent-authoring
-description: >
-  Design knowledge agents: Claude Code subagents that curate a corpus (docs, notes, memory, a
-  vector store) and answer queries from it with grounded, well-ranked, context-efficient
-  results. Trigger on "create a knowledge agent", "retrieval agent", "RAG agent", "librarian
-  agent", "agent that maintains a knowledge base", "agent to answer questions from our docs",
-  "knowledge-base curator". Adds curation and retrieval traits on top of `agent-authoring`.
+description: >-
+  Design knowledge agents that curate a corpus and answer from it (RAG, librarian, docs Q&A).
+  Use on "create a retrieval agent". Builds on agent-authoring.
 ---
 
 # Knowledge Agent Authoring

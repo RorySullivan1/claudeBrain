@@ -1,12 +1,8 @@
 ---
 name: power-fx-development
-description: >
-  Write, architect and debug Power Fx in canvas apps backed by SharePoint, delegation above all.
-  Trigger on "write a Power Fx formula", "Patch this to SharePoint", "SubmitForm isn't saving",
-  "gallery only shows 500 rows", "delegation warning", "blue underline under my Filter",
-  "StartsWith vs Search", "data row limit 2000", "ForAll to write many records", "ClearCollect",
-  "Set vs UpdateContext", "App.Formulas vs OnStart", or a slow app. Reviews are power-fx-review;
-  list schema is sharepoint-list-architecture.
+description: >-
+  Write and debug Power Fx over SharePoint, delegation first: Patch, Filter, collections,
+  variables. Use on "delegation warning", "Patch this", "only 500 rows".
 ---
 
 # Power Fx Development Skill

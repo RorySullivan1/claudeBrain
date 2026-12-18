@@ -1,6 +1,8 @@
 ---
 name: python-deployment
-description: Expert Python deployment, packaging, and operations — preparing Python code to ship to production, including pyproject.toml setup, Dockerfiles, dependency pinning, environment configuration, observability (logging, metrics, tracing), CI/CD pipelines, and platform-specific deployment (Lambda, Cloud Run, Kubernetes, ECS, bare metal). Use this skill whenever the user wants to package, containerize, deploy, ship, or operationalize a Python application. Trigger on phrases like "Dockerfile for", "deploy to", "package this", "production-ready", "pyproject.toml", "requirements.txt", "CI/CD", "GitHub Actions for Python", "AWS Lambda Python", "structured logging", "12-factor", "health check", or any work focused on getting Python from "works on my machine" to "runs in production."
+description: >-
+  Ship Python to production: pyproject, Docker, pinning, config, logging, CI/CD, Lambda or
+  Kubernetes. Use on "deploy", "Dockerfile", "production-ready".
 ---
 
 # Python Deployment

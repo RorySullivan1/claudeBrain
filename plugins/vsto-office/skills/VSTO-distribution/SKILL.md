@@ -1,15 +1,8 @@
 ---
 name: VSTO-distribution
-description: >
-  Expert VSTO deployment and distribution specialist for Office add-ins. Use this
-  skill whenever the user asks about packaging, deploying, installing, or distributing
-  a VSTO add-in — including ClickOnce publishing, MSI/WiX installer creation, Group
-  Policy deployment, code signing certificates, VSTO runtime prerequisites, registry
-  registration, or getting an add-in onto end-user machines. Also trigger for questions
-  about update mechanisms, rollback, ClickOnce trust prompts, silent installation,
-  Office Click-to-Run vs MSI Office, 32 vs 64-bit targeting, or enterprise IT rollout
-  planning. If the user says "how do I deploy", "how do I install", "how do I
-  distribute", or describes a deployment failure, use this skill.
+description: >-
+  Deploy VSTO add-ins: ClickOnce, MSI/WiX, signing, prerequisites, registry, Group Policy,
+  32/64-bit. Use on "how do I deploy" or an install failure.
 ---
 
 # VSTO Distribution Skill

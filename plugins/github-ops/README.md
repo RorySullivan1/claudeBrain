@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install github-ops@claudebrain
 ```
 
-**Always-on context cost:** ~871 tokens per session (`claude plugin details github-ops@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~427 tokens per session (`claude plugin details github-ops@claudebrain`). Skills and agents add more only when they fire.
 
 Some assets must live where GitHub reads them. `skills/github-issues/installs.json` and
 `skills/github-pull-requests/installs.json` map each template to its `.github/` target, and
@@ -15,10 +15,10 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Skills
 
-- `github-comments` — Comment on GitHub with the right substance, tone and restraint: PR reviews (approve, request changes, comment), inline comments with suggestion blocks, repli…
-- `github-issues` — Write, triage, organize and close GitHub issues: bug reports and feature requests, labels, types and milestones, epics split into sub-issues, links that let…
-- `github-pull-requests` — Open and format GitHub pull requests: title and body, filling a PR template, closing keywords for linked issues, draft vs ready, a reviewable diff, reviewers…
-- `github-releases` — Cut GitHub releases: the next semver number, tags, release notes and CHANGELOG entries grouped from merged PRs, pre-releases and drafts, attached artifacts;…
+- `github-comments` — GitHub PR reviews, inline suggestions, replies to reviewers, issue comments, resolving threads
+- `github-issues` — Write, triage, link and close GitHub issues and epics with sub-issues and templates
+- `github-pull-requests` — Open and format GitHub PRs: title, body from the template, closing keywords, draft or ready, reviewers
+- `github-releases` — Cut GitHub releases: next semver, tags, release notes and CHANGELOG from merged PRs
 
 ## Agents
 

@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install code-quality@claudebrain
 ```
 
-**Always-on context cost:** ~436 tokens per session (`claude plugin details code-quality@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~316 tokens per session (`claude plugin details code-quality@claudebrain`). Skills and agents add more only when they fire.
 
 ## The prose budget
 
@@ -24,7 +24,7 @@ entry is skipped rather than guessed at.
 
 ## Skills
 
-- `coding-standards` — Baseline cross-project coding conventions with C# and Python examples: naming, readability, immutability, error handling, type safety, code smells
+- `coding-standards` — Cross-language coding conventions: naming, readability, error handling, types, code smells
 
 ## Agents
 

@@ -1,6 +1,8 @@
 ---
-description: Review what Claude Code sessions spent and get a ranked list of changes that would cut it — dispatches the read-only spend-auditor agent and relays its capped report.
-argument-hint: [session [ID] | command <name> | last N | all]  (default: session, this one)
+description: >-
+  Review Claude Code spend and rank the changes that would cut it, via the read-only
+  spend-auditor agent.
+argument-hint: "[session [ID] | command <name> | last N | all]  (default: session, this one)"
 ---
 
 You are running a spend review. The procedure lives in the `spend-auditor` agent and the

@@ -1,12 +1,8 @@
 ---
 name: sharepoint-list-architecture
-description: >
-  Design SharePoint lists as an app backend: schema, column types, indexing and relationships
-  behind a Power App or flow, correct and fast at scale. Trigger on "list schema for my
-  PowerApp", "SharePoint as a database", "choice vs lookup column", "5000 item limit", "list
-  view threshold", "index a column", "works with 200 rows but breaks at 6000", one-to-many
-  lists, internal vs display names, item-level permissions, "SharePoint list vs Dataverse".
-  Queries are power-fx-development.
+description: >-
+  Design SharePoint lists as an app backend: schema, column types, indexes, lookups, 5000-item
+  threshold. Use on "list schema", "SharePoint as a database".
 ---
 
 # SharePoint List Architecture Skill

@@ -1,13 +1,8 @@
 ---
 name: token-optimizer
 description: >-
-  Keep a Claude Code session token-efficient by deciding where work runs before it floods
-  the main context, and by triaging context when a session gets heavy. Use before a
-  high-volume operation (reading large/many files, running test suites, processing logs,
-  fetching docs), when the conversation is getting long or approaching compaction, or
-  when the user asks to save tokens / reduce context / speed things up. Routes bulk work
-  to the token-manager agent or Explore, slices large reads, and flushes state to memory.
-  Trigger even if "tokens" isn't said: any heavy operation is a placement decision.
+  Keep a session token-efficient: route bulk reads, logs and test runs off the main context,
+  slice reads, triage a heavy session. Use on "save tokens" or before big ops.
 ---
 
 # Token Optimizer

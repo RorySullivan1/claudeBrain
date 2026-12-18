@@ -1,15 +1,8 @@
 ---
 name: knowledge-router
 description: >-
-  When durable, reusable knowledge surfaces in a conversation — a concept, a key fact, a
-  domain or system model, a decision, a procedure, a hard-won codebase insight — decide
-  where to store it so it compounds across sessions. Use whenever the user says to
-  remember/note/capture/learn something, or when you recognize something worth keeping
-  past this session. Routes each item to the right home (skill, project memory, CLAUDE.md,
-  a reference note, or a docstring on the code itself) rather than dumping everything in
-  one place, names where knowledge must not go, and defaults to
-  dropping low-value observations. Trigger even if no keyword is used: a reusable insight
-  is the signal.
+  Decide where durable knowledge lives: skill, memory, CLAUDE.md, reference note or docstring.
+  Use on "remember this" or any reusable insight worth keeping.
 ---
 
 # Knowledge Router

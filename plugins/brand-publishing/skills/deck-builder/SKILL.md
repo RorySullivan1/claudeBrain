@@ -1,12 +1,8 @@
 ---
 name: deck-builder
-description: >
-  Build a real slide deck file in a concrete tool from a design spec: .pptx with python-pptx,
-  Google Slides, Beamer PDF, or Marp, reveal.js or Quarto slides, reproducibly and verified
-  against the spec. Trigger on "build this deck", "generate the PowerPoint", "make a .pptx",
-  "create the slides in Beamer / Marp / reveal.js", "export this to slides", "turn this outline
-  into a deck", "apply our template to these slides". Narrative flow comes from the
-  presentation-architect agent and visual design from presentation-design.
+description: >-
+  Build a slide deck file from a design spec: .pptx via python-pptx, Google Slides, Beamer,
+  Marp, reveal.js. Use on "build this deck", "make a .pptx".
 ---
 
 # Deck Builder

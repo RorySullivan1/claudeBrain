@@ -1,12 +1,8 @@
 ---
 name: graph-api-integration
-description: >
-  Microsoft Graph API for SharePoint and Microsoft 365: Entra ID app registration, delegated vs
-  application permissions, MSAL tokens (client credentials, on-behalf-of), the site-id → list-id
-  → item chain, paging, $batch, 429 throttling, Graph from Power Automate or a custom connector.
-  Trigger on "call Microsoft Graph", "Sites.Selected", "get site id", "expand=fields", a daemon
-  touching SharePoint without a signed-in user, or a token error against graph.microsoft.com.
-  Not for list design, in-app data access or Power BI loads.
+description: >-
+  Microsoft Graph for SharePoint and M365: app registration, permissions, MSAL tokens, site and
+  list ids, paging, throttling. Use on "call Microsoft Graph".
 ---
 
 # Microsoft Graph Integration Skill (SharePoint / M365)

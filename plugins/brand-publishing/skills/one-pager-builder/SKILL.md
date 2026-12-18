@@ -1,12 +1,8 @@
 ---
 name: one-pager-builder
-description: >
-  Build a single flat page as a finished file (print-ready PDF, PNG or web page): sell sheet,
-  leave-behind, fact sheet, executive summary, resume/CV, flyer, single-page poster. Trigger on
-  "build this one-pager", "make a one-page PDF", "generate the sell sheet / fact sheet / flyer",
-  "turn this into a one-page leave-behind", "build my resume", "single-page poster". Folded
-  pieces are brochure-builder, booklets pamphlet-builder, decks deck-builder; content comes from
-  the presentation-architect agent and design from presentation-design.
+description: >-
+  Build a one-page file: sell sheet, fact sheet, flyer, executive summary, resume, poster. Use
+  on "build this one-pager", "make a one-page PDF".
 ---
 
 # One-Pager Builder

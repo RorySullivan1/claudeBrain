@@ -1,6 +1,8 @@
 ---
 name: python-review
-description: Expert Python code review — analyze code for bugs, security issues, performance problems, style violations, and design flaws. Use this skill whenever the user asks to review, audit, critique, evaluate, or check Python code, including pull requests, diffs, snippets, or whole files. Trigger on phrases like "review this code", "what's wrong with", "is this code good", "check my Python", "code review", "audit this", "find bugs in", "PR review", or when the user pastes Python code and asks for feedback. Also trigger when the user shares Python code and asks "thoughts?", "any issues?", or similar — they want a review even without saying the word.
+description: >-
+  Review Python for bugs, security, performance and design. Use on "review this code", "what's
+  wrong with this", or pasted Python with a question.
 ---
 
 # Python Code Review

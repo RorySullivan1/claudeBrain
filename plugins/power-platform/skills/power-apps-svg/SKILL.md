@@ -1,11 +1,8 @@
 ---
 name: power-apps-svg
-description: >
-  Dynamic SVG in a canvas Power App, drawn with Power Fx into an Image control's data URI:
-  progress rings, gauges, donuts, sparklines, badges, colour-by-value icons, charts without a
-  Power BI licence. Trigger on "SVG in Power Apps", "progress ring", "gauge", "chart without
-  Power BI", "data:image/svg+xml", "EncodeUrl an SVG", "sparkline in a gallery". HtmlText rich
-  content is power-apps-components.
+description: >-
+  Dynamic SVG drawn in Power Fx: progress rings, gauges, sparklines, badges, charts without
+  Power BI. Use on "SVG in Power Apps", "progress ring".
 ---
 
 # Power Apps SVG Skill

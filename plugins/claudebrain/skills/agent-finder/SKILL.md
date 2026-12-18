@@ -1,13 +1,8 @@
 ---
 name: agent-finder
 description: >-
-  Find and delegate to the optimal Claude Code subagent(s) for a task instead of
-  defaulting to general-purpose or doing everything in the main thread. Use whenever
-  a task could be delegated — research, codebase exploration, code review, test runs,
-  domain-specific work, or anything that would flood the main context with output —
-  and whenever the user asks which agent to use, to "use the right agent", to run work
-  in parallel, or to spin up a specialist. Trigger even if the user doesn't say the
-  word "agent": any multi-step or high-volume side task is a delegation decision.
+  Pick and delegate to the right subagent instead of general-purpose or the main thread. Use for
+  research, exploration, reviews, test runs, parallel or bulky side work.
 ---
 
 # Agent Finder

@@ -1,16 +1,8 @@
 ---
 name: VSTO-maintenance
-description: >
-  Expert VSTO add-in maintenance, troubleshooting, and lifecycle management specialist.
-  Use this skill whenever a user reports that an existing VSTO add-in is broken,
-  failing to load, crashing, or behaving unexpectedly after an Office update, Windows
-  update, certificate change, or machine migration. Also trigger for questions about
-  diagnosing disabled add-ins, interpreting Event Viewer errors, managing LoadBehavior,
-  updating dependencies, migrating between Office versions, handling runtime deprecation,
-  keeping add-ins working after Office 365 channel updates, or planning long-term
-  support for a deployed VSTO solution. If the user says "my add-in stopped working",
-  "users are getting errors", "it worked before the update", or "how do I keep this
-  maintained", use this skill.
+description: >-
+  Fix VSTO add-ins that broke or got disabled: LoadBehavior, Event Viewer, Office updates,
+  migrations. Use on "my add-in stopped working".
 ---
 
 # VSTO Maintenance Skill

@@ -1,14 +1,8 @@
 ---
 name: report-builder
-description: >
-  Build a long-form, multi-page document file: research report, whitepaper, annual report,
-  proposal, dossier, manual, with ToC, sections, cross-references, figures, footnotes and
-  pagination right. Trigger on "build this report", "generate the whitepaper / annual report",
-  "assemble this document", "turn this outline into a report", "produce the PDF / docx report",
-  "add a table of contents", "lay out this long document for print". Decks, one-pagers,
-  brochures and booklets have their own builders; structure comes from the
-  presentation-architect agent, design from presentation-design. Delegate a large build to the
-  token-manager agent.
+description: >-
+  Build a long-form document file: report, whitepaper, proposal, manual, with ToC, figures,
+  footnotes, pagination. Use on "build this report".
 ---
 
 # Report Builder

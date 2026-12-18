@@ -7,14 +7,14 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install python-dev@claudebrain
 ```
 
-**Always-on context cost:** ~775 tokens per session (`claude plugin details python-dev@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~288 tokens per session (`claude plugin details python-dev@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
-- `python-deployment` — Expert Python deployment, packaging, and operations — preparing Python code to ship to production, including pyproject.toml setup, Dockerfiles, dependency pi…
-- `python-development` — Expert Python development for new code — writing modules, functions, classes, scripts, APIs, and features from scratch
-- `python-maintenance` — Change existing Python that runs (or used to): debugging, bug fixes, refactoring, dependency and Python-version upgrades, legacy modernization, performance,…
-- `python-review` — Expert Python code review — analyze code for bugs, security issues, performance problems, style violations, and design flaws
+- `python-deployment` — Ship Python to production: pyproject, Docker, pinning, config, logging, CI/CD, Lambda or Kubernetes
+- `python-development` — Write new Python: functions, classes, modules, scripts, CLIs, APIs, features
+- `python-maintenance` — Change Python that runs: debug, fix bugs, refactor, upgrade versions, fix slowness or deprecations
+- `python-review` — Review Python for bugs, security, performance and design
 
 ## Agents
 
