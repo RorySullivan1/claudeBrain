@@ -7,10 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/prose_budget.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/prose_budget.py",
             "timeout": 10
           }
         ]

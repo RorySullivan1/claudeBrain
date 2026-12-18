@@ -44,7 +44,7 @@ deletion bias. You judge and report; **you never edit.**
    Python files:
    ```bash
    python3 - <<'PY'
-   import sys; sys.path.insert(0, '.claude/hooks')
+   import sys; sys.path.insert(0, '${CLAUDE_PLUGIN_ROOT}/hooks')
    from pathlib import Path
    from prose_budget import Budgets, load_budgets, scan_source
    budgets = load_budgets() or Budgets()   # project caps if adopted, shipped defaults if not
