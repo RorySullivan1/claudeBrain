@@ -48,4 +48,4 @@ Measured impact (`python3 benchmarks/impact.py`): about 190 ms of hooks at sessi
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 47 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 48 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

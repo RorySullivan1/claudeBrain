@@ -427,7 +427,7 @@ def main() -> int:
     if len(findings) > len(shown):
         lines.append(f"  ... and {len(findings) - len(shown)} more not listed")
     lines.append("  Trim to the scope's rule, or route the reasoning with knowledge-router.")
-    # Plain stdout from a PostToolUse hook reaches only the transcript, never Claude;
+    # Plain stdout from a PostToolUse hook never reaches Claude;
     # `additionalContext` is the channel that puts the note beside the tool result.
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
                                              "additionalContext": "\n".join(lines)}}))

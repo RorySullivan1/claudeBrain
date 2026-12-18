@@ -38,8 +38,12 @@ entry is skipped rather than guessed at.
 
 | Event (matcher) | Script | What it does | Opt-in marker |
 |---|---|---|---|
-| `PostToolUse` (Edit, Write, MultiEdit) | `hooks/prose_budget.py` | Measures the edited Python file or `CLAUDE.md` and hands Claude any scope over budget as `additionalContext` (plain stdout from a PostToolUse hook reaches only the transcript). Reports only what `scan_tree` would measure: nothing outside `include` or under `venv/`, `build/` and the other skipped folders. Advisory; never blocks or edits. | `.claude/prose-budget.json` |
+| `PostToolUse` (Edit, Write, MultiEdit) | `hooks/prose_budget.py` | Measures the edited Python file or `CLAUDE.md` and hands Claude any scope over budget as `additionalContext` (plain stdout from a PostToolUse hook never reaches Claude). Reports only what `scan_tree` would measure: nothing outside `include` or under `venv/`, `build/` and the other skipped folders. Advisory; never blocks or edits. | `.claude/prose-budget.json` |
 
 The hook runs through `hooks/py`, which uses `python3` or `python` and exits 0 if the script
 is missing. `python3 plugins/code-quality/hooks/probes/probe_fixes.py` runs the hook as
 `hooks.json` wires it (`hooks/probes/PROBES.md`); CI runs it on every pull request.
+
+## Claim ledger
+
+`reviews/ledger.jsonl` holds 8 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
