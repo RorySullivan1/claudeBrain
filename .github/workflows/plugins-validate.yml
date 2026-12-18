@@ -25,6 +25,9 @@ jobs:
           python-version: "3.12"
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
+      - name: Install probe dependencies
+        # probe_epic_autoclose.py parses the shipped workflow YAML; every other probe is stdlib-only.
+        run: python3 -m pip install pyyaml
       - name: Validate marketplace
         run: claude plugin validate --strict .
       - name: Validate each plugin
