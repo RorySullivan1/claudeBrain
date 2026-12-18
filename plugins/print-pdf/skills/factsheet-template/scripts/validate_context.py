@@ -106,8 +106,13 @@ def check_rows(value, field, required_keys, problems):
     return rows
 
 
+def is_number(value):
+    """A JSON number. `true` is an int to Python, but a return of `true` percent is not a figure."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def check_numeric(row, key, where, problems):
-    if key in row and not isinstance(row[key], (int, float)):
+    if key in row and not is_number(row[key]):
         problems.append(Problem(
             "error", where,
             f"`{key}` must be a number, got {type(row[key]).__name__} — formatting is the "
@@ -156,7 +161,9 @@ def validate(data, template_dir):
             problems.append(Problem("error", field, "must be a string"))
         elif kind == "date":
             check_date(value, field, problems)
-        elif kind == "str_or_list" and not isinstance(value, (str, list)):
+        elif kind == "str_or_list" and not (
+                isinstance(value, str)
+                or isinstance(value, list) and all(isinstance(v, str) for v in value)):
             problems.append(Problem("error", field, "must be a string or a list of strings"))
         elif kind == "label_value":
             for where, row in check_rows(value, field, ("label", "value"), problems):
@@ -170,25 +177,28 @@ def validate(data, template_dir):
                         "error", where,
                         f"period {row.get('period')!r} is not one of {', '.join(PERIODS)} — "
                         f"free-text periods make two factsheets non-comparable"))
-                if isinstance(row.get("as_of"), str):
+                if "as_of" in row:
                     check_date(row["as_of"], f"{where}.as_of", problems)
         elif kind == "stats":
             for where, row in check_rows(value, field,
                                          ("label", "value", "period", "as_of"), problems):
-                if isinstance(row.get("as_of"), str):
+                if "as_of" in row:
                     check_date(row["as_of"], f"{where}.as_of", problems)
         elif kind == "weights":
             rows = check_rows(value, field, ("name", "weight_pct"), problems)
             for where, row in rows:
                 check_numeric(row, "weight_pct", where, problems)
             total = sum(r.get("weight_pct", 0) for _w, r in rows
-                        if isinstance(r.get("weight_pct"), (int, float)))
+                        if is_number(r.get("weight_pct")))
             if rows and abs(total - 100.0) > 1.0:
                 problems.append(Problem(
                     "warning", field,
                     f"weights sum to {total:.2f}, not ~100 — intended for a partial "
                     f"exposure list? Say so in the caption"))
         elif kind in ("svg_path", "path"):
+            if not isinstance(value, str):
+                problems.append(Problem("error", field, "must be a path string"))
+                continue
             target = (template_dir / value).resolve()
             if not target.is_file():
                 problems.append(Problem("error", field, f"file not found: {target}"))
@@ -218,8 +228,14 @@ def validate(data, template_dir):
                         "looks like prose, not a filename — disclaimer text must come from "
                         "an approved file in assets/compliance/, never from the context"))
                     continue
-                path = (template_dir / "assets" / "compliance" / name).resolve()
-                if not path.is_file():
+                approved = (template_dir / "assets" / "compliance").resolve()
+                path = (approved / name).resolve()
+                if path.parent != approved:
+                    problems.append(Problem(
+                        "error", f"{field}[{index}]",
+                        f"{name!r} is not a file directly in assets/compliance/ — approved copy "
+                        f"is read from there and nowhere else"))
+                elif not path.is_file():
                     problems.append(Problem(
                         "error", f"{field}[{index}]",
                         f"no approved snippet at assets/compliance/{name}"))
@@ -260,13 +276,18 @@ def main(argv=None):
         print(f"validate: context not found: {source}", file=sys.stderr)
         return 2
     try:
-        data = json.loads(source.read_text(encoding="utf-8"))
+        data = json.loads(source.read_text(encoding="utf-8-sig"))
     except ValueError as exc:
         print(f"validate: context is not valid JSON — {exc}", file=sys.stderr)
         return 2
 
     template_dir = Path(args.template_dir) if args.template_dir else Path(__file__).parent.parent
-    problems = validate(data, template_dir)
+    try:
+        problems = validate(data, template_dir)
+    except Exception as exc:  # noqa: BLE001 — a crash must not read as "warnings only"
+        print(f"validate: crashed on this context ({type(exc).__name__}: {exc}); "
+              f"Do NOT render: the contract fails closed by design.", file=sys.stderr)
+        return 2
     errors = [p for p in problems if p.severity == "error"]
     warnings = [p for p in problems if p.severity == "warning"]
 

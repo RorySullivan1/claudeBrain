@@ -19,6 +19,10 @@ claude plugin install brand-publishing@claudebrain
 - `presentation-design` — Visual design and copy for one artifact: hierarchy, layout, type, colour, chart style, headlines
 - `report-builder` — Build a long-form document file: report, whitepaper, proposal, manual, with ToC, figures, footnotes, pagination
 
+`skills/branding/references/contrast.py` measures WCAG contrast; `skills/branding/probes/probe_contrast.py`
+runs it as the skill does (boundary pairs, near-miss display, bad input, a self-test that must
+fail on a broken luminance curve), and CI runs it on every pull request.
+
 ## Agents
 
 - `brand-publishing:presentation-architect` (model: `haiku`) — Objective presentation-flow brain — designs how a communication artifact is structured to land its message: the audience and goal, the narrative arc, the mes…

@@ -72,7 +72,9 @@ silent fail-safe hook needs a probe that asserts it did its job, not just that i
 `probe_fixes.py` covers the Stop nudge's edit threshold, non-UTF-8 context notes, the session-log
 folder name, plugin-aware skill and agent discovery, the `py` launcher, and the listing-budget
 hook (two plugins that each fit but overflow together, and every setting that changes the set or
-the budget). Each case fails on the code before its fix.
+the budget), and the ExitPlanMode plan nudge (wired through `hooks/py`, answering as PostToolUse
+`additionalContext` naming `skill-distiller` on any payload). Each fix case fails on the code
+before its fix; the plan-nudge cases guard behaviour that already worked.
 
 ```bash
 python3 plugins/claudebrain/hooks/probes/probe_spend_record.py
