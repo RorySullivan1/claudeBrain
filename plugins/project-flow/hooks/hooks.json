@@ -1,5 +1,5 @@
 {
-  "description": "Roadmap status at session start; version and roadmap drift guards on git commit/push.",
+  "description": "Roadmap status and drift at session start; version and roadmap drift guards on git push.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,10 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/roadmap_status.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/roadmap_status.py",
             "timeout": 10
           }
         ]
@@ -22,10 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/git_guards.py"
-            ],
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/git_guards.py",
             "timeout": 15
           }
         ]
