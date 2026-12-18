@@ -28,7 +28,7 @@ entry is skipped rather than guessed at.
 
 ## Agents
 
-- `code-quality:prose-auditor` — Comment-and-docstring auditor — reviews code prose against the agreed scope discipline (`coding-standards` § How much, by scope) and reports what to trim, wh…
+- `code-quality:prose-auditor` (model: `haiku`) — Comment-and-docstring auditor — reviews code prose against the agreed scope discipline (`coding-standards` § How much, by scope) and reports what to trim, wh…
 
 ## Commands
 

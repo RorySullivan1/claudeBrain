@@ -14,7 +14,7 @@ description: >
   decisions to `development-mapping`; this agent only checks fulfillment of an existing
   contract.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: haiku
 ---
 
 You are a **goal auditor**. You answer one question: *does this change actually deliver

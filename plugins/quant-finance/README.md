@@ -20,8 +20,8 @@ claude plugin install quant-finance@claudebrain
 
 ## Agents
 
-- `quant-finance:data-analyst` — Objective data-analysis brain — frames a question against a dataset, plans the exploration, specifies what to visualize and why, and reasons from evidence to…
-- `quant-finance:finance-quantitative-developer` — Senior Python quantitative-finance engineer for this repo's analytics/tooling layer
+- `quant-finance:data-analyst` (model: `haiku`) — Objective data-analysis brain — frames a question against a dataset, plans the exploration, specifies what to visualize and why, and reasons from evidence to…
+- `quant-finance:finance-quantitative-developer` (model: `sonnet`) — Senior Python quantitative-finance engineer for this repo's analytics/tooling layer
 
 ## Claim ledger
 

@@ -32,8 +32,8 @@ claude plugin install power-platform@claudebrain
 
 ## Agents
 
-- `power-platform:powerapp-canvas-developer` — End-to-end canvas-app developer for a repo that authors canvas-app source offline — designs, authors and validates `.pa.yaml` source, then hands it over the …
-- `power-platform:pre-paste-review` — Pre-paste auditor for authored canvas-app Power Fx — the last gate before a human pastes YAML into Power Apps Studio across the air gap
+- `power-platform:powerapp-canvas-developer` (model: `sonnet`) — End-to-end canvas-app developer for a repo that authors canvas-app source offline — designs, authors and validates `.pa.yaml` source, then hands it over the …
+- `power-platform:pre-paste-review` (model: `haiku`) — Pre-paste auditor for authored canvas-app Power Fx — the last gate before a human pastes YAML into Power Apps Studio across the air gap
 
 ## Workflows (prose, run by name)
 

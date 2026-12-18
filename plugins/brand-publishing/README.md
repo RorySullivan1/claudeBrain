@@ -21,7 +21,7 @@ claude plugin install brand-publishing@claudebrain
 
 ## Agents
 
-- `brand-publishing:presentation-architect` — Objective presentation-flow brain — designs how a communication artifact is structured to land its message: the audience and goal, the narrative arc, the mes…
+- `brand-publishing:presentation-architect` (model: `haiku`) — Objective presentation-flow brain — designs how a communication artifact is structured to land its message: the audience and goal, the narrative arc, the mes…
 
 ## Claim ledger
 
