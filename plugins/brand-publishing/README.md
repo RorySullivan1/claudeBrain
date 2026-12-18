@@ -7,17 +7,17 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install brand-publishing@claudebrain
 ```
 
-**Always-on context cost:** ~3,421 tokens per session (`claude plugin details brand-publishing@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~1,396 tokens per session (`claude plugin details brand-publishing@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
-- `branding` — Expert at defining and applying a brand identity — the durable, reusable system that every artifact and channel draws from
-- `brochure-builder` — Expert at building a folded brochure — the execution tier that turns a design spec into a finished, print-ready folded marketing piece
-- `deck-builder` — Expert at assembling a real slide deck in a concrete tool — the execution tier that turns a design spec into an actual file
-- `one-pager-builder` — Expert at building a single-page document — the execution tier that turns a design spec into a finished one-pager file
-- `pamphlet-builder` — Expert at building a multi-page pamphlet or booklet — the execution tier that turns a design spec into a finished, print-ready informational leaflet/booklet
-- `presentation-design` — Expert visual-design and copy craft for communication artifacts — the subjective *how* that turns a flow blueprint into something people can read and look at
-- `report-builder` — Expert at building a long-form report or document — the execution tier that turns a structure + design spec into a finished, multi-page document file
+- `branding` — Define and apply a brand identity, the reusable system every artifact draws from: positioning, personality, name and tagline, voice and tone, palette, typogr…
+- `brochure-builder` — Build a folded brochure as a finished, print-ready file: tri-fold, bi-fold, gate-fold or z-fold single-sheet marketing piece (product brochure, service overv…
+- `deck-builder` — Build a real slide deck file in a concrete tool from a design spec: .pptx with python-pptx, Google Slides, Beamer PDF, or Marp, reveal.js or Quarto slides, r…
+- `one-pager-builder` — Build a single flat page as a finished file (print-ready PDF, PNG or web page): sell sheet, leave-behind, fact sheet, executive summary, resume/CV, flyer, si…
+- `pamphlet-builder` — Build a multi-page pamphlet or booklet as a print-ready file: saddle-stitched booklet, informational leaflet, small handbook, instructional piece, with page…
+- `presentation-design` — Visual design and copy for one communication artifact (deck, brochure, one-pager, report, poster): hierarchy, layout and grid, typography, color, imagery, ch…
+- `report-builder` — Build a long-form, multi-page document file: research report, whitepaper, annual report, proposal, dossier, manual, with ToC, sections, cross-references, fig…
 
 ## Agents
 

@@ -1,17 +1,11 @@
 ---
 name: product-manager-agent-authoring
 description: >
-  Expert guidance for designing **product-manager agents** — Claude Code subagents
-  that review and assess code *in the context of the whole project's scope and
-  design*, rather than at the line level. Use this skill whenever the user wants to
-  design, write, scaffold, or review an agent whose job is to judge whether changes
-  fit the project's goals, improve efficiency and organization, and uphold sound
-  application/system design. Trigger on phrases like "create a product-manager
-  agent", "design a PM agent", "agent that assesses code against project scope",
-  "architecture/scope review agent", "system-design reviewer agent", "agent to check
-  whether changes fit the project", or "evaluate organization and design at the
-  project level". Builds on `agent-authoring` (the universal mechanics); this skill
-  adds the project-altitude assessment traits.
+  Design product-manager agents: Claude Code subagents that judge changes against the whole
+  project's scope and design rather than line by line, for fit with goals, organization and
+  sound system design. Trigger on "create a product-manager agent", "design a PM agent", "agent
+  that assesses code against project scope", "architecture / scope review agent", "system-design
+  reviewer agent". Adds project-altitude assessment traits on top of `agent-authoring`.
 ---
 
 # Product-Manager Agent Authoring

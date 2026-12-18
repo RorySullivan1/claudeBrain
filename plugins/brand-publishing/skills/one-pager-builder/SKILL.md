@@ -1,17 +1,12 @@
 ---
 name: one-pager-builder
 description: >
-  Expert at building a single-page document — the execution tier that turns a design spec into a
-  finished one-pager file. Use this skill whenever the user wants to *build*, *generate*, or *export*
-  a one-page piece: a sell sheet, leave-behind, fact sheet, executive summary, resume/CV, flyer, or
-  single-page poster, as a print-ready PDF, an image (PNG), or a web page. Trigger on phrases like
+  Build a single flat page as a finished file (print-ready PDF, PNG or web page): sell sheet,
+  leave-behind, fact sheet, executive summary, resume/CV, flyer, single-page poster. Trigger on
   "build this one-pager", "make a one-page PDF", "generate the sell sheet / fact sheet / flyer",
-  "export this to a single page", "turn this into a one-page leave-behind", "build my resume",
-  "single-page poster". This is the flat, *unfolded* single-page format — for folded multi-panel
-  pieces use `brochure-builder`, for multi-page booklets/leaflets use `pamphlet-builder`, and for
-  slide decks use `deck-builder`. Defer the narrative/priority of content to `presentation-architect`
-  and the visual + copy design to `presentation-design` — those are inputs this skill renders, not
-  calls it makes. This skill picks the tool, builds reliably, and verifies the page is print/share-ready.
+  "turn this into a one-page leave-behind", "build my resume", "single-page poster". Folded
+  pieces are brochure-builder, booklets pamphlet-builder, decks deck-builder; content comes from
+  the presentation-architect agent and design from presentation-design.
 ---
 
 # One-Pager Builder

@@ -1,17 +1,12 @@
 ---
 name: pamphlet-builder
 description: >
-  Expert at building a multi-page pamphlet or booklet — the execution tier that turns a design spec into
-  a finished, print-ready informational leaflet/booklet. Use this skill whenever the user wants to
-  *build*, *generate*, or *export* a pamphlet: a saddle-stitched booklet, a folded informational leaflet,
-  a small handbook, or an educational/instructional multi-page piece. Trigger on phrases like "build this
-  pamphlet", "make a booklet", "lay out this leaflet", "saddle-stitch this", "impose these pages for a
-  booklet", "turn this into a multi-page informational handout", "generate the booklet PDF". This is the
-  *multi-page, info-dense* format (often stitched/bound, pages in multiples of 4) — for a flat single page
-  use `one-pager-builder`, for a single-sheet folded marketing piece use `brochure-builder`, and for slide
-  decks use `deck-builder`. Defer the content/sequence to `presentation-architect` and the visual + copy
-  design to `presentation-design` — those are inputs this skill renders. This skill picks the tool, gets
-  the booklet page imposition right, handles longer text flow, and verifies the piece is print-ready.
+  Build a multi-page pamphlet or booklet as a print-ready file: saddle-stitched booklet,
+  informational leaflet, small handbook, instructional piece, with page imposition in multiples
+  of 4 and long text flow right. Trigger on "build this pamphlet", "make a booklet", "lay out
+  this leaflet", "saddle-stitch this", "impose these pages for a booklet", "generate the booklet
+  PDF". A flat page is one-pager-builder, a single folded sheet brochure-builder; content comes
+  from the presentation-architect agent and design from presentation-design.
 ---
 
 # Pamphlet Builder

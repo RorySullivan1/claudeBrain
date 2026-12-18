@@ -15,6 +15,12 @@ directory holding `.claude-plugin/`), every `${CLAUDE_PLUGIN_ROOT}/...` path tha
 command or `hooks/hooks.json` cites must exist: a moved file breaks the reference silently, and
 a hook script that moved makes the interpreter exit 2, which vetoes every call the hook matches.
 
+Skill descriptions are checked against the listing Claude loads into every session: a
+`description` + `when_to_use` past 1,536 chars is cut there, a `description` past 1,024 breaks the
+Agent Skills spec, and a skills directory (a plugin's skills and commands) whose listing passes
+8,000 chars overflows on its own the budget of a 200k-token model, so Claude Code drops
+descriptions to bare names. See LISTING_* below.
+
 Fires on a real `git commit` or `git push` only: the command is tokenized, so `git -C dir
 commit` counts and `echo "git commit"` or `git log --grep 'git push'` does not.
 
@@ -54,6 +60,14 @@ CITE_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s`'\"()\[\]\\]+)")
 LAUNCHER_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/hooks/py\"?\s+([^\s\"']+)")
 PLACEHOLDER_CHARS = set("$<>*{}")
 MAX_FINDINGS = 12
+# Skill listing limits. Claude Code cuts each entry's description + when_to_use at 1,536 chars
+# (code.claude.com/docs/en/skills, "Skill descriptions are cut short"); the Agent Skills spec
+# caps `description` at 1,024 (agentskills.io/specification). The whole listing gets 1% of the
+# context window; 8,000 chars is that share of a 200k-token window at ~4 chars per token, so a
+# directory over it fills the listing by itself before any other plugin or project skill.
+LISTING_ENTRY_CAP = 1536
+SPEC_DESCRIPTION_CAP = 1024
+LISTING_BUDGET = 8000
 
 
 def project_root() -> Path:
@@ -164,13 +178,13 @@ def read(path: Path) -> str | None:
         return None
 
 
-def check_frontmatter(text: str, rel: str, expected_name: str, out: list[str]) -> None:
+def check_frontmatter(text: str, rel: str, expected_name: str, out: list[str]) -> dict[str, str]:
     """Shared skill/agent frontmatter contract: block present, name+description present,
-    `name:` equal to the containing folder / filename stem."""
+    `name:` equal to the containing folder / filename stem. Returns the parsed block."""
     fm = frontmatter(text)
     if fm is None:
         out.append(f"{rel} has no YAML frontmatter block")
-        return
+        return {}
     for required in ("name", "description"):
         if required not in fm:
             out.append(f"{rel} frontmatter is missing `{required}:`")
@@ -179,6 +193,40 @@ def check_frontmatter(text: str, rel: str, expected_name: str, out: list[str]) -
     name = fm.get("name", "")
     if name and name != expected_name:
         out.append(f"{rel} frontmatter `name: {name}` != `{expected_name}` (they must match)")
+    return fm
+
+
+def listing_entry(fm: dict[str, str]) -> str:
+    """The text Claude Code lists for a skill or command: `when_to_use` is appended to
+    `description` and counts toward the same cap."""
+    return " ".join(v for v in (fm.get("description", ""), fm.get("when_to_use", "")) if v)
+
+
+def check_listing(fm: dict[str, str], rel: str, out: list[str]) -> None:
+    entry, desc = listing_entry(fm), fm.get("description", "")
+    if len(entry) > LISTING_ENTRY_CAP:
+        out.append(f"{rel} description + when_to_use is {len(entry):,} chars; Claude Code cuts "
+                   f"the listing entry at {LISTING_ENTRY_CAP:,}, so the text past it never triggers")
+    elif len(desc) > SPEC_DESCRIPTION_CAP:
+        out.append(f"{rel} `description:` is {len(desc):,} chars, over the Agent Skills spec's "
+                   f"{SPEC_DESCRIPTION_CAP:,}")
+
+
+def listing_size(cdir: Path) -> tuple[int, int]:
+    """(chars, entries) of the skill listing this directory adds: name + entry text for each
+    skill, and for a plugin each command too, since commands share the listing."""
+    paths = [f / "SKILL.md" for f in sorted((cdir / "skills").glob("*")) if f.is_dir()]
+    if is_plugin_root(cdir):
+        paths += sorted((cdir / "commands").glob("*.md"))
+    chars = entries = 0
+    for path in paths:
+        text = read(path) if path.is_file() else None
+        fm = frontmatter(text) if text is not None else None
+        if fm is not None:
+            name = path.parent.name if path.name == "SKILL.md" else path.stem
+            chars += len(name) + len(listing_entry(fm))
+            entries += 1
+    return chars, entries
 
 
 def check_installs(folder: Path, rel: str, root: Path, out: list[str]) -> None:
@@ -229,7 +277,8 @@ def check_skill(folder: Path, rel: str, out: list[str], root: Path, installed: s
     text = read(skill)
     if text is None:
         return
-    check_frontmatter(text, f"{rel}/SKILL.md", folder.name, out)
+    fm = check_frontmatter(text, f"{rel}/SKILL.md", folder.name, out)
+    check_listing(fm, f"{rel}/SKILL.md", out)
     for ref in set(REF_RE.findall(text)):
         if not (folder / ref).exists():
             out.append(f"{rel}/SKILL.md cites `{ref}` but that file does not exist")
@@ -329,6 +378,12 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
                         check_frontmatter(text, str(path.relative_to(root)), path.stem, out)
         if is_plugin_root(cdir) and first_visit(cdir / ".claude-plugin"):
             scan_plugin(cdir, root, out)
+        chars, entries = listing_size(cdir)
+        if chars > LISTING_BUDGET:
+            out.append(f"{cdir.relative_to(root) or '.'}: its {entries} skills and commands list "
+                       f"{chars:,} chars of descriptions, over the {LISTING_BUDGET:,} a 200k-token "
+                       "model gives the whole skill listing; past it Claude Code drops "
+                       "descriptions to bare names")
     return out
 
 

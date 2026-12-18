@@ -1,20 +1,13 @@
 ---
 name: github-issues
 description: >
-  Expert at handling GitHub issues — writing, triaging, organizing, and closing them
-  well. Use this skill whenever the user wants to create, file, triage, label, assign,
-  link, break down, or close issues: writing a clear bug report or feature request,
-  applying labels/types/milestones, planning an epic and splitting it into sub-issues,
-  linking issues to PRs so merges auto-close them, searching/deduplicating existing
-  issues, or curating a backlog. Ships fill-in templates (epic, task, bug, feature), a
-  render/check script, and an epic auto-close GitHub Actions workflow; the `/epic` and
-  `/issue` commands drive it. Trigger on "open an issue", "file a bug", "write a feature
-  request", "plan this as an epic", "triage these issues", "label this", "break this
-  into sub-issues", "is there a duplicate", "close issue #N", "link this issue to the
-  PR". Prefers the GitHub MCP tools (`issue_write`,
-  `issue_read`, `list_issues`, `search_issues`, `sub_issue_write`) where present, else
-  the `gh` CLI. Pairs with github-pull-requests (the PR that closes the issue) and
-  github-comments (discussion on the issue). Be frugal — don't file noise.
+  Write, triage, organize and close GitHub issues: bug reports and feature requests, labels,
+  types and milestones, epics split into sub-issues, links that let a merge close an issue,
+  duplicate search, backlog curation. Ships epic/task/bug/feature templates, a render/check
+  script and an epic auto-close workflow; `/epic` and `/issue` drive it. Trigger on "open an
+  issue", "file a bug", "feature request", "plan this as an epic", "triage these issues", "break
+  this into sub-issues", "is there a duplicate", "close issue #N", "link this issue to the PR".
+  Uses the GitHub MCP tools where present, else `gh`. Don't file noise.
 ---
 
 # GitHub Issues Skill

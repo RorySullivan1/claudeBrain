@@ -1,18 +1,13 @@
 ---
 name: brochure-builder
 description: >
-  Expert at building a folded brochure — the execution tier that turns a design spec into a finished,
-  print-ready folded marketing piece. Use this skill whenever the user wants to *build*, *generate*, or
-  *export* a brochure: a tri-fold, bi-fold, gate-fold, or z-fold single-sheet marketing/promotional
-  piece (product brochure, service overview, event handout, mailer). Trigger on phrases like "build
-  this brochure", "make a tri-fold / bi-fold / gate-fold", "lay out this brochure for print", "generate
-  the brochure PDF", "set up the panels for a folded leaflet", "impose this brochure for folding", or
-  any request to produce a *folded panel* piece as a print-ready file. This is the single-sheet, folded
-  multi-panel format — for a flat single page use `one-pager-builder`, for a multi-page stitched
-  booklet/leaflet use `pamphlet-builder`, and for slide decks use `deck-builder`. Defer the
-  narrative/panel content to `presentation-architect` and the visual + copy design to
-  `presentation-design` — those are inputs this skill renders. This skill picks the tool, gets the panel
-  geometry and fold imposition right, and verifies the piece is print-ready.
+  Build a folded brochure as a finished, print-ready file: tri-fold, bi-fold, gate-fold or
+  z-fold single-sheet marketing piece (product brochure, service overview, event handout,
+  mailer), with panel geometry and fold imposition right. Trigger on "build this brochure",
+  "make a tri-fold", "lay out this brochure for print", "generate the brochure PDF", "set up the
+  panels for a folded leaflet". A flat page is one-pager-builder, a stitched booklet
+  pamphlet-builder; content comes from the presentation-architect agent and design from
+  presentation-design.
 ---
 
 # Brochure Builder

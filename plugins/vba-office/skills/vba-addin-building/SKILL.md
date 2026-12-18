@@ -1,22 +1,13 @@
 ---
 name: vba-addin-building
 description: >
-  Expert at building distributable Office VBA add-ins (.xlam / .ppam / .otm /
-  Word .dotm) from plain-text .bas/.cls/.frm source by COM-driving Office to
-  import modules, inject document-module and ribbon code, and re-seal the OpenXML
-  container. Use this skill whenever the user wants to assemble, compile, or
-  package a VBA add-in from version-controlled source files, set up or debug a
-  text-source round-trip build (build/export scripts), wire static ribbon
-  (customUI) XML into the container, handle UserForm (.frm/.frx) creation and the
-  MSForms-version rebuild, share modules across multiple host add-ins, or fix a
-  build that fails at VBComponents.Import, ThisWorkbook/ThisDocument injection,
-  HRESULT 0x800AEA9D, or the .pptm→.ppam content-type step. Trigger on "build the
-  add-in from source", "compile my .bas files into an .xlam", "set up a Git-
-  friendly VBA build", "inject the ribbon XML", "round-trip export my modules",
-  "rebuild the .frx", "why won't my .frm import". This skill owns the
-  *source→binary assembly pipeline*. For deploying/signing the finished container
-  use vba-distribution; for authoring the module/form code itself use
-  vba-development and vba-userforms.
+  Build distributable Office VBA add-ins (.xlam, .ppam, .otm, Word .dotm) from plain-text
+  .bas/.cls/.frm source by COM-driving Office: import modules, inject document-module and ribbon
+  customUI code, rebuild UserForms (.frx, MSForms version), share modules across hosts, re-seal
+  the OpenXML container. Trigger on "build the add-in from source", "compile my .bas files into
+  an .xlam", "Git-friendly VBA build", "inject the ribbon XML", "round-trip export my modules",
+  "rebuild the .frx", "why won't my .frm import", VBComponents.Import failures, HRESULT
+  0x800AEA9D, or the .pptm→.ppam content-type step. Signing and deployment are vba-distribution.
 ---
 
 # VBA Add-in Building Skill

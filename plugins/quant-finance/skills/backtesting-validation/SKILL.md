@@ -1,17 +1,12 @@
 ---
 name: backtesting-validation
 description: >-
-  Backtest correctness and quant-model validation in Python — point-in-time
-  data, train/test/walk-forward splits, transaction costs and slippage,
-  performance metrics (Sharpe, Sortino, max drawdown, hit rate), and guarding
-  against overfitting and multiple-testing bias. Use whenever the work involves
-  building or evaluating a backtest, simulating a strategy's P&L, splitting data
-  for model selection, computing risk-adjusted performance, or judging whether a
-  result will hold out of sample. Trigger on phrases like "backtest this",
-  "walk-forward", "Sharpe ratio", "max drawdown", "out-of-sample", "is this
-  overfit", "transaction costs", "in-sample vs out-of-sample". Defer return/
-  series mechanics to financial-timeseries-analysis, pricing/risk math to
-  quantitative-finance, and generic Python to python-development.
+  Backtest correctness and quant-model validation in Python: point-in-time data, train/test and
+  walk-forward splits, transaction costs and slippage, Sharpe, Sortino, max drawdown and hit
+  rate, overfitting and multiple-testing bias. Trigger on "backtest this", "walk-forward",
+  "Sharpe ratio", "max drawdown", "out-of-sample", "is this overfit", "transaction costs", or
+  judging whether a result will hold out of sample. Return and series mechanics are
+  financial-timeseries-analysis; pricing and risk math are quantitative-finance.
 ---
 
 # Backtesting & Validation

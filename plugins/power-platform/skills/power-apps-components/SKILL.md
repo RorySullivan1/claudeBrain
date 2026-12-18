@@ -1,25 +1,12 @@
 ---
 name: power-apps-components
 description: >
-  Expert at building reusable Power Apps canvas components and UI elements — the
-  control/layout/rich-content layer of a canvas app. Use this skill whenever the
-  user wants to create a reusable component, build or publish a component library,
-  add a custom Input/Output/Behavior/Function property, design a responsive screen
-  with containers, build a theme/design-system, lay out galleries or forms as UI,
-  or render formatted HTML with the HtmlText control. Trigger on "create a reusable
-  component", "component library", "custom input/output property", "make a header
-  component", "reusable card", "render HTML in Power Apps", "HtmlText control",
-  "build an HTML table/badge in Power Fx", "responsive layout", "horizontal/vertical
-  container", "Parent.Width", "fill portions", "theme component", "named formulas",
-  "propagate a component update". Implicit signals: repeated copy-pasted control
-  clusters, absolute X/Y that break on resize, a screen that needs the same
-  header/nav on every page, or a request to show a table/badge/rich text that a
-  Label can't format. Boundary: core formula logic, data operations, and delegation
-  belong to power-fx-development; auditing existing formulas belongs to
-  power-fx-review; HTML rendering of SharePoint *list cells or views* (a different
-  surface entirely) belongs to sharepoint-column-formatting — this skill owns HTML
-  rendered *inside the app* via HtmlText. Data-source/backend design belongs to
-  sharepoint-list-architecture; Graph calls to graph-api-integration.
+  Reusable Power Apps canvas components and UI: component libraries, custom
+  Input/Output/Behavior properties, responsive containers, themes, and rich content via the
+  HtmlText control. Trigger on "reusable component", "component library", "custom output
+  property", "header component", "render HTML in Power Apps", "responsive layout",
+  "Parent.Width", "named formulas", copy-pasted control clusters, or X/Y that break on resize.
+  Formula logic and delegation are power-fx-development.
 ---
 
 # Power Apps Components Skill

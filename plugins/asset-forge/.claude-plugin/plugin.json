@@ -1,6 +1,6 @@
 {
   "name": "asset-forge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Authoring kit for Claude Code assets: meta-skills for writing skills, agents and workflows, the /add-* scaffolders, and an asset-integrity guard.",
   "author": {
     "name": "RorySullivan1"

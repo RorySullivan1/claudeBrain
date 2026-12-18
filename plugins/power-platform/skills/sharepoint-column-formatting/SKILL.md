@@ -1,26 +1,12 @@
 ---
 name: sharepoint-column-formatting
 description: >
-  Expert at SharePoint column and view formatting — the declarative JSON that
-  styles list cells and rows without code, using a restricted "HTML-in-JSON"
-  element model (elmType/txtContent/style/attributes/children) and a runtime
-  expression language. Use this skill whenever the user wants to color-code a
-  status column, render a number as a data bar, apply conditional formatting to
-  a list, show an icon by value, turn a field into a clickable hyperlink or
-  mailto, add a button that launches a Power Automate Flow, or lay out a whole
-  row/tile with a custom card. Trigger on "format a SharePoint column", "column
-  formatting JSON", "view formatting", "conditional formatting in a list", "add
-  a button to a list column", "color code status", "data bar", "status pill",
-  "rowFormatter", "additionalRowClass", "customRowAction", or a pasted formatter
-  JSON that won't render. Implicit signals: a screenshot of a plain SharePoint
-  list they want to make readable, "@currentField", "[$InternalName]",
-  "sp-field-severity", or "$schema … column-formatting.schema.json". Boundaries:
-  designing the list's columns and data model themselves (column types,
-  indexing, lookups, content types) is sharepoint-list-architecture; HTML
-  rendered *inside a Power App* via the HtmlText control is a different surface —
-  power-apps-components; changing formatting or list data *programmatically*
-  through an API is graph-api-integration. This skill owns only the declarative
-  visual formatter JSON.
+  SharePoint column and view formatting: the declarative JSON (elmType, txtContent, style,
+  expressions) that styles list cells and rows without code. Trigger on "format a SharePoint
+  column", "column formatting JSON", "view formatting", "color code status", "data bar", "status
+  pill", "conditional formatting in a list", "button that launches a Flow", "rowFormatter",
+  "customRowAction", "@currentField", or formatter JSON that won't render. HtmlText in a Power
+  App is power-apps-components.
 ---
 
 # SharePoint Column & View Formatting Skill

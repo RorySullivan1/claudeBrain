@@ -1,22 +1,12 @@
 ---
 name: studio-transfer
 description: >
-  Expert at moving canvas Power App source between Power Apps Studio (on a locked-down work
-  machine) and a git repo across a manual clipboard air gap — the authored→audited→landed
-  lifecycle and the code-view mechanics that make it work. Use this skill whenever the task
-  involves getting Power Fx / control YAML into or out of Studio by hand: "paste this into
-  Studio", "copy the control code", "why won't my YAML paste", "the paste created Gallery1_1",
-  "how do I get App.OnStart in", "is the repo in sync with the live app", "log this paste",
-  "did this land". Trigger on the mechanics of the transfer channel — code view (View code /
-  Ctrl+C / Ctrl+V), the App-object formula-bar exception, paste-time validation, rename-and-log
-  after paste, clipboard permission for make.powerapps.com, .pa.yaml vs code-view YAML,
-  `pac canvas download`, the round-trip test. Implicit signals: any uncertainty about whether
-  the repo matches the running app, a rejected paste, a control that landed with a suffixed
-  name, or a request to author formulas that will later be pasted. Boundaries: the *content* of
-  the formulas — delegation, column-type policy, Person patching — is power-fx-development;
-  auditing authored Power Fx before a paste is the pre-paste-review agent; the list schema is
-  sharepoint-list-architecture. This skill owns the *transfer channel and its discipline*, not
-  what the code says.
+  Move canvas-app source between Power Apps Studio on a locked-down machine and a git repo
+  across a manual clipboard air gap: the authored → audited → landed lifecycle and code-view
+  mechanics. Trigger on "paste this into Studio", "copy the control code", "why won't my YAML
+  paste", "the paste created Gallery1_1", "get App.OnStart in", "is the repo in sync with the
+  live app", "log this paste", "did this land", or a rejected paste. Formulas are
+  power-fx-development.
 ---
 
 # Studio Transfer Skill

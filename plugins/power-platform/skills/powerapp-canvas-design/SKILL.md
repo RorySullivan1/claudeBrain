@@ -1,15 +1,11 @@
 ---
 name: powerapp-canvas-design
 description: >
-  Screen layout, geometry and interaction design for canvas apps — where controls go, how big
-  they are, what overlaps what, and which layouts survive a paste. Use this skill for any
-  visual or spatial question: "lay out this form", "the dropdown covers the fields below",
-  "controls are overlapping", "make this screen scroll", "make the form more compact", "build
-  a modal", "why is my Y value hardcoded / my formula replaced by a number", "nothing on this
-  screen is clickable", "design the header / nav", "the app looks stretched for users". Boundaries: which control to place
-  is powerapp-canvas-controls; the formulas in its properties are powerapp-canvas-development;
-  reusable component contracts are power-apps-components; SVG visuals are power-apps-svg.
-  This skill owns *where things sit and whether the user can actually touch them*.
+  Screen layout, geometry and interaction design for canvas apps: where controls go, their size
+  and overlap, and layouts that survive a paste. Trigger on "lay out this form", "the dropdown
+  covers the fields below", "controls are overlapping", "make this screen scroll", "more
+  compact", "build a modal", "my Y formula became a number", "nothing on this screen is
+  clickable", "design the header / nav", "the app looks stretched".
 ---
 
 # Canvas Design — geometry you cannot see, so you must compute

@@ -1,18 +1,12 @@
 ---
 name: github-releases
 description: >
-  Expert at cutting GitHub releases — versioning, tagging, and writing release notes
-  that tell users what changed and whether to upgrade. Use this skill whenever the user
-  wants to create or plan a release: choosing the next semver number, deciding
-  major/minor/patch, tagging, drafting release notes or a CHANGELOG entry, grouping
-  merged PRs into highlights, marking a pre-release/draft, or attaching build artifacts.
-  Trigger on "cut a release", "tag v2.0", "what version is this", "write release
-  notes", "update the changelog", "is this a major or minor", "draft the GitHub
-  release", "publish a pre-release". Knows semver, Keep a Changelog, and
-  Conventional-Commits-driven notes. Reads release state via the GitHub MCP tools
-  (`list_releases`, `get_latest_release`, `get_release_by_tag`, `list_tags`); creates
-  releases via `gh release create` or the API where the MCP server is read-only for
-  releases. Pairs with github-pull-requests (the merged work) and github-issues.
+  Cut GitHub releases: the next semver number, tags, release notes and CHANGELOG entries grouped
+  from merged PRs, pre-releases and drafts, attached artifacts; Keep a Changelog and
+  Conventional-Commits notes. Trigger on "cut a release", "tag v2.0", "what version is this",
+  "write release notes", "update the changelog", "major or minor", "draft the GitHub release",
+  "publish a pre-release". Reads release state through the GitHub MCP tools; creates releases
+  with `gh release create` or the API where the MCP server is read-only.
 ---
 
 # GitHub Releases Skill

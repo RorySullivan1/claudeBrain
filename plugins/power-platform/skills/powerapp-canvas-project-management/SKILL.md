@@ -1,15 +1,11 @@
 ---
 name: powerapp-canvas-project-management
 description: >
-  Running a canvas-app project as a repo — source control, provisioning, hand-off discipline
-  and the records that make a one-way gap survivable. Use this skill for any question about
-  process rather than code: "what's the state of the app", "what's left to build", "how do I
-  get the source out of Studio", "pac canvas download", "what's in an .msapp", "update the
-  build book", "log this paste", "the lists are provisioned", "what should I do next", "did
-  this land".
-  Boundaries: the clipboard mechanics themselves are studio-transfer; formulas are
-  powerapp-canvas-development; schema column design is sharepoint-list-architecture; durable
-  decisions are session-memory. This skill owns *the project's state and its paper trail*.
+  Run a canvas-app project as a repo: source control, provisioning, hand-off discipline and the
+  records that make a one-way gap survivable. Use for process, not code: "what's the state of
+  the app", "what's left to build", "get the source out of Studio", "pac canvas download",
+  "what's in an .msapp", "update the build book", "the lists are provisioned", "what next".
+  Clipboard mechanics are studio-transfer.
 ---
 
 # Canvas Project Management — the paper trail is the product

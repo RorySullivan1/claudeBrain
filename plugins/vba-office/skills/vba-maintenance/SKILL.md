@@ -1,17 +1,12 @@
 ---
 name: vba-maintenance
 description: >
-  Expert VBA maintenance, debugging, and modernization specialist for existing
-  Excel/Word/Outlook/PowerPoint macros and add-ins. Use this skill whenever the
-  user has VBA that already runs (or used to) and needs to change: debugging a
-  runtime error (1004, 91, 13, 438), fixing a macro that broke after an Office
-  update or file move, refactoring legacy code toward modern conventions, making a
-  slow macro fast, eliminating a "compile error", recovering a corrupted/locked
-  VBAProject, migrating across Office versions or 32-vs-64-bit (PtrSafe / Declare),
-  or setting up Git-friendly source export. Trigger on "my macro stopped working",
-  "it worked before the update", "why is this so slow", "Run-time error 1004",
-  "modernize this old macro", "compile error", "fix this VBA". Distinct from new
-  development (use vba-development) and from reviewing code you won't change (vba-review).
+  Maintain, debug and modernize VBA that already runs (or used to): runtime errors (1004, 91,
+  13, 438), compile errors, macros broken by an Office update or file move, slow macros, legacy
+  refactoring, corrupted or locked VBAProjects, 32- vs 64-bit migration (PtrSafe, Declare),
+  Git-friendly source export. Trigger on "my macro stopped working", "it worked before the
+  update", "why is this so slow", "Run-time error 1004", "modernize this old macro", "fix this
+  VBA". New code is vba-development; reviewing code you won't change is vba-review.
 ---
 
 # VBA Maintenance Skill

@@ -1,25 +1,12 @@
 ---
 name: graph-api-integration
 description: >
-  Expert at Microsoft Graph API integration for SharePoint and Microsoft 365 —
-  authenticating an app and driving the site-id → list-id → item request chain
-  over REST. Use this skill whenever the user wants to read or write SharePoint
-  list items via Graph, set up an Entra ID app registration, choose delegated
-  vs application permissions and scopes, acquire tokens (authorization code,
-  client credentials, on-behalf-of) with MSAL, page through large result sets,
-  combine calls with $batch, handle 429 throttling, or call Graph from Power
-  Automate or a Power Apps custom connector. Trigger on "call Microsoft Graph",
-  "Graph API to read a SharePoint list", "app registration permissions",
-  "Sites.ReadWrite.All", "Sites.Selected", "429 throttling", "$batch", "custom
-  connector for Graph", "get site id", "expand=fields", "on-behalf-of flow".
-  Implicit signals: a daemon/service that must touch SharePoint without a signed-
-  in user, an integration that needs list data outside the app, a flow that hits
-  a Graph URL, an OAuth token error against graph.microsoft.com. Boundaries:
-  designing the list's columns/views/content-types is sharepoint-list-
-  architecture; JSON column/view formatting is sharepoint-column-formatting;
-  in-app data access from a canvas app (native SharePoint connector, delegation)
-  is power-fx-development; pulling list data into Power BI reporting is
-  power-query-m. This skill owns *Graph API usage*, not the list nor the app.
+  Microsoft Graph API for SharePoint and Microsoft 365: Entra ID app registration, delegated vs
+  application permissions, MSAL tokens (client credentials, on-behalf-of), the site-id → list-id
+  → item chain, paging, $batch, 429 throttling, Graph from Power Automate or a custom connector.
+  Trigger on "call Microsoft Graph", "Sites.Selected", "get site id", "expand=fields", a daemon
+  touching SharePoint without a signed-in user, or a token error against graph.microsoft.com.
+  Not for list design, in-app data access or Power BI loads.
 ---
 
 # Microsoft Graph Integration Skill (SharePoint / M365)

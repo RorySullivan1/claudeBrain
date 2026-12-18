@@ -1,21 +1,11 @@
 ---
 name: power-apps-editable-table
 description: >
-  Expert at building an editable table / spreadsheet-style grid in a canvas Power App —
-  a collection-backed gallery with per-row inputs, add/insert/delete rows, and a single
-  bulk save back to the data source. Use this skill whenever the user wants users to edit
-  many rows at once rather than one form at a time: "editable grid", "editable gallery",
-  "spreadsheet in Power Apps", "bulk edit rows", "add a row / delete a row in a gallery",
-  "enter multiple line items", "timesheet grid", "save all rows at once", "inline edit
-  table", "data table but editable", or "Patch a whole gallery". Trigger on implicit
-  signals: repeating line-item entry (order lines, timecard days, checklist), a DataTable
-  that's read-only when they need edits, or a screen where a form-per-row is too slow.
-  Boundary: this skill owns the editable-grid *pattern* — the staging collection, the
-  per-row controls, and the bulk-write. The delegation rules and general Patch/Collect
-  mechanics are power-fx-development (defer there for whether a query delegates); reusable
-  component contracts, responsive layout, and non-editable gallery UI are
-  power-apps-components; auditing an existing implementation is power-fx-review; the list
-  schema behind it is sharepoint-list-architecture.
+  Editable, spreadsheet-style grid in a canvas Power App: a collection-backed gallery with
+  per-row inputs, add/insert/delete rows and one bulk save. Trigger on "editable grid",
+  "editable gallery", "spreadsheet in Power Apps", "bulk edit rows", "add a row in a gallery",
+  "line items", "timesheet grid", "save all rows at once", "Patch a whole gallery", or a
+  read-only DataTable that needs edits. Delegation and Patch mechanics are power-fx-development.
 ---
 
 # Power Apps Editable Table Skill

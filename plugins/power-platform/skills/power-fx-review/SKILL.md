@@ -1,20 +1,11 @@
 ---
 name: power-fx-review
 description: >
-  Expert Power Fx code reviewer for Power Apps canvas apps — delegation, performance,
-  and correctness. Use this skill whenever the user pastes Power Fx and asks for a
-  review, audit, or help improving it, or reports a bug, a slow app, or wrong results
-  and shares formulas as context — even without the word "review". Trigger on phrases
-  like "review my Power Fx", "why is this slow", "is this correct", "what's wrong with
-  this app", "delegation warning", "why doesn't it show all my records", or any paste
-  of Power Fx (a Filter/LookUp/ForAll/Patch formula, a gallery Items, an OnStart)
-  followed by a question. The implicit signal is a paste of Power Fx followed by a
-  question — treat that as a review request. Prioritize delegation and correctness
-  over style: check for non-delegable queries that silently truncate at 500 records,
-  per-row lookups inside galleries, and blank/error handling before anything cosmetic.
-  To write new formulas from scratch use power-fx-development; to build reusable canvas
-  UI components use power-apps-components; when the delegation issue is really a data
-  model problem, hand the backend design to sharepoint-list-architecture.
+  Review Power Fx in canvas apps for delegation, performance and correctness. Treat pasted Power
+  Fx (Filter, LookUp, ForAll, Patch, gallery Items, OnStart) followed by a question as a review
+  request, even without the word "review": "what's wrong with this app", "why is this slow", "is
+  this correct", "why doesn't it show all my records". Checks 500-row truncation, per-row
+  lookups in galleries and error handling before style. New formulas are power-fx-development.
 ---
 
 # Power Fx Code Review Skill

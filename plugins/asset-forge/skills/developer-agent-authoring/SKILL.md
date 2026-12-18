@@ -1,17 +1,11 @@
 ---
 name: developer-agent-authoring
 description: >
-  Expert guidance for designing **developer agents** — Claude Code subagents
-  specialized at writing and maintaining code in a specific language or stack. Use
-  this skill whenever the user wants to design, write, scaffold, or review an agent
-  whose job is to *develop software*: a language/stack specialist that implements
-  features, structures projects, follows the codebase's conventions, keeps changes
-  efficient and well-organized, and verifies its own work. Trigger on phrases like
-  "create a developer agent", "build a Python/TypeScript/Go/Rust coding agent",
-  "agent that writes <language> code", "language specialist subagent", "set up an
-  agent to develop in <stack>", or "design a feature-dev agent". Builds on
-  `agent-authoring` (the universal mechanics); this skill adds the developer-specific
-  traits.
+  Design developer agents: Claude Code subagents that write and maintain code in one language or
+  stack, follow the codebase's conventions, keep changes organized and verify their own work.
+  Trigger on "create a developer agent", "build a Python / TypeScript / Go coding agent", "agent
+  that writes [language] code", "language specialist subagent", "design a feature-dev agent".
+  Adds developer traits on top of `agent-authoring`.
 ---
 
 # Developer Agent Authoring

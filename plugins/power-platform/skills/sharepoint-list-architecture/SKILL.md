@@ -1,29 +1,12 @@
 ---
 name: sharepoint-list-architecture
 description: >
-  Expert at designing SharePoint lists as an application backend — the schema,
-  column types, indexing, and relationship model behind a Power App or Power
-  Automate flow, engineered so queries stay correct and fast at scale. Use this
-  skill whenever the user is designing the data layer behind a Power App
-  ("list schema for my PowerApp", "SharePoint as a database"), choosing between
-  column types ("choice vs lookup column", "person column vs text"), fighting the
-  size ceiling ("5000 item limit", "list view threshold", "the number of items in
-  this list exceeds"), planning for growth ("index a column", "my list is getting
-  slow", "delegation warning"), modeling relationships between lists (one-to-many,
-  parent/child, cascade delete), or deciding whether SharePoint is even the right
-  store ("SharePoint list vs Dataverse", "should this be a list or a document
-  library"). Also trigger on implicit signals: a maker sketching columns for a new
-  app, someone whose app "works with 200 rows but breaks at 6000", questions about
-  internal vs display column names or a rename that broke a formula, item-level
-  "show only mine" permission design, or content types on a list. Boundary — this
-  skill designs the STORE, not the app on top of it: for writing the Power Fx that
-  queries the list (Filter/LookUp/Search, delegation-safe formulas) use
-  power-fx-development, and to review existing Power Fx use power-fx-review; for the
-  reusable canvas UI over the data use power-apps-components; for the declarative
-  JSON that changes how a column or view *looks* (colors, pills, layout) use
-  sharepoint-column-formatting; for reaching the list programmatically over REST use
-  graph-api-integration; for analytics over the data use power-bi-dax and
-  power-query-m. This skill owns the list design; those own what runs against it.
+  Design SharePoint lists as an app backend: schema, column types, indexing and relationships
+  behind a Power App or flow, correct and fast at scale. Trigger on "list schema for my
+  PowerApp", "SharePoint as a database", "choice vs lookup column", "5000 item limit", "list
+  view threshold", "index a column", "works with 200 rows but breaks at 6000", one-to-many
+  lists, internal vs display names, item-level permissions, "SharePoint list vs Dataverse".
+  Queries are power-fx-development.
 ---
 
 # SharePoint List Architecture Skill

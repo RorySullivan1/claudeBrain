@@ -7,12 +7,12 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install tech-docs@claudebrain
 ```
 
-**Always-on context cost:** ~702 tokens per session (`claude plugin details tech-docs@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~312 tokens per session (`claude plugin details tech-docs@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
-- `technical-documentation-drafter` — Expert technical writer for developer-facing documentation
-- `user-guide-drafter` — Expert technical writer for end-user documentation
+- `technical-documentation-drafter` — Write developer-facing documentation for engineers contributing to a codebase: architecture overviews, setup guides, code conventions, contribution and PR wo…
+- `user-guide-drafter` — Write end-user documentation for non-technical users of a project, tool, script, app, macro, spreadsheet or dashboard
 
 ## Claim ledger
 

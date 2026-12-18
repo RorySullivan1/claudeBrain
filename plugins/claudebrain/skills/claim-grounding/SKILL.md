@@ -1,16 +1,13 @@
 ---
 name: claim-grounding
 description: >-
-  Establish whether a factual claim is actually true, and record the judgment so it isn't
-  re-litigated or silently eroded. Use when authoring or reviewing any asset that asserts
-  facts about an external system (API signatures, control properties, language constants,
-  platform limits, tool behavior), when a claim's provenance is unclear ("is this actually
-  true", "where did this fact come from", "verify this against the docs"), or when curating
-  a corpus of findings — triaging true/false positives, updating a snapshot or lint
-  baseline, explaining a baseline delta, or deciding whether evidence supports a fix.
-  Trigger even if nobody says "verify": an unsourced factual assertion in a durable asset
-  is the signal. For whether a skill *triggers and performs* well, use skill-creator; this
-  skill is about whether its content is *true*.
+  Establish whether a factual claim is true and record the judgment so it isn't re-litigated or
+  eroded. Use when authoring or reviewing an asset that asserts facts about an external system
+  (API signatures, control properties, platform limits, tool behaviour), when provenance is
+  unclear ("is this actually true", "where did this fact come from", "verify this against the
+  docs"), or when triaging findings, updating a snapshot or lint baseline, or judging whether
+  evidence supports a fix. An unsourced factual assertion in a durable asset is the signal, even
+  if nobody says "verify".
 ---
 
 # Claim Grounding

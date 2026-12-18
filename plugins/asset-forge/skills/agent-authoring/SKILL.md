@@ -1,17 +1,12 @@
 ---
 name: agent-authoring
 description: >
-  Expert guidance for authoring Claude Code subagents — the agent definitions that
-  live in a project's .claude/agents/<name>.md. Use this skill whenever the user
-  wants to design, write, scaffold, review, or fix a Claude Code agent / subagent:
-  choosing whether a task even warrants an agent, writing a description that
-  triggers reliable delegation, scoping the tools allowlist, setting its default
-  permissions, picking a model, and writing the agent's system-prompt mandate.
-  Trigger on phrases like "write an agent", "create a subagent", "draft a
-  .claude/agents file", "agent frontmatter", "what tools/permissions/model should
-  this agent have", "why isn't my agent being used", or "should this be an agent or
-  a skill". For authoring skills use skill-authoring; this skill is only about agent
-  definitions.
+  Author Claude Code subagents (.claude/agents/[name].md): whether a task warrants an agent, a
+  description that triggers reliable delegation, the tools allowlist, default permissions, the
+  model, and the system-prompt mandate. Trigger on "write an agent", "create a subagent", "draft
+  a .claude/agents file", "agent frontmatter", "what tools / model should this agent have", "why
+  isn't my agent being used", "should this be an agent or a skill". For authoring skills use
+  skill-authoring; this skill is only about agent definitions.
 ---
 
 # Agent Authoring

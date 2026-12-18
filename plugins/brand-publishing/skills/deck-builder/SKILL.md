@@ -1,17 +1,12 @@
 ---
 name: deck-builder
 description: >
-  Expert at assembling a real slide deck in a concrete tool — the execution tier that turns a design
-  spec into an actual file. Use this skill whenever the user wants to *build*, *generate*, or *export*
-  a presentation file rather than design it: producing a .pptx (e.g. with python-pptx), a Google
-  Slides deck, a LaTeX Beamer PDF, or HTML/Markdown slides (Marp, reveal.js, Quarto). Trigger on
-  phrases like "build this deck", "generate the PowerPoint", "make a .pptx", "create the slides in
-  Beamer/Marp/reveal.js", "export this to slides", "turn this outline into a deck", "script the deck",
-  "apply our template/master to these slides", or any request to produce a presentation *file* in a
-  specific format/tool. Focused on slide decks specifically (the most common buildable format). Defer
-  the narrative flow and section order to `presentation-architect`, and the visual design and final
-  copy to `presentation-design` — those are inputs this skill renders, not calls it makes. This skill
-  picks the tool, builds reliably and reproducibly, and verifies the output opens and matches the spec.
+  Build a real slide deck file in a concrete tool from a design spec: .pptx with python-pptx,
+  Google Slides, Beamer PDF, or Marp, reveal.js or Quarto slides, reproducibly and verified
+  against the spec. Trigger on "build this deck", "generate the PowerPoint", "make a .pptx",
+  "create the slides in Beamer / Marp / reveal.js", "export this to slides", "turn this outline
+  into a deck", "apply our template to these slides". Narrative flow comes from the
+  presentation-architect agent and visual design from presentation-design.
 ---
 
 # Deck Builder
