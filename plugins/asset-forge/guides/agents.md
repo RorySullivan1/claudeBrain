@@ -19,7 +19,8 @@ Author with the `agent-authoring` skill, plus `developer-agent-authoring`,
 
 Every plugin's `agents/` folder holds worked examples, such as claudebrain's `token-manager` (a
 context-economy worker) and `spend-auditor` (read-only, on Haiku), python-dev's
-`python-developer`, and project-flow's `software-architect` and `goal-auditor`. `claude plugin
+`python-developer` (on Haiku), and project-flow's `software-architect` and `goal-auditor`
+(read-only, on Haiku). `claude plugin
 details <name>@claudebrain` lists a plugin's agents with their always-on token cost.
 
 ## Ideas not built

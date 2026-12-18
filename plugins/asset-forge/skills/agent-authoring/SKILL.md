@@ -160,15 +160,28 @@ sub-agents docs; verify there rather than assuming.
 
 ## Which Anthropic model it uses
 
-Set `model` to match the job's reasoning load:
+Start at the cheapest model that does the job, and move up only when a run shows it
+falling short. A guess about how hard the job "feels" is not evidence:
 
-- **`haiku`** — fast and cheap; great for read-only, mechanical, or high-volume work.
-- **`sonnet`** — solid default for most agents.
-- **`opus`** — complex reasoning, architecture, multi-step judgment.
-- **`inherit`** — run on the parent session's model for consistency.
+- **`haiku`** — the default for read-only agents: auditors, reviewers, assessors and
+  analysts that read, judge and report. This includes architecture and design review.
+- **`sonnet`** — the default for agents that write code or files, where a missed rule
+  lands in the artifact.
+- **`opus`** — only when a run on a representative task shows `sonnet` missing what the
+  job needs.
+- **`inherit`** — run on the parent session's model. Every inheriting agent gets more
+  expensive when the session moves to a bigger model.
 
-The field accepts a short alias or a full model ID. Lean cheaper for frequent,
-shallow agents; reserve the heavier models for genuinely hard reasoning.
+The field accepts a short alias or a full model ID.
+
+**Measure before you move up.** Run the agent on one representative task with planted
+defects and a check that can fail. Run it on the cheaper model and on the model above it.
+Keep the cheaper model if it passes everything the bigger one passes. claudebrain's
+`optimize-spend` workflow does this with a cost noise floor. This marketplace measured
+it in PR #83: six read-only agents moved from Opus to Haiku, including
+`software-architect`, `goal-auditor` and `presentation-architect`. They passed every
+check Opus passed. Two writing agents moved to Sonnet. `powerapp-canvas-developer` failed
+on Haiku: it missed a "fix every instance of the defect" rule.
 
 ## Writing the mandate (the body)
 
@@ -192,7 +205,8 @@ The body is the agent's entire system prompt. Make it focused and self-contained
 - [ ] `permissionMode` is the least powerful posture that still completes the job —
       and if the agent verifies/audits, it is **not** `plan` (it must be able to run the
       checks it cites; enforce read-only via the `tools` allowlist instead).
-- [ ] `model` fits the reasoning load.
+- [ ] `model` is the cheapest that passed a representative task (start at `haiku` for
+      read-only agents, `sonnet` for agents that write).
 - [ ] Body has a role line, a workflow, and an explicit summary output format.
 - [ ] Tested: invoked via `@agent-<name>`, or inspected/edited through `/agents`.
 
@@ -216,7 +230,7 @@ description: >
   <Use case first, then concrete triggers.> Use proactively when <situation>.
 tools: Read, Grep, Glob            # least-privilege allowlist
 permissionMode: plan               # weakest posture that still works
-model: sonnet                      # alias, full ID, or inherit
+model: haiku                       # read-only; sonnet if it writes. Alias, full ID, or inherit
 ---
 
 You are a <role> focused on <single job>.
