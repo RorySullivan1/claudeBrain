@@ -1,0 +1,47 @@
+name: plugins-validate
+
+# Validates the marketplace and every plugin, then runs the offline probe self-tests.
+# Probes that need an external tool (WeasyPrint, classic Outlook) or real spend are not run here.
+on:
+  pull_request:
+    paths: [".claude-plugin/**", "plugins/**", ".github/workflows/plugins-validate.yml"]
+  push:
+    branches: [main]
+    paths: [".claude-plugin/**", "plugins/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate marketplace
+        run: claude plugin validate --strict .
+      - name: Validate each plugin
+        run: |
+          for p in plugins/*/; do
+            echo "::group::$p"; claude plugin validate --strict "$p"; echo "::endgroup::"
+          done
+      - name: Probe self-tests (offline)
+        run: |
+          set -e
+          git config --global user.email ci@example.invalid
+          git config --global user.name ci
+          python3 plugins/claudebrain/hooks/probes/probe_spend_record.py
+          python3 plugins/claudebrain/skills/token-optimizer/probes/probe_usage.py --selftest
+          python3 plugins/claudebrain/skills/token-optimizer/probes/probe_usage_sources.py --selftest
+          python3 plugins/claudebrain/skills/token-optimizer/probes/probe_audit.py --selftest
+          python3 plugins/claudebrain/skills/token-optimizer/probes/probe_optimize.py --selftest
+          python3 plugins/claudebrain/skills/token-optimizer/scripts/benchmark.py selfcheck
+          python3 plugins/github-ops/skills/github-issues/probes/probe_issue_body.py
+          python3 plugins/github-ops/skills/github-issues/probes/probe_epic_autoclose.py

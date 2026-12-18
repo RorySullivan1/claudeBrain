@@ -1,0 +1,15 @@
+{
+  "name": "python-dev",
+  "version": "0.1.0",
+  "description": "Python development, review, maintenance and deployment skills plus a senior Python developer agent.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "python",
+    "development",
+    "review",
+    "packaging"
+  ]
+}

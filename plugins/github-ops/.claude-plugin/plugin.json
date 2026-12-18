@@ -1,0 +1,15 @@
+{
+  "name": "github-ops",
+  "version": "0.1.0",
+  "description": "GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "github",
+    "issues",
+    "pull-requests",
+    "releases"
+  ]
+}

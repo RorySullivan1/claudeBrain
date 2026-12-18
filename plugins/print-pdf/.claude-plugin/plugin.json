@@ -1,0 +1,18 @@
+{
+  "name": "print-pdf",
+  "version": "0.1.0",
+  "description": "Print-first HTML/CSS rendered to PDF with WeasyPrint, and a branded product factsheet template built on it.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "pdf",
+    "weasyprint",
+    "print",
+    "factsheet"
+  ],
+  "dependencies": [
+    "brand-publishing"
+  ]
+}

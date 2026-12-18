@@ -1,0 +1,15 @@
+{
+  "name": "brand-publishing",
+  "version": "0.1.0",
+  "description": "Brand identity to finished communication: branding, presentation design, and deck, one-pager, brochure, pamphlet and report builders.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "branding",
+    "presentation",
+    "design",
+    "documents"
+  ]
+}

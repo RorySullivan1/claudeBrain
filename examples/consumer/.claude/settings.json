@@ -1,0 +1,25 @@
+{
+  "extraKnownMarketplaces": {
+    "claudebrain": {
+      "source": {
+        "source": "github",
+        "repo": "RorySullivan1/claudeBrain"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "claudebrain@claudebrain": true,
+    "project-flow@claudebrain": true,
+    "code-quality@claudebrain": true,
+    "github-ops@claudebrain": true,
+    "vsto-office@claudebrain": true,
+    "python-dev@claudebrain": true,
+    "quant-finance@claudebrain": true,
+    "tech-docs@claudebrain": true,
+    "brand-publishing@claudebrain": true
+  },
+  "permissions": {
+    "allow": [],
+    "deny": []
+  }
+}

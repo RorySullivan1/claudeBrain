@@ -8,7 +8,7 @@
 # workflow runs, so closing a parent here would never trigger a run for the grandparent.
 # The token is scoped to this repository. A parent that lives in another repository is
 # reported and left alone.
-# Probed against a fake API: .claude/skills/github-issues/probes/probe_epic_autoclose.py
+# Probed against a fake API: probes/probe_epic_autoclose.py in the github-issues skill (github-ops plugin)
 name: epic-autoclose
 
 on:

@@ -1,0 +1,15 @@
+{
+  "name": "vba-office",
+  "version": "0.1.0",
+  "description": "VBA for Excel, Word, Outlook and PowerPoint: development, object model, UserForms, data access, tests, add-ins, review and distribution.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "vba",
+    "excel",
+    "office",
+    "macros"
+  ]
+}

@@ -1,52 +1,41 @@
 # claudeBrain
 
-A **factory for Claude Code tooling.** This repo is where reusable `.claude/`
-assets — skills, context briefs, hooks, commands, agents, workflows — are
-*designed*, then handed off to downstream projects that actually run them. It is
-**not an application** and has no `src/`. It has two halves with two distinct jobs:
+A **marketplace of Claude Code plugins**, authored in one repo. The core plugin,
+**`claudebrain`**, optimizes Claude's contextual functionality: what it remembers, what it
+loads and when, where knowledge lives, what it delegates, whether its facts are grounded, and
+what all of that costs. Smaller **domain plugins** carry the expertise for one stack or job
+each, so a project enables only what it uses. This is not an application and has no `src/`.
 
 ```
-.claude/            ← the FACTORY's design environment (how we author assets)
-example-project/    ← a MOCK consumer project (what a produced .claude/ looks like)
+.claude-plugin/marketplace.json   ← the inventory: every plugin, its source and description
+plugins/<name>/                   ← one plugin each (see the table below)
+  .claude-plugin/plugin.json      ← manifest: name, version, description, dependencies
+  skills/ agents/ commands/       ← loaded components
+  hooks/hooks.json (+ scripts)    ← lifecycle hooks, paths via ${CLAUDE_PLUGIN_ROOT}
+  workflows/*.md                  ← prose workflows (reference docs, run by name)
+  references/  reviews/ledger.jsonl  README.md
+briefs/                           ← paste-in project-instruction briefs with no plugin home
+examples/consumer/                ← a project that has adopted plugins (settings + state)
+.claude/                          ← this repo's own settings (enables its plugins) and memory
 ```
 
-## The two halves
+## The plugins
 
-### `.claude/` — the design environment
+| Plugin | Job |
+|---|---|
+| `claudebrain` | **Core.** Session memory, knowledge routing, claim grounding, token and spend economy, delegation; the hooks that drive them. |
+| `asset-forge` | Authoring kit: *-authoring meta-skills, `/add-*` scaffolders, `guides/`, asset-integrity guard. |
+| `project-flow` | Roadmap, `.meta/version` cursor, ship-version, verification surfaces, goal audit, `init-project`. |
+| `github-ops` | Issues, epics, PRs, reviews, releases; `/epic`, `/issue`. |
+| `code-quality` | Coding standards, prose discipline, prose budget. |
+| `python-dev`, `quant-finance` | Python; quantitative finance (depends on python-dev). |
+| `vba-office`, `vsto-office`, `outlook-email` | Office automation: VBA, VSTO add-ins, Outlook-safe HTML email. |
+| `power-platform` | Canvas apps, Power Fx, SharePoint, Power BI, Power Query, Graph. |
+| `brand-publishing`, `print-pdf`, `tech-docs` | Branding → decks/documents; WeasyPrint PDF + factsheet; technical docs. |
 
-The factory's own `.claude/` is tooling for *building* assets, not the assets
-themselves. It mirrors the standard layer taxonomy (`skills/`, `context/`,
-`hooks/`, `commands/`, `agents/`, `workflows/`), but each layer here is scoped to
-**authoring** the matching downstream asset type — e.g. `skills/` will hold
-meta-skills that guide how to write a good `SKILL.md`, `context/` will hold the
-authoring standards and conventions. Today these layers are **stubs** (a README
-per layer describing what it will become); no meta-tooling is fabricated until a
-concrete need appears. See `.claude/README.md`.
+Each plugin's `README.md` lists its assets and its measured always-on context cost.
 
-### `example-project/` — the produced layout
-
-A mock downstream repo that shows what the factory ships — the canonical **worked
-examples** for every element type below. It's laid out exactly like a real project
-a developer would copy:
-
-```
-example-project/
-├── CLAUDE.md            ← the project's session contract
-├── CLAUDE.local.md      ← sample personal notes (gitignored in a real repo)
-└── .claude/
-    ├── skills/          ← domain skill bundles (worked examples)
-    ├── context/         ← stack-brief docs + manifest
-    ├── memory/          ← session-memory: auto-loaded INDEX.md + sessions/ logs
-    ├── hooks/ commands/ agents/ workflows/   ← scaffolds, ready to fill
-    ├── settings.json · README.md
-```
-
-When you need to see a *finished* asset of any type, read its example here. See
-`example-project/.claude/README.md` for what each layer means in a consumer.
-
-## The asset taxonomy — pick the layer first
-
-Before building anything, choose the right kind of asset. The layers compose:
+## Pick the layer, then the plugin
 
 ```
 hooks      ← enforcement floor, run by the harness (the model cannot skip them)
@@ -55,65 +44,59 @@ workflows  ▸  commands  ▸  agents  ▸  skills
 (orchestrate)  (one-shot)  (isolated)  (expertise)
 ```
 
-- **skill** — reach for it to teach Claude *how to think and behave* for a recurring
-  task type (a domain or an authoring discipline). Loaded by trigger, in-session.
-- **agent** — an isolated subagent with clean context that does focused work and
-  returns only a summary. Use it for noisy or narrowly-scoped jobs.
-- **command** — a saved single-shot prompt you'd otherwise retype, invoked `/<name>`.
-- **workflow** — a multi-step orchestration that loops, branches, and spawns agents.
-- **hook** — a deterministic script the harness runs on a lifecycle event; the
-  enforcement layer *underneath* the prompt stack. Use it for what must *always* run.
-- **context** — reference docs Claude deep-reads on demand (briefs, schemas, notes);
-  `CLAUDE.md` points here so sessions stay lean. The `knowledge-router` skill curates a
-  `context/notes/` reference-notes tier (an always-loaded `INDEX.md` catalog + on-demand
-  notes, via `context.py`) on top of the flat briefs.
+- **skill** teaches Claude how to think for a recurring task type; loaded by trigger.
+- **agent** is an isolated subagent that does focused work and returns a summary.
+- **command** is a saved single-shot prompt, `/<name>`.
+- **workflow** is a multi-step orchestration (prose here; a plugin's `workflows/` component
+  loads only `.js` Workflow scripts, so a prose workflow is named by the command that runs it).
+- **hook** is a deterministic script on a lifecycle event, wired in a plugin's `hooks.json`.
+- **context** is per-project reference; a plugin ships its own as `references/`.
 
-## Building an asset — the core brain
+Then the plugin: a domain asset joins its domain plugin, an authoring asset joins
+`asset-forge`, and only core context functionality joins `claudebrain`. A domain with no plugin
+gets a new plugin, never a home in an adjacent one.
 
-Every element follows a fixed where/named/formatted shape. Author the *meta-tooling*
-under this repo's `.claude/<layer>/`; the matching path in a downstream project is
-the same minus the meta- scoping.
-
-| Element | Lives in | File / naming | Format shape | Author with |
-|---|---|---|---|---|
-| Skill | `.claude/skills/<name>/` | `SKILL.md`; folder == `name:` | YAML frontmatter (`name`, `description`) + markdown body | `skill-authoring` skill |
-| Agent | `.claude/agents/` | `<name>.md` | YAML frontmatter (`name`, `description`, opt. `tools`, `model`) + system-prompt body | `agent-authoring` skill |
-| Command | `.claude/commands/` | `<name>.md` (filename == command) | Prose prompt body; `$ARGUMENTS` / `$1…` params | `commands/README.md` |
-| Workflow | `.claude/workflows/` | `<name>.md` | Prose: ordered steps, agents/commands invoked, inputs/outputs, stop conditions | `workflow-authoring` skill |
-| Hook | `.claude/hooks/` | one script per event | Executable script; wired in `settings.json` by event | `hooks/README.md` |
-| Context | `.claude/context/` | kebab-case `<name>.md` | Plain markdown, no frontmatter; listed in the `context/` manifest | `context/README.md` |
-
-For the full format rules, open the matching `.claude/<layer>/README.md`; for skills,
-agents, and workflows the meta-skills teach the how-to in depth (`agent-authoring`,
-`skill-authoring`, `workflow-authoring`, and the `context-vs-skill` placement skill are
-all built). For a finished example of any element, read its counterpart in
-`example-project/.claude/`.
+| Element | Lives in | Naming | Author with |
+|---|---|---|---|
+| Skill | `plugins/<p>/skills/<name>/SKILL.md` | folder == `name:` | `skill-authoring` |
+| Agent | `plugins/<p>/agents/<name>.md` | file == `name:` | `agent-authoring` |
+| Command | `plugins/<p>/commands/<name>.md` | file == command | asset-forge `guides/commands.md` |
+| Workflow | `plugins/<p>/workflows/<name>.md` | kebab-case | `workflow-authoring` |
+| Hook | `plugins/<p>/hooks/` + `hooks.json` | one script per hook | asset-forge `guides/hooks.md` |
+| Context | project `.claude/context/`, or `plugins/<p>/references/` | kebab-case, no frontmatter | asset-forge `guides/context.md` |
 
 ## Conventions
 
 - **Skill folder = `name:` frontmatter.** Renaming a skill means renaming both.
-- **Context docs are kebab-case** (`c-csharp-project-instructions.md`).
-- **Contents are authoritative as-is.** When updating a skill, edit its `SKILL.md`
-  in place; don't fork copies.
-- **Factory vs. product.** Author the *how-to* (meta-tooling) under `.claude/`;
-  the produced assets and their showcase live under `example-project/`.
-- **Operational assets are single-sourced.** The assets the factory itself *runs*
-  while dogfooding — the `session-memory` and `agent-finder` skills, `build-hooks.py`,
-  and the shared hook fragments — are produced assets, so their canonical copy lives in
-  `example-project/.claude/` and the factory's `.claude/` holds **symlinks** into it.
-  Edit them in `example-project/`; never replace a symlink with a copy. (Role-divergent
-  files — `settings.json`, the per-layer `README.md`s — stay independent per tree.)
-- **Version labeling.** A project's current unit of work is named in a root `.meta/version`
-  file (semver label + goals/objectives); the `ship-version` workflow (`/version-set` +
-  `/version-ship`) names and ships the PR from those goals. `.meta/version` is per-project
-  runtime state (like `.claude/memory/`), created on demand — not a shipped asset.
+- **Plugins are self-contained.** An installed plugin is copied on its own, so never reach into
+  a sibling plugin by relative path: name it ("claudebrain's `claim-grounding` skill") or declare
+  it in `dependencies`. In loaded components (SKILL.md, agents, commands, hooks.json) refer to the
+  plugin's own files as `${CLAUDE_PLUGIN_ROOT}/...`.
+- **Hooks opt in by presence.** A plugin hook fires in every project that enables the plugin;
+  it stays silent until the project has adopted what it guards. Scripts resolve the project from
+  `$CLAUDE_PROJECT_DIR`, never from their own location.
+- **State lives in the project, not the plugin:** `.claude/memory/`, `.claude/context/`,
+  `.claude/spend/`, `.meta/version`, `.meta/roadmap/`. `${CLAUDE_PLUGIN_ROOT}` changes on update.
+- **Claim ledgers travel with their assets:** `plugins/<p>/reviews/ledger.jsonl`, `source`
+  relative to the plugin root.
+- **Validate before committing:** `claude plugin validate --strict .` (marketplace) and
+  `claude plugin validate --strict plugins/<p>`. Bump a plugin's `version` when it changes, or
+  installed copies keep the old one.
+- **Version labeling.** A unit of work is named in `.meta/version` (semver + goals); project-flow's
+  `ship-version` workflow (`/version-set` + `/version-ship`) names and ships the PR from it.
 
-## Using an asset elsewhere
+## Using the plugins
 
-- **A skill:** copy `example-project/.claude/skills/<name>/` into the target
-  project's `.claude/skills/`.
-- **A context doc:** copy the file into the target's `.claude/context/`, or paste
-  its body into that project's `CLAUDE.md`.
-- **The whole pattern:** copy `example-project/` as a starting point — its
-  `CLAUDE.md`, `CLAUDE.local.md`, and `.claude/` scaffold are a ready-to-fill repo
-  skeleton. See `example-project/.claude/README.md` for what each layer is for.
+```bash
+claude plugin marketplace add RorySullivan1/claudeBrain
+claude plugin install claudebrain@claudebrain
+```
+
+A project selects plugins in its `.claude/settings.json` (`extraKnownMarketplaces` +
+`enabledPlugins`); `examples/consumer/` shows one. This repo enables `claudebrain`,
+`asset-forge`, `project-flow` and `github-ops` for itself the same way. To run this working tree
+in place instead of the published copy, register it once per machine:
+
+```bash
+claude plugin marketplace add ./ --scope local
+```

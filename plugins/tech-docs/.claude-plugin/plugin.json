@@ -1,0 +1,14 @@
+{
+  "name": "tech-docs",
+  "version": "0.1.0",
+  "description": "Developer-facing technical documentation and end-user guides.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "documentation",
+    "technical-writing",
+    "user-guides"
+  ]
+}
