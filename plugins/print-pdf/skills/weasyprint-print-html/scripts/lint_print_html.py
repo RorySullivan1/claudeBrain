@@ -139,6 +139,8 @@ def check_remote(text, path, findings):
         (r"\bsrc\s*=\s*['\"](https?://[^'\"]+)['\"]", "src"),
         (r"<link\b[^>]*href\s*=\s*['\"](https?://[^'\"]+)['\"]", "stylesheet href"),
         (r"url\(\s*['\"]?(https?://[^'\")]+)", "CSS url()"),
+        # The bare-string form; `@import url(...)` is already caught as a CSS url().
+        (r"@import\s+['\"](https?://[^'\"]+)", "@import"),
     )
     for pattern, where in patterns:
         for m in re.finditer(pattern, text, re.I):
@@ -212,7 +214,8 @@ def check_fonts(all_css_text, entry_path, findings):
         window = all_css_text[max(0, m.start() - 400):m.start()]
         if window.rfind("@font-face") > window.rfind("}"):
             continue
-        for part in m.group(1).split(","):
+        families = re.sub(r"!\s*important\s*$", "", m.group(1).strip(), flags=re.I)
+        for part in families.split(","):
             name = part.strip().strip("'\"").lower()
             # `font-family: var(--family-display)` names a variable, not a face. The faces
             # are whatever the variable resolves to, declared elsewhere in the corpus.

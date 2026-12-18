@@ -8,6 +8,7 @@ watched **fail** is not a check.
 | `flawed.html` | **Negative control** for lint. Every defect is deliberate. If lint calls this clean, lint is broken. |
 | `clean.html` + `clean.css` | **Positive control** for lint, exercising `@font-face`, `@page`, `<thead>` and a `break-inside`-guarded flex row. Any finding here is a false positive. |
 | `selfcontained/doc.html` + `doc.css` | **Positive control** for `--strict-fetch`: every asset at or below one directory, nothing resolved through `../`. |
+| `probe_lint.py` | Runs the linter on the three controls and on planted sheets; CI runs it on every pull request. |
 | `probe_css_support.py` | Re-measures `references/css-support.md` against the installed WeasyPrint and reports **DRIFT**. Run after every upgrade. |
 
 ## Run log — 2026-09-15, WeasyPrint 69.0 (PyPI wheels, Debian container, Python 3.11.15)
@@ -45,6 +46,17 @@ precondition named, and `parse_pdffonts` was unit-tested against real-shaped `pd
 output including a subset prefix (`AAAAAA+BrandSans-Bold`) and an `emb: no` row.
 **Not verified: rasterisation and the live font report** — poppler is a system binary and was
 unavailable. See the Known gap in `../DECISIONS.md`.
+
+## Run log — 2026-12-18 (print-pdf 0.1.2 → 0.2.0), `probe_lint.py`, stdlib only
+
+The controls still hold: `flawed.html` trips exactly E001×2, E002×4, E003, W001×3, W002, W003,
+W004, W005, W007 at exit 2; `clean.html`, `selfcontained/doc.html` and `print-base.css` are
+clean at exit 0. Against 0.1.2, 2 of 13 cases failed:
+
+| Defect in 0.1.2 | Effect |
+|---|---|
+| E002 matched `url(...)` but not `@import "https://..."` | A remote stylesheet imported by bare string linted clean, then failed to fetch at render. |
+| `!important` left on the family name | `font-family: "Brand Sans" !important` read as the face `brand sans" !important`; a false W004 on a declared face. |
 
 ## Closing the loop
 

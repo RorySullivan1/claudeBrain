@@ -3,6 +3,7 @@
 | Artifact | Role |
 |---|---|
 | `sample-context.json` | A complete, contract-valid context for a fictional volatility-carry index. The worked example, and the regression fixture. |
+| `probe_validate.py` | Injects one defect per case into the sample and runs the gate; lints the staged template. CI runs it on every pull request. |
 | `sample-performance.svg` | **Geometric stand-in**, 1.6KB, shapes only. viewBox 510×184pt = 180mm×65mm — the exact footprint of a matplotlib figure at `figsize=(7.087, 2.56)`, so pagination is regression-tested against real geometry. No `<text>`: a placeholder with live text would contradict the outlines rule this skill teaches. |
 
 ## Why the chart fixture is a stand-in
@@ -61,6 +62,21 @@ template. The linter was following `<link rel="stylesheet">` but not `@import`, 
 `var()` reference as a family name. Both fixed at source in
 `../weasyprint-print-html/scripts/lint_print_html.py`, and the engine's three controls
 re-verified afterwards.
+
+## Run log — 2026-12-18 (print-pdf 0.1.2 → 0.2.0), `probe_validate.py`, stdlib only
+
+The six defects above still exit 2, the sample still exits 1 (warnings only), and the template
+staged as `SKILL.md` step 2 stages it lints clean (exit 2 with `print-base.css` left out, the
+control). Against 0.1.2, 8 of 20 cases failed:
+
+| Defect in 0.1.2 | Effect |
+|---|---|
+| A non-string `chart_path` or `logo_path` crashed `Path / int` | The traceback exits 1, the "warnings only, render" code. The gate failed open; any crash now exits 2. |
+| `as_of` checked only when it was a string | `"as_of": 20260831` passed. |
+| `isinstance(x, (int, float))` | `"return_pct": true` passed as a number. |
+| `str_or_list` checked the list, not its items | `"methodology": [1, 2]` passed. |
+| Compliance names joined without containment | `../../SKILL.md` or an absolute path passed as approved copy. |
+| `read_text(encoding="utf-8")` | A context saved with a byte-order mark was rejected as invalid JSON. |
 
 ## Not verified
 

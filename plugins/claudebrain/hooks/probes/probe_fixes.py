@@ -17,7 +17,10 @@ matters, a planted HOME), the way the harness or the model would run it:
   plugins' skills overflow the shared listing together though each fits alone, honours what
   Claude Code honours (a disabled plugin, another project's install, `disable-model-invocation`,
   `skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`, a 1M-token model) and stays
-  silent when the set fits.
+  silent when the set fits;
+- the ExitPlanMode nudge, run as hooks.json wires it, answers with PostToolUse
+  additionalContext (plain stdout on PostToolUse never reaches Claude) naming skill-distiller,
+  whatever the payload.
 """
 from __future__ import annotations
 
@@ -249,12 +252,41 @@ def listing_cases(tmp: Path) -> dict:
     }
 
 
+def plan_nudge_cases(tmp: Path) -> dict:
+    entries = [h for e in HOOKS.get("PostToolUse", []) if e.get("matcher") == "ExitPlanMode"
+               for h in e["hooks"]]
+    wiring = entries[0]["command"] if entries else ""
+    command = wiring.replace("${CLAUDE_PLUGIN_ROOT}", str(PLUGIN))
+
+    def nudge(stdin: str):
+        proc = subprocess.run(command, shell=True, input=stdin, capture_output=True, text=True,
+                              cwd=tmp, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=str(tmp)))
+        try:
+            out = json.loads(proc.stdout)["hookSpecificOutput"]
+        except (ValueError, KeyError, TypeError):
+            out = {}
+        return proc.returncode, out
+
+    payload = json.dumps({"hook_event_name": "PostToolUse", "tool_name": "ExitPlanMode",
+                          "tool_input": {"plan": "1. do x"}, "tool_response": {}})
+    code, out = nudge(payload)
+    return {
+        "plan nudge is wired on ExitPlanMode through hooks/py": len(entries) == 1
+        and wiring.startswith('sh "${CLAUDE_PLUGIN_ROOT}/hooks/py" ')
+        and (PLUGIN / wiring.split()[2]).is_file(),
+        "plan nudge answers as PostToolUse additionalContext": code == 0
+        and out.get("hookEventName") == "PostToolUse" and "skill-distiller" in out.get("additionalContext", ""),
+        "[control] plan nudge exits 0 with the same answer on empty stdin": nudge("") == (code, out),
+        "[control] plan nudge exits 0 with the same answer on garbled stdin": nudge("{not json") == (code, out),
+    }
+
+
 def main() -> int:
     checks: dict[str, bool] = {}
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         for fn in (stop_hook_cases, context_cases, log_dir_cases, discovery_cases, launcher_cases,
-                   listing_cases):
+                   listing_cases, plan_nudge_cases):
             sub = tmp / fn.__name__
             sub.mkdir()
             checks.update(fn(sub))

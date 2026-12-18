@@ -14,7 +14,11 @@ input is sRGB hex only; other spaces must be converted first.
 
 from __future__ import annotations
 
+import math
+import re
 import sys
+
+_HEX = re.compile(r"[0-9a-f]{3}|[0-9a-f]{6}", re.I)
 
 #: Level AA thresholds, keyed by what is being measured. Large text is >= 18pt, or
 #: >= 14pt bold (WCAG's normative wording is points, not pixels).
@@ -31,11 +35,12 @@ def _channel(value: int) -> float:
 
 def relative_luminance(hex_colour: str) -> float:
     """Relative luminance of an sRGB hex colour, 0 (black) to 1 (white)."""
-    raw = hex_colour.strip().lstrip("#")
+    raw = hex_colour.strip().removeprefix("#")
+    # int(x, 16) also takes "-1", "+f" and "0x", which made "#-1-1-1" a colour lighter than white.
+    if not _HEX.fullmatch(raw):
+        raise ValueError(f"not a hex colour: {hex_colour!r}")
     if len(raw) == 3:
         raw = "".join(c * 2 for c in raw)
-    if len(raw) != 6:
-        raise ValueError(f"not a hex colour: {hex_colour!r}")
     r, g, b = (int(raw[i:i + 2], 16) for i in (0, 2, 4))
     return 0.2126 * _channel(r) + 0.7152 * _channel(g) + 0.0722 * _channel(b)
 
@@ -54,10 +59,16 @@ def verdicts(ratio: float) -> dict[str, bool]:
         f"AAA {k}": ratio >= v for k, v in AAA.items()}
 
 
+def shown(ratio: float) -> str:
+    """The ratio cut, not rounded, to two places: 2.995 rounds to "3.00", which reads as a
+    pass beside a verdict that (correctly) fails it, and the skill records the printed figure."""
+    return f"{math.floor(ratio * 100 + 1e-9) / 100:.2f}"  # 1e-9: 4.54 * 100 is 453.999...
+
+
 def report(foreground: str, background: str) -> str:
     ratio = contrast_ratio(foreground, background)
     passed = [k for k, ok in verdicts(ratio).items() if ok]
-    return (f"{foreground} on {background}: {ratio:.2f}:1 — "
+    return (f"{foreground} on {background}: {shown(ratio)}:1 — "
             + (", ".join(passed) if passed else "fails every threshold"))
 
 
