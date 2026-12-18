@@ -18,8 +18,14 @@ session, and the listing has a fixed share of the context window (1%). Past it, 
 the least-used skills' descriptions to bare names, so they stop triggering. Keep each description
 to identity, the concrete triggers users say, and one boundary clause; aim for 400 to 650
 characters. The asset-integrity hook reports an entry over 1,536 characters (Claude Code cuts it
-there), a `description` over 1,024 (the Agent Skills spec limit), and a plugin whose skills and
-commands list more than 8,000 characters (a 200k-token model's whole listing).
+there), a `description` over 1,024 (the Agent Skills spec limit), a plugin whose skills and
+commands list more than 8,000 characters (a 200k-token model's whole listing), and a
+`.claude/settings.json` whose enabled plugins pass 8,000 together.
+
+The budget is shared by every plugin a project enables, so a plugin's share matters more than
+its own total: at today's ~500 characters an entry, 8,000 holds about 15 entries in all. Each
+entry costs its `plugin:name` prefix too. Before adding a skill to a plugin that projects enable
+alongside others, check the sets in the root README's "Skill listing budget".
 
 Author with the `skill-authoring` skill; decide skill vs. context first with `context-vs-skill`;
 scaffold with `/add-skill`.

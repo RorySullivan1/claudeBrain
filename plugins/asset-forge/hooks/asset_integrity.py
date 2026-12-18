@@ -19,7 +19,10 @@ Skill descriptions are checked against the listing Claude loads into every sessi
 `description` + `when_to_use` past 1,536 chars is cut there, a `description` past 1,024 breaks the
 Agent Skills spec, and a skills directory (a plugin's skills and commands) whose listing passes
 8,000 chars overflows on its own the budget of a 200k-token model, so Claude Code drops
-descriptions to bare names. See LISTING_* below.
+descriptions to bare names. See LISTING_* below. The budget is shared, so a project's
+`.claude/settings.json` is checked too: the skills and commands of every plugin it enables (found
+through a `.claude-plugin/marketplace.json` in this tree), plus the project's own, must fit
+together. Plugins that fit one by one can still overflow as a set.
 
 Fires on a real `git commit` or `git push` only: the command is tokenized, so `git -C dir
 commit` counts and `echo "git commit"` or `git log --grep 'git push'` does not.
@@ -212,21 +215,112 @@ def check_listing(fm: dict[str, str], rel: str, out: list[str]) -> None:
                    f"{SPEC_DESCRIPTION_CAP:,}")
 
 
-def listing_size(cdir: Path) -> tuple[int, int]:
-    """(chars, entries) of the skill listing this directory adds: name + entry text for each
-    skill, and for a plugin each command too, since commands share the listing."""
+def listing_lines(cdir: Path, prefix: str = "") -> list[tuple[str, str]]:
+    """(listed name, line) for each skill and command this directory adds to the listing, as
+    Claude Code writes it: `- name: description - when_to_use`, cut at 1,536 chars, with a
+    plugin's entries named `plugin:name`. A `disable-model-invocation: true` entry isn't listed."""
     paths = [f / "SKILL.md" for f in sorted((cdir / "skills").glob("*")) if f.is_dir()]
-    if is_plugin_root(cdir):
-        paths += sorted((cdir / "commands").glob("*.md"))
-    chars = entries = 0
+    paths += sorted((cdir / "commands").glob("*.md"))
+    out = []
     for path in paths:
         text = read(path) if path.is_file() else None
         fm = frontmatter(text) if text is not None else None
-        if fm is not None:
-            name = path.parent.name if path.name == "SKILL.md" else path.stem
-            chars += len(name) + len(listing_entry(fm))
-            entries += 1
-    return chars, entries
+        if fm is None or fm.get("disable-model-invocation", "").lower() == "true":
+            continue
+        name = prefix + (fm.get("name") or (path.parent.name if path.name == "SKILL.md" else path.stem))
+        entry = " - ".join(v for v in (fm.get("description", ""), fm.get("when_to_use", "")) if v)
+        if len(entry) > LISTING_ENTRY_CAP:
+            entry = entry[:LISTING_ENTRY_CAP - 1] + "…"
+        out.append((name, f"- {name}: {entry}"))
+    return out
+
+
+def listing_chars(lines: list[tuple[str, str]]) -> int:
+    return sum(len(line) for _, line in lines) + max(len(lines) - 1, 0)
+
+
+def plugin_name(plugin: Path) -> str:
+    try:
+        data = json.loads((plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        return str(data.get("name") or plugin.name)
+    except (OSError, ValueError, AttributeError):
+        return plugin.name
+
+
+def listing_size(cdir: Path) -> tuple[int, int]:
+    """(chars, entries) of the skill listing this directory adds on its own."""
+    prefix = plugin_name(cdir) + ":" if is_plugin_root(cdir) else ""
+    lines = listing_lines(cdir, prefix)
+    return listing_chars(lines), len(lines)
+
+
+def marketplaces(root: Path) -> dict[str, dict[str, Path]]:
+    """{marketplace name: {plugin: dir}} for each marketplace.json at depth <= 2 in this tree,
+    from its relative `source` paths (a remote source can't be measured from here)."""
+    found: dict[str, dict[str, Path]] = {}
+    for pattern in (".claude-plugin/marketplace.json", "*/.claude-plugin/marketplace.json",
+                    "*/*/.claude-plugin/marketplace.json"):
+        for mf in root.glob(pattern):
+            try:
+                data = json.loads(mf.read_text(encoding="utf-8"))
+                plugins = {p["name"]: (mf.parent.parent / p["source"]).resolve()
+                           for p in data.get("plugins") or []
+                           if isinstance(p, dict) and isinstance(p.get("source"), str)}
+            except (OSError, ValueError, AttributeError, KeyError, TypeError):
+                continue
+            found.setdefault(str(data.get("name") or ""), {}).update(plugins)
+    return found
+
+
+def drop_range(lines: list[tuple[str, str]], budget: int) -> tuple[int, int]:
+    """(fewest, most) entries that must lose their description to fit `budget`. Claude Code
+    drops the least-invoked first, which a static check can't know, so: largest first, then
+    smallest first."""
+    over = listing_chars(lines) - budget
+    savings = sorted(len(line) - len(f"- {name}") for name, line in lines)
+    counts = []
+    for order in (savings[::-1], savings):
+        left, n = over, 0
+        for saved in order:
+            if left <= 0:
+                break
+            left -= saved
+            n += 1
+        counts.append(n)
+    return counts[0], counts[1]
+
+
+def check_enabled_set(cdir: Path, root: Path, markets: dict[str, dict[str, Path]],
+                      out: list[str]) -> None:
+    """A project's whole listing: every plugin its settings.json enables that this tree holds,
+    plus its own skills and commands, against the one shared budget."""
+    try:
+        settings = json.loads((cdir / "settings.json").read_text(encoding="utf-8"))
+        enabled = settings.get("enabledPlugins")
+    except (OSError, ValueError, AttributeError):
+        return
+    if not isinstance(enabled, dict):
+        return
+    groups: dict[str, int] = {}
+    lines = listing_lines(cdir)
+    for key, on in sorted(enabled.items()):
+        name, _, market = str(key).partition("@")
+        path = markets.get(market, {}).get(name)
+        if on is True and path is not None and path.is_dir():
+            mine = listing_lines(path, name + ":")
+            groups[name] = listing_chars(mine)
+            lines += mine
+    chars = listing_chars(lines)
+    if not groups or chars <= LISTING_BUDGET:
+        return
+    lo, hi = drop_range(lines, LISTING_BUDGET)
+    top = ", ".join(f"{k} {v:,}" for k, v in sorted(groups.items(), key=lambda kv: -kv[1])[:3])
+    span = str(lo) if lo == hi else f"{lo}-{hi}"
+    out.append(f"{(cdir / 'settings.json').relative_to(root)} enables {len(groups)} plugins whose "
+               f"{len(lines)} skills and commands list {chars:,} chars together, "
+               f"{chars / LISTING_BUDGET:.1f}x the {LISTING_BUDGET:,} a 200k-token model gives the "
+               f"whole listing, so {span} of them lose their descriptions (least-invoked first). "
+               f"Largest: {top}. Enable fewer plugins or shorten descriptions.")
 
 
 def check_installs(folder: Path, rel: str, root: Path, out: list[str]) -> None:
@@ -356,6 +450,7 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
         seen.add(canonical)
         return True
 
+    markets = marketplaces(root)
     installed = {f.name for c in dirs if (c / "skills").is_dir()
                  for f in (c / "skills").iterdir() if f.is_dir()}
     for cdir in dirs:
@@ -378,6 +473,8 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
                         check_frontmatter(text, str(path.relative_to(root)), path.stem, out)
         if is_plugin_root(cdir) and first_visit(cdir / ".claude-plugin"):
             scan_plugin(cdir, root, out)
+        if not is_plugin_root(cdir) and cdir.name == ".claude":
+            check_enabled_set(cdir, root, markets, out)
         chars, entries = listing_size(cdir)
         if chars > LISTING_BUDGET:
             out.append(f"{cdir.relative_to(root) or '.'}: its {entries} skills and commands list "

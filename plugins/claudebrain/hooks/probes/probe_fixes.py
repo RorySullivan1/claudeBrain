@@ -12,7 +12,12 @@ matters, a planted HOME), the way the harness or the model would run it:
 - usage.py finds the log folder Claude Code really uses for paths with `_`, `.` or spaces;
 - skills.py and agents.py see installed plugins' skills and agents, scoped to the project;
 - hooks/py runs python3 where it exists, skips a Windows Store stub, and exits 0 instead of
-  2 when the script it is given is missing.
+  2 when the script it is given is missing;
+- the SessionStart listing-budget hook, run as hooks.json wires it, warns when the enabled
+  plugins' skills overflow the shared listing together though each fits alone, honours what
+  Claude Code honours (a disabled plugin, another project's install, `disable-model-invocation`,
+  `skillListingBudgetFraction`, `SLASH_COMMAND_TOOL_CHAR_BUDGET`, a 1M-token model) and stays
+  silent when the set fits.
 """
 from __future__ import annotations
 
@@ -29,6 +34,7 @@ CONTEXT = PLUGIN / "skills/knowledge-router/scripts/context.py"
 SKILLS = PLUGIN / "skills/skill-distiller/scripts/skills.py"
 AGENTS = PLUGIN / "skills/agent-finder/scripts/agents.py"
 LAUNCHER = PLUGIN / "hooks/py"
+HOOKS = json.loads((PLUGIN / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
 
 
 def run(argv, root: Path, payload=None, home: Path | None = None, cwd: Path | None = None):
@@ -164,11 +170,91 @@ def launcher_cases(tmp: Path) -> dict:
             and "not found" in gone.stderr}
 
 
+def listing_cases(tmp: Path) -> dict:
+    """Two plugins of 7 skills x 600 chars: each lists ~4.3k chars and fits the 8,000 budget,
+    together ~8.6k overflow it."""
+    wiring = [h["command"] for g in HOOKS.get("SessionStart", []) for h in g["hooks"]
+              if "listing_budget" in h["command"]]
+    home = tmp / "home"
+    cache = home / ".claude/plugins/cache/mkt"
+
+    def plugin(name: str, n: int = 7, size: int = 600, extra: str = "") -> Path:
+        root = cache / name / "1.0"
+        for i in range(n):
+            d = root / "skills" / f"{name}-s{i}"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "SKILL.md").write_text(f"---\nname: {name}-s{i}\ndescription: {'d' * size}\n{extra}---\nbody\n")
+        return root
+
+    reg = {"version": 2, "plugins": {
+        "alpha@mkt": [{"scope": "user", "installPath": str(plugin("alpha"))}],
+        "beta@mkt": [{"scope": "user", "installPath": str(plugin("beta"))}],
+        "gamma@mkt": [{"scope": "project", "installPath": str(plugin("gamma")),
+                       "projectPath": str(tmp / "elsewhere")}],
+        "quiet@mkt": [{"scope": "user", "installPath": str(plugin(
+            "quiet", extra="disable-model-invocation: true\n"))}]}}
+    (home / ".claude/plugins/installed_plugins.json").write_text(json.dumps(reg))
+
+    def project(name: str, enabled: list[str], local: dict | None = None, **settings) -> Path:
+        root = tmp / name
+        (root / ".claude").mkdir(parents=True)
+        cfg = {"enabledPlugins": {f"{p}@mkt": True for p in enabled}, **settings}
+        (root / ".claude/settings.json").write_text(json.dumps(cfg))
+        if local is not None:
+            (root / ".claude/settings.local.json").write_text(json.dumps(local))
+        return root
+
+    def hook(root: Path, payload: dict | str = "", **env) -> str:
+        if not wiring:
+            return "<not wired>"
+        cmd = wiring[0].replace("${CLAUDE_PLUGIN_ROOT}", str(PLUGIN))
+        e = {k: v for k, v in os.environ.items()
+             if k not in ("CLAUDE_CONFIG_DIR", "SLASH_COMMAND_TOOL_CHAR_BUDGET")}
+        e.update(CLAUDE_PROJECT_DIR=str(root), HOME=str(home), **env)
+        stdin = payload if isinstance(payload, str) else json.dumps(payload)
+        p = subprocess.run(cmd, shell=True, input=stdin or json.dumps({"source": "startup"}),
+                           capture_output=True, text=True, env=e, cwd=root, timeout=60)
+        if p.returncode != 0:
+            return f"<exit {p.returncode}>"
+        try:
+            return json.loads(p.stdout)["systemMessage"] if p.stdout.strip() else ""
+        except (ValueError, KeyError):
+            return f"<unparseable {p.stdout!r}>"
+
+    both = project("both", ["alpha", "beta"])
+    warned = hook(both)
+    report = subprocess.run([sys.executable, str(PLUGIN / "hooks/listing_budget.py"), "report"],
+                            capture_output=True, text=True, timeout=60,
+                            env=dict(os.environ, CLAUDE_PROJECT_DIR=str(both), HOME=str(home)))
+    return {
+        "listing hook is wired on SessionStart through hooks/py": bool(wiring)
+        and wiring[0].startswith('sh "${CLAUDE_PLUGIN_ROOT}/hooks/py" '),
+        "two plugins that each fit are reported together": "8,000-char budget" in warned
+        and "alpha" in warned and "beta" in warned,
+        "the warning names how many skills lose descriptions": "by name only" in warned,
+        "report prints the per-plugin breakdown": "alpha" in report.stdout and "Over budget" in report.stdout,
+        "settings.local.json disabling one plugin brings it under":
+            hook(project("local-off", ["alpha", "beta"], local={"enabledPlugins": {"beta@mkt": False}})) == "",
+        "another project's install is not counted":
+            hook(project("scoped", ["alpha", "gamma"])) == "",
+        "disable-model-invocation skills are not counted":
+            hook(project("unlisted", ["alpha", "quiet"])) == "",
+        "skillListingBudgetFraction raises the budget":
+            hook(project("fraction", ["alpha", "beta"], skillListingBudgetFraction=0.02)) == "",
+        "SLASH_COMMAND_TOOL_CHAR_BUDGET sets the budget":
+            "4,000-char budget" in hook(project("fixed", ["alpha"]), SLASH_COMMAND_TOOL_CHAR_BUDGET="4000"),
+        "a 1M-token model gets 40,000 chars": hook(both, {"model": "claude-opus-5-5[1m]"}) == "",
+        "[control] one plugin alone fits and is silent": hook(project("one", ["alpha"])) == "",
+        "[control] a garbled payload still measures, and exits 0": "by name only" in hook(both, "{not json"),
+    }
+
+
 def main() -> int:
     checks: dict[str, bool] = {}
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
-        for fn in (stop_hook_cases, context_cases, log_dir_cases, discovery_cases, launcher_cases):
+        for fn in (stop_hook_cases, context_cases, log_dir_cases, discovery_cases, launcher_cases,
+                   listing_cases):
             sub = tmp / fn.__name__
             sub.mkdir()
             checks.update(fn(sub))

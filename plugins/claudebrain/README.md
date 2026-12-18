@@ -41,9 +41,9 @@ adopted nothing adds no output; `.claude/memory/`, `.claude/context/INDEX.md`,
 
 ## Hooks
 
-Memory lifecycle, context index, catalog freshness, read guard, bash-output filter, plan nudge and spend recording. Details: `hooks/README.md`.
+Memory lifecycle, context index, catalog freshness, skill listing budget, read guard, bash-output filter, plan nudge and spend recording. Details: `hooks/README.md`.
 
-Measured impact (`python3 benchmarks/impact.py`): about 100 ms of hooks at session start, about 100 ms per prompt, and 20–35 ms per tool call. The Bash filter cuts a 5,000-line output from about 26k tokens to under 700, and the Read guard keeps a 370 KB log to its first 1,500 lines.
+Measured impact (`python3 benchmarks/impact.py`): about 190 ms of hooks at session start (about 50 of it the listing-budget check), about 100 ms per prompt, and 20–35 ms per tool call. The Bash filter cuts a 5,000-line output from about 26k tokens to under 700, and the Read guard keeps a 370 KB log to its first 1,500 lines.
 
 ## Claim ledger
 

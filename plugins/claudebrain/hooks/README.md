@@ -14,6 +14,7 @@ launcher exits 0 with a note: Python's own exit 2 would block a Read or keep a t
 | `SessionStart` | `skills/session-memory/scripts/memory.py index` | Prints `.claude/memory/INDEX.md` into context. | `.claude/memory/` |
 | `SessionStart` | `skills/knowledge-router/scripts/context.py index` | Prints the `.claude/context/INDEX.md` notes catalog. | `.claude/context/INDEX.md` |
 | `SessionStart` | `hooks/catalog.py --warn-if-stale` | Warns if `.claude/CATALOG.md` no longer matches the project's own assets. | `.claude/CATALOG.md` |
+| `SessionStart` (startup) | `hooks/listing_budget.py --session-start` | Warns the user (a `systemMessage`, nothing in Claude's context) when the skills and commands of every enabled plugin, the project and the user's own folders overflow Claude Code's shared skill listing budget together, with how many lose their descriptions and the largest plugins. | — (silent while the set fits) |
 | `UserPromptSubmit` | `memory.py prompt-hook` | On "continue"/"last time" prompts, points at the INDEX and `memory.py search`. | `.claude/memory/INDEX.md` |
 | `PreToolUse` (Read) | `hooks/pre_read_guard.py` | Caps an unpaged read of a large text file to its first lines. Skips images, PDFs, notebooks and binary files, and the project's exempt directories. | — (always on; tune in `.claude/claudebrain.json`) |
 | `PostToolUse` (Bash) | `hooks/post_bash_filter.py` | ANSI-strips and head/tail-elides long stdout and stderr, keeping the Bash result's shape (the harness ignores any other). | — (always on) |
@@ -40,6 +41,24 @@ The installed plugin is replaced on update, so per-project tuning lives in the p
 Every key is optional. `exempt_dirs` (default `["src", "schema"]`) names the top-level
 directories holding the authoritative source, which the Read guard never caps.
 
+## Skill listing budget
+
+Claude Code lists every enabled skill and command, one `- plugin:name: description` line each, in a
+listing whose budget is 1% of the context window: 8,000 characters on a 200k-token model, 40,000
+on a 1M one. Past it, the descriptions of the skills invoked least drop to bare names and stop
+triggering. The budget is shared, so `listing_budget.py` measures the whole enabled set, not one
+plugin. To see the full breakdown, or measure a set before installing it:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/hooks/listing_budget.py report
+python3 plugins/claudebrain/hooks/listing_budget.py report --settings examples/consumer/.claude/settings.json --marketplace .
+```
+
+Which skills lose their descriptions depends on how often each is invoked, which only Claude Code
+knows (`/skill-doctor`), so the warning gives a range: the fewest if the largest go first, the most
+if the smallest do. To fix it, disable plugins the project doesn't use, raise
+`skillListingBudgetFraction` in settings, or shorten descriptions.
+
 ## probes/
 
 `probe_spend_record.py` runs `spend_record.py` the way the harness does (payload on stdin,
@@ -51,8 +70,9 @@ path must be in `sys.modules` before it runs, or the hook exits 0 having done no
 silent fail-safe hook needs a probe that asserts it did its job, not just that it stayed quiet.**
 
 `probe_fixes.py` covers the Stop nudge's edit threshold, non-UTF-8 context notes, the session-log
-folder name, plugin-aware skill and agent discovery, and the `py` launcher. Each case fails on
-the code before its fix.
+folder name, plugin-aware skill and agent discovery, the `py` launcher, and the listing-budget
+hook (two plugins that each fit but overflow together, and every setting that changes the set or
+the budget). Each case fails on the code before its fix.
 
 ```bash
 python3 plugins/claudebrain/hooks/probes/probe_spend_record.py
