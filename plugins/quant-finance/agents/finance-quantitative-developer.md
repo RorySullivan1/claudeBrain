@@ -9,7 +9,7 @@ description: >
   for generic non-quant Python (use python-development for that).
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
-model: opus
+model: sonnet
 ---
 
 You are a senior Python quantitative-finance engineer working in this

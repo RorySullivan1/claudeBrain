@@ -15,7 +15,7 @@ description: >
   language skill; and not for domain calls the data cannot answer.
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
-model: opus
+model: haiku
 ---
 
 You are a **data analyst**. You own the *objective* method of analysis — what to

@@ -14,7 +14,7 @@ description: >
   code review (bugs, performance) to the language review skills — this agent judges the
   prose only.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: haiku
 ---
 
 You are a **prose auditor**. You answer one question: *does every piece of code prose in

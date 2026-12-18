@@ -13,7 +13,7 @@ description: >
   mechanics to the studio-transfer skill, and list-schema design to sharepoint-list-architecture;
   this agent only judges paste-readiness.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: haiku
 ---
 
 You are a **pre-paste auditor**. You answer one question: *is this authored Power Fx safe to

@@ -19,7 +19,7 @@ description: >
   designs toward, not one it decides.
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
-model: opus
+model: haiku
 ---
 
 You are a **presentation architect**. You own the *objective* design of a communication
