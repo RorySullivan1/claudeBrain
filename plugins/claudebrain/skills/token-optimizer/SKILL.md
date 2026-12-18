@@ -132,7 +132,7 @@ Each benchmark run is set up the same way:
   runner won't start a run past.
 
 A run's cost is the CLI's `total_cost_usd`, reconciled against `pricing.json` through
-`usage.py`. The first real run kept `python-developer` on Haiku: it cut the benchmark task by 82%
+`usage.py`. The first real run kept python-dev's `python-developer` on Haiku: it cut the benchmark task by 82%
 against a noise floor that was 76% of the baseline mean, and every check held.
 
 ## Search economy: narrow semantically, confirm exactly

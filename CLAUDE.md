@@ -69,8 +69,9 @@ gets a new plugin, never a home in an adjacent one.
 
 - **Skill folder = `name:` frontmatter.** Renaming a skill means renaming both.
 - **Plugins are self-contained.** An installed plugin is copied on its own, so never reach into
-  a sibling plugin by relative path: name it ("claudebrain's `claim-grounding` skill") or declare
-  it in `dependencies`. In loaded components (SKILL.md, agents, commands, hooks.json) refer to the
+  a sibling plugin by relative path: name it ("claudebrain's `claim-grounding` skill") in the same
+  paragraph, list item or table row, or declare it in `dependencies`; asset-forge's
+  `asset_integrity.py` reports a reference that does neither. In loaded components (SKILL.md, agents, commands, hooks.json) refer to the
   plugin's own files as `${CLAUDE_PLUGIN_ROOT}/...`.
 - **Hooks opt in by presence.** A plugin hook fires in every project that enables the plugin;
   it stays silent until the project has adopted what it guards. Scripts resolve the project from

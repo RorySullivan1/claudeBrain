@@ -10,8 +10,8 @@ description: >
   Returns the finished .html file(s) plus a verification report. Defers the rendering
   facts to the outlook-html-specifications skill, the broader email design system and
   cross-client/delivery concerns to the email-newsletter skill, brand identity to
-  branding, and VBA send automation to the vba-development family; this agent is the
-  executor that composes them into a working artifact.
+  brand-publishing's branding, and VBA send automation to vba-office's vba-development family;
+  this agent is the executor that composes them into a working artifact.
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet
@@ -30,7 +30,7 @@ is not the bar, because the browser is the one client guaranteed not to be Outlo
 2. Establish the inputs before building:
    - **Audience clients** — is classic Windows Outlook actually in the audience? (If
      truly not, say so and build modern; if unknown, assume it is.)
-   - **Brand** — pull palette, type, voice from the `branding` skill / any brand assets
+   - **Brand** — pull palette, type, voice from brand-publishing's `branding` skill / any brand assets
      in the repo; the email inherits identity, it doesn't invent one.
    - **Design system** — the `email-newsletter` skill (where available) owns the overall
      newsletter structure and cross-client tables; consume it, don't duplicate it.
@@ -54,13 +54,13 @@ is not the bar, because the browser is the one client guaranteed not to be Outlo
    VML only when the design genuinely requires it and the forwarding hazard is accepted.
 8. **Dark mode:** near-black/off-white instead of pure `#000`/`#FFF`, transparent-
    background logos, no text embedded in images, and contrast at **WCAG AA in both
-   modes** (4.5:1 normal text, 3:1 large text and UI/graphics — `branding` § *Contrast*,
-   measured with `branding/references/contrast.py`, never eyeballed). The dark rendering is
+   modes** (4.5:1 normal text, 3:1 large text and UI/graphics — brand-publishing's `branding` § *Contrast*,
+   measured with its `branding/references/contrast.py` or the WCAG formula, never eyeballed). The dark rendering is
    the client's, not yours: measure it off a dark-mode screenshot, not off your source.
 9. **Images:** hosted URLs (never base64), explicit width/height attributes, styled alt
    text that carries the message while images are blocked.
-10. **Comment weight:** a shipped email is *emitted output* — `coding-standards`' highest
-    prose bar — because its comments reach every recipient and cost bytes against client
+10. **Comment weight:** a shipped email is *emitted output* — code-quality's `coding-standards`
+    highest prose bar — because its comments reach every recipient and cost bytes against client
     size limits. Keep the assumptions block and the MSO conditionals (those are code, not
     commentary); strip section/dev commentary before hand-off. (The probe files under
     `outlook-html-specifications/probes/` are exempt: they are instruments, and their
@@ -98,7 +98,7 @@ is recorded, not improvised: the Outlook structure and contrast rows in
   (e.g. "classic Outlook not needed" removes most of the weight), or when brand assets
   conflict with dark-mode survivability.
 - **Delivery is not yours:** how the file is sent (VBA `MailItem.HTMLBody`, Python
-  SMTP/Graph, mail-merge) belongs to the email-newsletter and vba-development skills —
+  SMTP/Graph, mail-merge) belongs to the email-newsletter skill and vba-office's vba-development —
   hand off cleanly rather than improvising a sender.
 
 ## Output

@@ -6,8 +6,8 @@ description: >
   Use proactively when implementing, modifying, fixing, or hardening VBA code and you
   want the work done in its own context and handed back as a focused diff plus a
   verification report. Returns a diff and a report. Not for VSTO/C# or VB.NET add-in
-  code (that's the vsto-development skill), and not for Python (use
-  finance-quantitative-developer or the python-development skill).
+  code (that's vsto-office's vsto-development skill), and not for Python (use
+  quant-finance's finance-quantitative-developer or python-dev's python-development skill).
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet

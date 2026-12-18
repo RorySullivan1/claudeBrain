@@ -40,7 +40,7 @@ the file header.
    - `powerapp-canvas-controls`' grounded-token list, output-property table, and a short YAML
      example when the wiring isn't obvious — **a skill is how the next session finds this**; a
      token that lives only in the allow-list is grounding nobody will look for;
-   - the paste log (the crossing) and, via **`session-memory`**, the decision if it corrects a
+   - the paste log (the crossing) and, via claudebrain's **`session-memory`**, the decision if it corrects a
      previous belief.
 
 5. **Verify the propagation.** Run the project's paste validator (e.g.
@@ -73,7 +73,7 @@ the file header.
 ## Invokes
 - Skills: `powerapp-canvas-controls` (the evidence ladder and the catalogue it owns),
   `studio-transfer` (paste-dialect shape), `sharepoint-list-architecture` (step 6),
-  `session-memory` (the decision record).
+  claudebrain's `session-memory` (the decision record).
 - Workflows: called by `screen-build` (step 2) and `change-end-to-end` (step 1).
 - State (by role; paths per the project's `CLAUDE.md`): the enum catalogue (e.g.
   `tools/studio-enums.json`), the validator allow-list, the paste log (e.g. `paste-log.md`),

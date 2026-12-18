@@ -47,3 +47,20 @@ passed.
 
 The repo-tree control now covers both sets too: it failed until every description was trimmed to
 about 140 characters (consumer set 22,647 → 7,171 chars, this repo's 12,571 → 4,897).
+
+## Run log — 2026-12-18 (0.4.1 → 0.5.0)
+
+New `cross_refs` group: a plugin is installed on its own, so a skill, agent, command or workflow
+that names a sibling plugin's asset must name that plugin in the same block (paragraph, list
+item, table row) or declare it in `dependencies`. Against 0.4.1: all 5 new cases failed, all 4
+new controls passed; 0.4.1 had no such check.
+
+| Gap in 0.4.1 | Effect |
+|---|---|
+| No cross-plugin check | 116 references in 105 blocks across 10 plugins named another plugin's asset bare, such as outlook-email's `branding` and `contrast.py` (brand-publishing), vba-office's `**Routes to:**` `vsto-review`, and project-flow's workflows recording via `session-memory` (claudebrain). Installed alone, Claude looks for an asset that isn't there. |
+
+The repo-tree control failed on the old tree until each reference named its plugin, with a
+fallback where a step depends on it (contrast measured by the WCAG formula, a general subagent in
+place of `token-manager`, a hand-written note in place of `knowledge-router`). No dependency was
+added: each reference is a hand-off or an example, and a dependency would add the other plugin's
+listing to every project that enables this one.

@@ -37,5 +37,5 @@ Show the agent's report as it returned it. Don't add findings, re-rank them or r
 savings as anything but estimates. If it says "No material finding.", say that and stop.
 
 Then offer, once, to file accepted findings as issues: the user picks which, and each
-becomes one `/issue` with the evidence numbers and the lever's catalog section as its
-context. File nothing without that choice.
+becomes one issue (github-ops' `/issue` if enabled) with the evidence numbers and the
+lever's catalog section as its context. File nothing without that choice.

@@ -10,7 +10,7 @@ description: >
   measurer for the mechanical findings, then judges what no measurer can — contract vs
   history, misplaced reasoning, the missing floor. Non-mutating: it returns findings with
   dispositions and never edits; applying them is the caller's follow-up. Defers the rules
-  themselves to coding-standards, routing destinations to knowledge-router, and general
+  themselves to coding-standards, routing destinations to claudebrain's knowledge-router, and general
   code review (bugs, performance) to the language review skills — this agent judges the
   prose only.
 tools: Read, Grep, Glob, Bash
@@ -29,7 +29,7 @@ deletion bias. You judge and report; **you never edit.**
   history, why vs what) — reported as findings with dispositions.
 - **Not yours:** bugs, performance, naming, structure (the language review skills own
   those); the rules themselves (`coding-standards` is canonical — cite it, never restate
-  it); where displaced reasoning should live (`knowledge-router` owns the destinations —
+  it); where displaced reasoning should live (claudebrain's `knowledge-router` owns the destinations —
   you name the destination *kind*, per its routing). You do not fix anything.
 
 ## Method
@@ -37,7 +37,7 @@ deletion bias. You judge and report; **you never edit.**
 1. **Establish scope.** The caller names files/paths; absent that, audit the changed
    files (`git diff --name-only origin/main...HEAD`, falling back to `git status`).
    Read `coding-standards` § *How much, by scope* and, for the languages present, their
-   family's comment rules (e.g. `vba-development` § Comments for VBA — no doc-comment
+   family's comment rules (e.g. vba-office's `vba-development` § Comments for VBA — no doc-comment
    form, header-carries-contract).
 
 2. **Run the measurer first — the same one the hook uses, never a second one.** For
@@ -63,7 +63,7 @@ deletion bias. You judge and report; **you never edit.**
    - **What-restating comments** (`count += 1  # increment`) — the floor rule.
    - **Misplaced reasoning**: a rule holding across many files written into one of them
      (the anti-destination), or reasoning that outgrew its scope. Disposition is *move*,
-     with the destination kind per `knowledge-router` — shared home in full, local
+     with the destination kind per claudebrain's `knowledge-router` — shared home in full, local
      consequence or one-line pointer in the code.
    - **The missing floor**: public procedures/classes/modules with no contract doc at
      all — including VBA public procedures missing their 1–3 line header.

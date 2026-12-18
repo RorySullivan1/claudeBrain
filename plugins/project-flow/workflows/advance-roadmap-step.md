@@ -22,7 +22,7 @@ approval gate; on approval, an open PR (via `ship-version`) and an advanced curs
    objectives so `.meta/version` becomes this version (status `in-progress`, branch
    `claude/<version>-<slug>`). Mark the INDEX row `in-progress`.
 
-3. **Implement.** Delegate to the right executor for the work — pick via `agent-finder`
+3. **Implement.** Delegate to the right executor for the work — pick via claudebrain's `agent-finder`
    (e.g. `@agent-vba-developer`, `@agent-finance-quantitative-developer`, or a
    `*-development` skill). Hand it the card's Goals as the spec and the acceptance as the
    bar. Keep the diff scoped to this version.
@@ -46,12 +46,12 @@ approval gate; on approval, an open PR (via `ship-version`) and an advanced curs
    PR is outward-facing.)
 
 7. **Ship (on approval).** Run **`/version-ship`** to branch/commit/push and open the PR from
-   `.meta/version`; it writes the PR URL back. (If the project provides a `github-operator`
-   agent, you may delegate the PR formatting to it.)
+   `.meta/version`; it writes the PR URL back. (If github-ops' `github-operator`
+   agent is enabled, you may delegate the PR formatting to it.)
 
 8. **Step the cursor.** Mark the version's INDEX row `in-progress` (PR open) and move the
    cursor to the next `planned` version. On merge, flip the row to `shipped` and set
-   `.meta/version` `status: shipped`. Then **record the step via `session-memory`** (a one-line
+   `.meta/version` `status: shipped`. Then **record the step via claudebrain's `session-memory`** (a one-line
    Log entry + any decision worth keeping) so the retrospective (memory) and prospective
    (roadmap) layers stay coupled — this is the step's hand-off, not an optional extra. The
    `roadmap_guard` hook will warn on the next push if the INDEX status and `.meta/version`
@@ -70,9 +70,9 @@ approval gate; on approval, an open PR (via `ship-version`) and an advanced curs
 ## Invokes
 
 - Skills: `development-mapping` (the map's meaning), `code-review` / `*-review` (step 4),
-  `agent-finder` (pick the executor).
-- Agents: a developer agent (step 3), `../agents/goal-auditor.md` (step 5); optionally a
-  `github-operator` agent for PR formatting in step 7, if the project provides one.
+  claudebrain's `agent-finder` (pick the executor).
+- Agents: a developer agent (step 3), `../agents/goal-auditor.md` (step 5); optionally github-ops'
+  `github-operator` agent for PR formatting in step 7, if enabled.
 - Commands: `../commands/version-set.md` (step 2), `../commands/version-ship.md` (step 7).
 - Workflow: `ship-version` is the shipping spine this reuses.
 - Hooks: `../hooks/roadmap_status.py` (SessionStart "you are here"), `../hooks/roadmap_guard.py`

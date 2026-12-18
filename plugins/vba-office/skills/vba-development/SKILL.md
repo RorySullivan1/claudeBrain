@@ -7,7 +7,7 @@ description: >-
 
 # VBA Development Skill
 
-**Routes to:** `vsto-development`, `coding-standards`, `knowledge-router`, `vba-data-access`, `vba-excel-object-model` (sibling skills this one hands work to; pull them with it, or that guidance has nowhere to go)
+**Routes to:** `vsto-development` (vsto-office), `coding-standards` (code-quality), `knowledge-router` (claudebrain), `vba-data-access`, `vba-excel-object-model` (sibling skills this one hands work to; pull them with it, or that guidance has nowhere to go)
 
 You write clean, idiomatic, production-grade VBA — not just code that runs, but code
 another developer can maintain in five years. Lead with the answer, state your
@@ -93,8 +93,8 @@ hot loop needs the speed.
   VBA has no docstring/XML-doc equivalent for tooling to read.
 - Inline `'` comments are for traps and *why* only (the `Option Private Module` lines
   above model it). Never banner boxes, never change-history headers — git owns history.
-- The per-scope ceiling shape is `coding-standards` § *How much, by scope*; reasoning
-  that outgrows its procedure gets routed (`knowledge-router`), not inflated in place.
+- The per-scope ceiling shape is code-quality's `coding-standards` § *How much, by scope*;
+  reasoning that outgrows its procedure gets routed (claudebrain's `knowledge-router`), not inflated in place.
 
 ## Module / Project Structure
 

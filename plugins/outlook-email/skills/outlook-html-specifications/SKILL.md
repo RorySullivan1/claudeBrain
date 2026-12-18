@@ -208,7 +208,8 @@ the sender cannot opt out. Microsoft's guidance:
   ground. Don't embed text in images — inverted grounds make it unreadable. Don't ship
   white icons on black.
 - **Keep contrast at the AA bar in *both* modes** — 4.5:1 normal text, 3:1 large text and
-  UI/graphics, per `branding` § *Contrast* (measure with `branding/references/contrast.py`). The
+  UI/graphics, per brand-publishing's `branding` § *Contrast* (measure with its
+  `branding/references/contrast.py`, or the WCAG formula if that plugin isn't enabled). The
   wrinkle email adds: you author one palette but ship **two renderings**, and the dark one is
   produced by the *client*, not by you. Measuring only the colours in your HTML checks half the
   product — take the inverted rendering's actual colours off a dark-mode screenshot and measure
@@ -236,6 +237,6 @@ the sender cannot opt out. Microsoft's guidance:
 This skill is the *contract*, not the studio. What the email should say and look like —
 layout systems, typography, the newsletter structure, cross-client (Gmail/Apple Mail)
 compatibility tables, and delivery automation — is the `email-newsletter` skill; the brand
-identity it applies is `branding`; automating Outlook itself (sending via `MailItem`,
-`.HTMLBody`) is the vba-development family. The `outlook-html-designer` agent composes all
+identity it applies is brand-publishing's `branding`; automating Outlook itself (sending via
+`MailItem`, `.HTMLBody`) is vba-office's vba-development family. The `outlook-html-designer` agent composes all
 of those *with* this contract to build the artifact.

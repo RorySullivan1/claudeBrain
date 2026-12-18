@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install vba-office@claudebrain
 ```
 
-**Always-on context cost:** ~542 tokens per session (`claude plugin details vba-office@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~551 tokens per session (`claude plugin details vba-office@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 

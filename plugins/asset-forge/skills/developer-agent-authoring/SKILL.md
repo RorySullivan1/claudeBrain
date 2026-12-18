@@ -116,7 +116,7 @@ Apply `agent-authoring`'s rules, with these developer defaults:
   - Use `opus` only when a run on a representative task shows `sonnet` missing what the
     job needs.
   - Writers with many cross-cutting rules are where Haiku slips. In PR #83,
-    `powerapp-canvas-developer` on Haiku built the change but missed its "fix every
+    power-platform's `powerapp-canvas-developer` on Haiku built the change but missed its "fix every
     instance of the defect" rule.
   - See `agent-authoring` § Which Anthropic model it uses.
 

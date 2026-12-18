@@ -37,6 +37,13 @@ functionality (memory, knowledge routing, tokens and spend, delegation, claim gr
 `claudebrain`. A domain with no plugin yet gets a new plugin rather than a home in an adjacent
 one: an adjacent plugin looks like coverage and isn't.
 
+A plugin is installed on its own, so name the owner whenever an asset points at another plugin's
+skill, agent, command or workflow: "python-dev's `python-development`", or `vsto-review` (vsto-office)
+in a list or a `**Routes to:**` line. Where the step depends on it, add what to do
+without it ("or the WCAG formula if brand-publishing isn't enabled"). Declare a `dependencies`
+entry only when the plugin can't work without the other, since it adds that plugin's listing to
+every project. `hooks/asset_integrity.py` reports an unnamed reference on commit.
+
 ## The meta-skills in this plugin
 
 - `agent-authoring`, and the role layers on top of it: `developer-agent-authoring`,

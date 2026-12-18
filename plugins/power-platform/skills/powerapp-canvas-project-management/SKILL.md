@@ -24,7 +24,7 @@ and state them in its `CLAUDE.md` so every session finds the same paper trail.
 | **Golden-source schema** — e.g. `schema/schema.yaml` | what the backend IS | **Golden source.** The repo defines; SharePoint applies. Never edited to match reality — reality is changed to match it. |
 | **Build book** — `BUILD-BOOK.md` or equivalent | what to do next, in order | The linear runbook for the human. Contracts inlined so nobody flips between files while typing. |
 | **Paste / transfer log** — e.g. `paste-log.md` | what actually landed | One row per crossing. **Claude maintains it** from chat reports, because the human works on a machine that cannot write to this repo. |
-| **Decisions ledger** — e.g. `.claude/memory/INDEX.md` (the `session-memory` skill) | what was decided and why | Append-only. Committed, because the session environment is ephemeral. |
+| **Decisions ledger** — e.g. `.claude/memory/INDEX.md` (claudebrain's `session-memory` skill) | what was decided and why | Append-only. Committed, because the session environment is ephemeral. |
 
 A unit is **authored** until a human pastes it and confirms. The paste log is the only place
 that distinction is recorded — if it is not in the log, it is not in the app.

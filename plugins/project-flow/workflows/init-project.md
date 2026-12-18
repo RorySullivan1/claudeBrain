@@ -29,7 +29,7 @@ path — the thing that used to be a one-off init document written from memory e
      `.claude/prose-budget.json` opts in.
    - **`github-ops`** — when the remote is GitHub.
 
-   Seed an empty `.claude/memory/INDEX.md` with the four sections from `session-memory`. Memory's
+   Seed an empty `.claude/memory/INDEX.md` with the four sections from claudebrain's `session-memory`. Memory's
    machinery is core, but its *content* never is.
 
    Enabling everything and then disabling is the wrong direction, and this step deliberately
@@ -67,12 +67,12 @@ path — the thing that used to be a one-off init document written from memory e
    on it.
 
 7. **Green the tree.** Run `claude plugin list` in the target and confirm every selected plugin
-   is enabled and no other is. Then run `/reindex` to generate `CATALOG.md` for any project-local
+   is enabled and no other is. Then run claudebrain's `/reindex` to generate `CATALOG.md` for any project-local
    assets, and the asset-forge plugin's `hooks/asset_integrity.py` to check asset shape. All
    three must come back clean before the tree is handed over. → hand-off: three green checks.
 
 8. **Record the adoption.** Write the selection/exclusion record and the surface summary into the
-   new project's memory via **`session-memory`** — its first Log entry and, for any consequential
+   new project's memory via claudebrain's **`session-memory`** — its first Log entry and, for any consequential
    exclusion, a Decision. → done.
 
 ## Control flow / stop conditions
@@ -81,7 +81,7 @@ path — the thing that used to be a one-off init document written from memory e
   ask.** Every downstream step reads the objective; inventing one seeds a roadmap toward the
   wrong place, and roadmaps are believed.
 - **Branch (uncovered stack):** step 3 finds a stack with no plugin in the marketplace → either
-  author it now via the **`author-asset`** workflow (as a new plugin), or record the gap
+  author it now via asset-forge's **`author-asset`** workflow (as a new plugin), or record the gap
   explicitly in the exclusion list. Never substitute an adjacent plugin — a Python plugin aimed
   at a Go project is worse than none, because it looks like coverage.
 - **Gate (establish-verification bails):** step 5 stops on a surface nobody can classify → the
@@ -102,8 +102,8 @@ path — the thing that used to be a one-off init document written from memory e
 - Workflows: `establish-verification` (step 5), the asset-forge plugin's `author-asset` (the
   uncovered-stack branch).
 - Commands: `/version-set` (step 6), the claudebrain plugin's `/reindex` (step 7's catalog).
-- Skills: `development-mapping` (step 6), `session-memory` (step 8), `context-vs-skill` (when
-  step 3 turns up knowledge that needs placing rather than a plugin to enable).
+- Skills: `development-mapping` (step 6), claudebrain's `session-memory` (step 8), asset-forge's
+  `context-vs-skill` (when step 3 turns up knowledge that needs placing rather than a plugin to enable).
 - Hooks / scripts: the asset-forge plugin's `hooks/asset_integrity.py`.
 - Source of truth for what to enable: `.claude-plugin/marketplace.json` (the inventory) and
   `examples/consumer/` (a project with plugins enabled).

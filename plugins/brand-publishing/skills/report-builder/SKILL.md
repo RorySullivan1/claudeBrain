@@ -47,7 +47,7 @@ Guidance:
   fonts, and colors come from the template (which itself should reflect `branding`).
 - **Reproducible, data-driven, or version-controlled** → script it (`python-docx`) or a text source
   (Quarto/Pandoc, Typst, LaTeX) so the report regenerates from source. In this project's Python
-  tooling, `python-docx` pairs with the `python-development` skill.
+  tooling, `python-docx` pairs with python-dev's `python-development` skill, if enabled.
 - **Equation/citation-heavy, fixed PDF** → LaTeX or Typst.
 
 ## Build principles
@@ -73,9 +73,10 @@ Guidance:
 ## Scale & context economy
 
 Long reports are the one builder where the *build itself* can be high-volume — large source documents,
-long generated prose, multi-pass assembly. When a job is large, **delegate the verbose build to the
-`token-manager` agent** (per the `token-optimizer` skill) so raw content and tool output stay out of
-the main context and only a tight summary returns. Keep this skill's own footprint lean: work
+long generated prose, multi-pass assembly. When a job is large,
+**delegate the verbose build to claudebrain's `token-manager` agent** (per its `token-optimizer`
+skill; without claudebrain, a general subagent) so raw content and tool output stay out of the main
+context and only a tight summary returns. Keep this skill's own footprint lean: work
 section-by-section, and don't echo full document bodies back into the conversation.
 
 ## Workflow
@@ -127,7 +128,7 @@ section-by-section, and don't echo full document bodies back into the conversati
 - **Rewriting or redesigning during the build** — making copy/design calls that belong upstream.
 - **Retyping numbers/tables** — copy from the source so the report can't silently drift.
 - **Flooding the main context** — assembling a huge report inline instead of delegating the verbose
-  build to `token-manager`.
+  build to claudebrain's `token-manager` (or a general subagent).
 - **Shipping unverified** — handing over a report with broken references, a stale ToC, or missing
   figures because it was never compiled/opened and checked.
 - **Fabricated citations** — inventing a reference to fill a gap instead of flagging it.

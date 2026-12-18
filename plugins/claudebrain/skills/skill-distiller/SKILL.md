@@ -8,7 +8,7 @@ description: >-
 # Skill Distiller
 
 This decides whether material you just generated should become a skill — it does **not**
-author the skill itself (hand that to the `/add-skill` command / `author-asset` workflow).
+author the skill itself (hand that to asset-forge's `/add-skill` command / `author-asset` workflow).
 Two failure modes govern the whole design, and every rule below exists to fight them:
 **over-flagging** (most things feel reusable in the moment; few are) and **skill
 proliferation** (many narrow, overlapping skills make triggering *worse*, because their
@@ -77,10 +77,10 @@ coherent job; a skill that tries to cover two loosely-related things triggers po
 Choose based on confidence and timing:
 
 - **Author now** when significance is clearly high, the outcome is net-new or a clean
-  extension, and you're at a natural stopping point. Hand the refined spec to the
+  extension, and you're at a natural stopping point. Hand the refined spec to asset-forge's
   **`/add-skill`** command (via the **`author-asset`** workflow), which scaffolds the
-  SKILL.md and frontmatter; for an extension, edit the existing skill directly. (The
-  planned `skill-authoring` meta-skill will own description optimization.)
+  SKILL.md and frontmatter; for an extension, edit the existing skill directly. (asset-forge's
+  `skill-authoring` owns description optimization.)
 - **Enqueue** when it's plausible but borderline, when you're mid-task and shouldn't
   break flow, or when one more occurrence would confirm it recurs. Append a stub and
   move on:
@@ -107,7 +107,7 @@ Choose based on confidence and timing:
 
 `knowledge-router` is the front door for *all* durable knowledge and routes the
 "procedure that will recur" case here; this skill owns just the skill-promotion decision
-(the gate, the dedupe, the queue) and then hands authoring to `/add-skill`. Facts,
+(the gate, the dedupe, the queue) and then hands authoring to asset-forge's `/add-skill`. Facts,
 decisions, and reference notes stay with `knowledge-router` / `session-memory`.
 
 ## Optional: plan-approval hook
