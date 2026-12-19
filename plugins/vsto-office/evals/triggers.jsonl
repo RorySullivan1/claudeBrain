@@ -1,0 +1,9 @@
+{"id": "vsto-development-1", "prompt": "How do I add a custom task pane to my VSTO Excel add-in in C#?", "expect": ["skill:vsto-development"]}
+{"id": "vsto-development-2", "prompt": "Write me a Ribbon handler in VB.NET for our Outlook VSTO add-in.", "expect": ["skill:vsto-development"]}
+{"id": "vsto-distribution-1", "prompt": "How do I deploy our VSTO add-in with ClickOnce and signing to 200 machines?", "expect": ["skill:vsto-distribution"]}
+{"id": "vsto-distribution-2", "prompt": "The add-in installer fails on 64-bit Office with a missing prerequisite.", "expect": ["skill:vsto-distribution"]}
+{"id": "vsto-maintenance-1", "prompt": "My VSTO add-in stopped working and Outlook keeps disabling it. LoadBehavior went to 2.", "expect": ["skill:vsto-maintenance"]}
+{"id": "vsto-maintenance-2", "prompt": "After the Office update our Excel add-in no longer loads; Event Viewer shows a VSTO error.", "expect": ["skill:vsto-maintenance"]}
+{"id": "vsto-review-1", "prompt": "Here's our VSTO C# code; why does it crash Excel on close? Check COM release.", "expect": ["skill:vsto-review"]}
+{"id": "vsto-developer-1", "prompt": "Implement a new task pane with a refresh button in our Excel VSTO add-in and give me a diff and a verification report.", "expect": ["agent:vsto-developer"]}
+{"id": "vsto-neg-1", "prompt": "My Excel VBA macro throws error 91 on the Set line.", "reject": ["skill:vsto-maintenance", "skill:vsto-development"]}

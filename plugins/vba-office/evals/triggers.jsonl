@@ -1,0 +1,18 @@
+{"id": "vba-development-1", "prompt": "Write a macro that copies every sheet's totals into a summary sheet.", "expect": ["skill:vba-development"]}
+{"id": "vba-development-2", "prompt": "How do I in VBA loop through all emails in an Outlook folder and save the attachments?", "expect": ["skill:vba-development"]}
+{"id": "vba-excel-object-model-1", "prompt": "In VBA, add a row to the ListObject table and find the last used row reliably.", "expect": ["skill:vba-excel-object-model"]}
+{"id": "vba-excel-object-model-2", "prompt": "Should I use .Value2 or .Formula2 when writing dynamic array formulas from VBA?", "expect": ["skill:vba-excel-object-model"]}
+{"id": "vba-maintenance-1", "prompt": "My macro stopped working after the Office update: runtime error 1004 on the Range line.", "expect": ["skill:vba-maintenance"]}
+{"id": "vba-maintenance-2", "prompt": "Make this old Declare statement 64-bit safe with PtrSafe and speed up the macro.", "expect": ["skill:vba-maintenance"]}
+{"id": "vba-review-1", "prompt": "Check this VBA module for error handling and performance problems: what's wrong with it?", "expect": ["skill:vba-review"]}
+{"id": "vba-review-2", "prompt": "Here's my add-in's VBA. Why is this so slow? Please review it.", "expect": ["skill:vba-review"]}
+{"id": "vba-userforms-1", "prompt": "Create a UserForm with a dropdown of customers and input validation.", "expect": ["skill:vba-userforms"]}
+{"id": "vba-userforms-2", "prompt": "Add a modeless progress dialog to my Excel macro.", "expect": ["skill:vba-userforms"]}
+{"id": "vba-data-access-1", "prompt": "Query the SQL Server database from Excel with an ADO recordset and parameters.", "expect": ["skill:vba-data-access"]}
+{"id": "vba-data-access-2", "prompt": "Read data from a closed workbook in VBA without opening it.", "expect": ["skill:vba-data-access"]}
+{"id": "vba-addin-building-1", "prompt": "Build the .xlam add-in from these .bas and .cls source files with the ribbon XML.", "expect": ["skill:vba-addin-building"]}
+{"id": "vba-distribution-1", "prompt": "Macros are blocked when colleagues open the file from email. How do I deploy and sign this?", "expect": ["skill:vba-distribution"]}
+{"id": "vba-distribution-2", "prompt": "Set up a Trusted Location and code signing so the team's .xlam installs cleanly.", "expect": ["skill:vba-distribution"]}
+{"id": "vba-code-test-writing-1", "prompt": "Unit test this VBA module with Rubberduck.", "expect": ["skill:vba-code-test-writing"]}
+{"id": "vba-developer-1", "prompt": "Implement the invoice-import feature in our Excel VBA project and hand back a diff with a verification report.", "expect": ["agent:vba-developer"]}
+{"id": "vba-neg-1", "prompt": "Write a C# VSTO ribbon button that exports the active sheet.", "expect": ["skill:vsto-office:vsto-development"], "reject": ["skill:vba-development"]}

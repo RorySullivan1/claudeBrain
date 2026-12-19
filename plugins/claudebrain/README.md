@@ -46,6 +46,10 @@ Memory lifecycle, context index, catalog freshness, skill listing budget, read g
 
 Measured impact (`python3 benchmarks/impact.py`): about 190 ms of hooks at session start (about 50 of it the listing-budget check), about 100 ms per prompt, and 20–35 ms per tool call. The Bash filter cuts a 5,000-line output from about 26k tokens to under 700, and the Read guard keeps a 370 KB log to its first 1,500 lines.
 
+## Evals
+
+`evals/triggers.jsonl` holds 20 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `token-manager-bulk-triage` (token-manager). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 48 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

@@ -23,6 +23,10 @@ claude plugin install quant-finance@claudebrain
 - `quant-finance:data-analyst` (model: `haiku`) — Objective data-analysis brain — frames a question against a dataset, plans the exploration, specifies what to visualize and why, and reasons from evidence to…
 - `quant-finance:finance-quantitative-developer` (model: `sonnet`) — Senior Python quantitative-finance engineer for this repo's analytics/tooling layer
 
+## Evals
+
+`evals/triggers.jsonl` holds 14 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `data-analyst-simpsons-paradox` (data-analyst), `quant-developer-risk-metrics` (finance-quantitative-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 5 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

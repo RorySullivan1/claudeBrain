@@ -1,0 +1,5 @@
+{"id": "outlook-specs-1", "prompt": "This newsletter looks fine in Gmail but Outlook renders the buttons and spacing wrong. Why?", "expect": ["skill:outlook-html-specifications"]}
+{"id": "outlook-specs-2", "prompt": "How do I write a VML bulletproof button with an [if mso] conditional?", "expect": ["skill:outlook-html-specifications"]}
+{"id": "outlook-designer-1", "prompt": "Build this monthly newsletter as an Outlook-safe HTML email and give me the finished file.", "expect": ["agent:outlook-html-designer"]}
+{"id": "outlook-designer-2", "prompt": "Convert this web landing page into email HTML that survives classic Outlook.", "expect": ["agent:outlook-html-designer"]}
+{"id": "outlook-neg-1", "prompt": "Set up a Gmail filter that labels invoices automatically.", "reject": ["skill:outlook-html-specifications", "agent:outlook-html-designer"]}

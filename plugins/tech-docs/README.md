@@ -14,6 +14,10 @@ claude plugin install tech-docs@claudebrain
 - `technical-documentation-drafter` — Write developer docs: architecture, setup, conventions, CONTRIBUTING, API references, runbooks
 - `user-guide-drafter` — Write end-user guides for a tool, app, macro or dashboard
 
+## Evals
+
+`evals/triggers.jsonl` holds 5 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 1 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

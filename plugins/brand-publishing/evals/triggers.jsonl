@@ -1,0 +1,18 @@
+{"id": "branding-1", "prompt": "Define a brand identity for our consultancy: positioning, voice, palette and type rules.", "expect": ["skill:branding"]}
+{"id": "branding-2", "prompt": "Is this flyer on-brand? Here are our style guide colours and logo rules.", "expect": ["skill:branding"]}
+{"id": "deck-builder-1", "prompt": "Build this deck as a .pptx from the spec below using python-pptx.", "expect": ["skill:deck-builder"]}
+{"id": "deck-builder-2", "prompt": "Make a Marp slide deck from these 8 slide specs.", "expect": ["skill:deck-builder"]}
+{"id": "deck-builder-neg", "prompt": "What order should these slides go in so the board approves the budget?", "expect": ["agent:presentation-architect"], "reject": ["skill:deck-builder"]}
+{"id": "one-pager-builder-1", "prompt": "Make a one-page PDF sell sheet for our new product from this copy.", "expect": ["skill:one-pager-builder"]}
+{"id": "one-pager-builder-2", "prompt": "Build a single-page executive summary flyer from these bullet points.", "expect": ["skill:one-pager-builder"]}
+{"id": "brochure-builder-1", "prompt": "Make a tri-fold brochure for the clinic with the panels in the right fold order.", "expect": ["skill:brochure-builder"]}
+{"id": "brochure-builder-2", "prompt": "Build this z-fold leaflet print-ready with bleed.", "expect": ["skill:brochure-builder"]}
+{"id": "pamphlet-builder-1", "prompt": "Make a 12-page saddle-stitched booklet from this event programme.", "expect": ["skill:pamphlet-builder"]}
+{"id": "pamphlet-builder-2", "prompt": "Build this pamphlet for print; I need the imposition right for folding.", "expect": ["skill:pamphlet-builder"]}
+{"id": "report-builder-1", "prompt": "Build this whitepaper as a paginated document with a table of contents, figures and footnotes.", "expect": ["skill:report-builder"]}
+{"id": "report-builder-2", "prompt": "Turn this 40-page proposal draft into a properly formatted report file.", "expect": ["skill:report-builder"]}
+{"id": "presentation-design-1", "prompt": "This slide is cluttered. Make it less busy and fix the headline hierarchy.", "expect": ["skill:presentation-design"]}
+{"id": "presentation-design-2", "prompt": "Design this chart slide: colours, type sizes and layout for the quarterly numbers.", "expect": ["skill:presentation-design"]}
+{"id": "presentation-architect-1", "prompt": "How should I structure this pitch deck so it lands with investors? Give me the storyline.", "expect": ["agent:presentation-architect"]}
+{"id": "presentation-architect-2", "prompt": "Does this presentation land? Restructure the flow and say what each slide must do.", "expect": ["agent:presentation-architect"]}
+{"id": "brand-neg-1", "prompt": "Convert this Markdown table to CSV.", "reject": ["skill:report-builder", "skill:one-pager-builder", "skill:deck-builder"]}

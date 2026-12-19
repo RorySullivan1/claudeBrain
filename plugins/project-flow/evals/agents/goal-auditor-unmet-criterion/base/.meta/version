@@ -1,0 +1,12 @@
+# version: v0.2.0
+status: in-progress
+started: 2026-12-10
+branch: feat/v0.2.0-wc-options
+
+## Goals
+- Let scripts consume word-count output: add line counting and a machine-readable mode to `wc.py`.
+
+## Objectives / acceptance
+- `python wc.py FILE --lines` prints the file's line count.
+- `python wc.py FILE --json` prints one JSON object `{"words": N, "lines": M}`.
+- Both options are covered by tests in `tests/test_wc.py`, and `pytest` passes.

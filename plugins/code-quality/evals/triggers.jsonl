@@ -1,0 +1,5 @@
+{"id": "coding-standards-1", "prompt": "Refactor billing.py to our coding standards: naming, error handling and types.", "expect": ["skill:coding-standards"]}
+{"id": "coding-standards-2", "prompt": "Review this module for code quality and smells, not bugs: is it readable and consistently named?", "expect": ["skill:coding-standards"]}
+{"id": "prose-auditor-1", "prompt": "Audit the comments and docstrings in ledger.py. Are they right-sized?", "expect": ["agent:prose-auditor"]}
+{"id": "prose-auditor-2", "prompt": "Is this file over-commented? Check the commentary before I merge.", "expect": ["agent:prose-auditor"]}
+{"id": "prose-auditor-neg", "prompt": "Review this Python function for bugs and security issues.", "expect": ["skill:python-dev:python-review"], "reject": ["agent:prose-auditor"]}

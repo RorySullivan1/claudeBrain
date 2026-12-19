@@ -1,0 +1,12 @@
+{"id": "github-issues-1", "prompt": "File a bug for the login crash on Safari, with repro steps and labels.", "expect": ["skill:github-issues"]}
+{"id": "github-issues-2", "prompt": "Plan the search rewrite as an epic with sub-issues for each milestone.", "expect": ["skill:github-issues"]}
+{"id": "github-issues-neg", "prompt": "Open a PR for this branch with a proper description.", "expect": ["skill:github-pull-requests"], "reject": ["skill:github-issues"]}
+{"id": "github-pull-requests-1", "prompt": "Open a PR for my branch and fill the body from the repo's template, closing #41.", "expect": ["skill:github-pull-requests"]}
+{"id": "github-pull-requests-2", "prompt": "Write the PR description for these changes and mark it as a draft.", "expect": ["skill:github-pull-requests"]}
+{"id": "github-comments-1", "prompt": "Reply to the reviewer's comment on line 40 of my PR and resolve the thread.", "expect": ["skill:github-comments"]}
+{"id": "github-comments-2", "prompt": "Review PR 212 and leave inline suggestions on the risky parts.", "expect": ["skill:github-comments"]}
+{"id": "github-comments-neg", "prompt": "Cut the v2.4.0 release and write the release notes from merged PRs.", "expect": ["skill:github-releases"], "reject": ["skill:github-comments"]}
+{"id": "github-releases-1", "prompt": "Tag v2.0 and generate the CHANGELOG entry from what merged since v1.9.", "expect": ["skill:github-releases"]}
+{"id": "github-releases-2", "prompt": "What should the next semver be given these merged PRs, and can you cut that release?", "expect": ["skill:github-releases"]}
+{"id": "github-operator-1", "prompt": "Triage the backlog: label the 30 open issues, close duplicates, and hand me a summary.", "expect": ["agent:github-operator"]}
+{"id": "github-ops-neg-1", "prompt": "Explain what git rebase does compared with merge.", "reject": ["skill:github-pull-requests", "skill:github-issues", "agent:github-operator"]}

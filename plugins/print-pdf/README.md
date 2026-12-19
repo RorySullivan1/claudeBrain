@@ -29,6 +29,10 @@ read by exit code):
 WeasyPrint and poppler are not installed in CI, so `render.py`, `snapshot.py` and
 `probe_css_support.py` stay manual (`PROBES.md` in each skill holds the run logs).
 
+## Evals
+
+`evals/triggers.jsonl` holds 5 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 5 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

@@ -25,6 +25,10 @@ claude plugin install vba-office@claudebrain
 
 - `vba-office:vba-developer` — Senior VBA engineer for this repo's Office automation layer — Excel/Word/Outlook/ PowerPoint macros, `.xlam` add-ins, worksheet UDFs, and UserForm dialogs in…
 
+## Evals
+
+`evals/triggers.jsonl` holds 18 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 18 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
