@@ -145,5 +145,5 @@ A Power Platform skill asserts two things. They look alike and are graded differ
 - Whether a skill **triggers reliably and outperforms baseline** → `skill-creator` (evals,
   variance analysis, description optimization). That measures *performance*; this measures
   *truth*. A skill can win every eval while asserting a false fact.
-- **Where** a piece of knowledge belongs → `knowledge-router`, `context-vs-skill`.
-- **How to shape** a `SKILL.md` → `skill-authoring`.
+- **Where** a piece of knowledge belongs → `knowledge-router`; asset-forge's `context-vs-skill`.
+- **How to shape** a `SKILL.md` → asset-forge's `skill-authoring`.

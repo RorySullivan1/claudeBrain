@@ -99,8 +99,8 @@ it — same discipline as a skill or agent.
 
 Each step is an instruction to *invoke an existing asset*, plus the hand-off:
 
-- **One asset per step where possible.** "Run `/version-set` to write `.meta/version`"
-  beats inlining what `version-set` does. The command owns its own behavior.
+- **One asset per step where possible.** "Run project-flow's `/version-set` to write
+  `.meta/version`" beats inlining what `version-set` does. The command owns its own behavior.
 - **State the hand-off.** What does this step produce that the next consumes? That
   chain is the workflow's spine.
 - **Spawn a subagent when the work is noisy or needs isolation; call a skill inline
@@ -118,7 +118,7 @@ This is where weak workflows fail. Be explicit about all three:
   "PR open with a title/body matching the version's goals → done; report the URL."
 - **Failure / bail — when it stops short.** The precondition that, if unmet, halts
   the workflow instead of guessing. e.g. "`.meta/version` has no goals → stop and
-  run `/version-set` first; never invent goals."
+  run `/version-set` first; never invent goals." (project-flow's command)
 - **Loops need a terminal state.** Any "repeat for each / until" must name what ends
   it — a counter, an empty queue, a condition. An unbounded loop with no exit is a bug.
 - **Branches name their conditions.** "If X → step 4; else → step 5." No implicit forks.

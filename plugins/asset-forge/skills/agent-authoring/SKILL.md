@@ -129,7 +129,8 @@ common stances:
 ### If the agent VERIFIES, `plan` is the wrong posture
 
 "Least powerful" has one systematic exception, and it has now bitten this repo twice
-(`goal-auditor`, `pre-paste-review` — both shipped as `plan`, both fixed in review).
+(project-flow's `goal-auditor`, power-platform's `pre-paste-review` — both shipped as
+`plan`, both fixed in review).
 
 An agent whose mandate is to **audit, validate, or gate** earns its keep by running the
 real checks and citing their real output. `plan` is built for the opposite stance —
@@ -175,8 +176,9 @@ defects and a check that can fail. Run it on the cheaper model and on the model 
 Keep the cheaper model if it passes everything the bigger one passes. claudebrain's
 `optimize-spend` workflow does this with a cost noise floor. This marketplace measured
 it in PR #83: six read-only agents moved from Opus to Haiku, including
-`software-architect`, `goal-auditor` and `presentation-architect`. They passed every
-check Opus passed. Two writing agents moved to Sonnet. `powerapp-canvas-developer` failed
+project-flow's `software-architect` and `goal-auditor` and brand-publishing's
+`presentation-architect`. They passed every check Opus passed. Two writing agents moved to
+Sonnet. power-platform's `powerapp-canvas-developer` failed
 on Haiku: it missed a "fix every instance of the defect" rule.
 
 ## Writing the mandate (the body)

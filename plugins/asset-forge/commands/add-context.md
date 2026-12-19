@@ -27,8 +27,9 @@ assets, follow the `author-asset` workflow and batch them.
   (`context/<kebab-name>.md`); continue here.
 - a small **reference note** — a declarative card (a concept, an external-system fact,
   a schema, a system map) catalogued in `context/INDEX.md`. **Don't hand-write notes** —
-  defer to the **knowledge-router** skill / its `context.py` engine, which creates the
-  note and regenerates the catalog so it can't drift. Hand off and stop.
+  defer to claudebrain's **knowledge-router** skill / its `context.py` engine, which creates
+  the note and regenerates the catalog so it can't drift. Hand off and stop. (Without
+  claudebrain, write the note and its `context/INDEX.md` row by hand.)
 
 ## 3. Confirm placement
 
@@ -54,6 +55,6 @@ stances) and defers the rest to the skills, per the skill-wins rule in `${CLAUDE
 
 Add the new file to the context manifest — the **Manifest** table in
 `<target>/.claude/context/README.md` — with a one-line "what it's for" (a note instead
-goes to `context/INDEX.md` via the knowledge-router flow). Confirm the filename is
+goes to `context/INDEX.md` via claudebrain's knowledge-router flow). Confirm the filename is
 kebab-case and the doc carries no frontmatter. Report the path created and that the
 manifest was updated.

@@ -64,7 +64,7 @@ outcome.
    one-way (`../references/air-gap.md`). → hand-off: the human's outcome report.
 
 9. **Record.** Write the `paste-log.md` row when the outcome comes back (target screen,
-   intended name, Studio suffix, outcome), and log a decision via **`session-memory`** if it
+   intended name, Studio suffix, outcome), and log a decision via claudebrain's **`session-memory`** if it
    settles something. → done.
 
 ## Control flow / stop conditions
@@ -94,7 +94,7 @@ outcome.
 - Skills: `sharepoint-list-architecture` (step 1), `powerapp-canvas-controls` (step 2),
   `powerapp-canvas-design` (steps 3, 5), `powerapp-canvas-development` +
   `power-fx-development` (step 4), `power-apps-components` (when the screen consumes a
-  component), `studio-transfer` (step 8), `session-memory` (step 9).
+  component), `studio-transfer` (step 8), claudebrain's `session-memory` (step 9).
 - Agents: `../agents/powerapp-canvas-developer.md` (step 4),
   `../agents/pre-paste-review.md` (step 7).
 - Workflows: `control-grounding` (step 2); `change-end-to-end` is the smaller single-change

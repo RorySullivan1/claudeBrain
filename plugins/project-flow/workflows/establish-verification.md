@@ -34,7 +34,7 @@ and the environment are what make a surface checkable or not).
 
 3. **Prove each candidate check can fail.** For every row headed for `agent-runnable`, run the
    command against deliberately broken input and confirm it reports failure, then against the
-   real input. This is `claim-grounding`'s controls discipline applied to the project's own
+   real input. This is claudebrain's `claim-grounding` controls discipline applied to the project's own
    checks, and it is the step that stops this workflow producing the very defect it exists to
    prevent. A command that passes on broken input is **not** a check — demote the row to
    `unverified` and say so. → hand-off: confirmed tiers + the observation date.
@@ -49,7 +49,7 @@ and the environment are what make a surface checkable or not).
    weight (the asset-forge plugin's `guides/context.md`). Then check the consumers: any workflow or agent that describes what
    it can verify should cite its row instead of re-deriving it. → hand-off: the reference edits.
 
-6. **Record.** Log the run via **`session-memory`**, and record any surface that moved tier as a
+6. **Record.** Log the run via claudebrain's **`session-memory`**, and record any surface that moved tier as a
    Decision with its reason. A surface that moved from `human-gated` to `agent-runnable` is a
    capability change worth keeping. → done.
 
@@ -74,9 +74,9 @@ and the environment are what make a surface checkable or not).
 
 ## Invokes
 
-- Skills: `claim-grounding` (the controls discipline behind step 3), `context-vs-skill` (if a
-  classification turns out to be behavior that belongs in a skill, not a row), `session-memory`
-  (step 6).
+- Skills: claudebrain's `claim-grounding` (the controls discipline behind step 3) and
+  `session-memory` (step 6); asset-forge's `context-vs-skill` (if a classification turns out to
+  be behavior that belongs in a skill, not a row).
 - References: `../references/verification-surface.md` (the tier rules and a worked example; the
   output is the project's `.claude/context/verification-surface.md`), the power-platform plugin's
   `references/air-gap.md` (the worked `human-gated` case).

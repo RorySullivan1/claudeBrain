@@ -98,8 +98,8 @@ Organize every review using these four levels. Skip levels with no items rather 
 - Comments explaining *what* (redundant) instead of *why* (useful)
 - Prose over its scope — a docstring recounting history instead of contract, a function
   docstring longer than the function, an essay-length comment block. The per-scope ceiling
-  is `coding-standards` § *How much, by scope*; displaced reasoning gets **routed** (per
-  `knowledge-router`), not deleted — losing the content is a regression that looks like progress
+  is code-quality's `coding-standards` § *How much, by scope*; displaced reasoning gets **routed**
+  (per claudebrain's `knowledge-router`), not deleted — losing the content is a regression that looks like progress
 - Dead code, commented-out code
 
 ## Review output format

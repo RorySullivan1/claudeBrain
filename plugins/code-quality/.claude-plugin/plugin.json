@@ -1,6 +1,6 @@
 {
   "name": "code-quality",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook.",
   "author": {
     "name": "RorySullivan1"

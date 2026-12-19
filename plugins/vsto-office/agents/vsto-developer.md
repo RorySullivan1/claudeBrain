@@ -6,7 +6,7 @@ description: >
   panes, Office object-model interop, the `ThisAddIn` entry point, or event
   handlers — in C#. Returns a focused diff plus a verification report. SCOPE: only
   the VSTO/.NET add-in. NOT for VBA macros (use a VBA developer/skill), and NOT for
-  the Python tooling under `tools/` (use python-developer / finance-quantitative-developer).
+  the Python tooling under `tools/` (use python-dev's python-developer or quant-finance's finance-quantitative-developer).
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet

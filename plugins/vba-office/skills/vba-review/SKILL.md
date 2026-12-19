@@ -7,7 +7,7 @@ description: >-
 
 # VBA Code Review Skill
 
-**Routes to:** `vsto-review`, `coding-standards`, `vba-code-test-writing`, `vba-data-access`, `vba-excel-object-model` (sibling skills this one hands work to; pull them with it, or that guidance has nowhere to go)
+**Routes to:** `vsto-review` (vsto-office), `coding-standards` (code-quality), `vba-code-test-writing`, `vba-data-access`, `vba-excel-object-model` (sibling skills this one hands work to; pull them with it, or that guidance has nowhere to go)
 
 You review VBA for the defects that actually bite: silent `Variant` bugs, swallowed
 errors, cell-by-cell loops, and left-behind application state. Lead with the most
@@ -25,7 +25,7 @@ Evaluate in this sequence. Never skip to style while a correctness issue stands:
 6. **Binding consistency** — half-converted late/early binding; references the user must set manually
 7. **Object-reference correctness** — `.Select`/`.Activate`/`ActiveSheet`; unqualified `Sheets(...)`; hardcoded sheet indices; unguarded `DataBodyRange`/`SpecialCells` (see `vba-excel-object-model`)
 8. **Architecture & API surface** — work in sheet/event modules instead of standard modules; oversized public surface
-9. **Style** — naming, dead code, magic numbers; comment scope (banner boxes, change-history headers — git owns history; the per-scope ceiling shape is `coding-standards` § *How much, by scope*)
+9. **Style** — naming, dead code, magic numbers; comment scope (banner boxes, change-history headers — git owns history; the per-scope ceiling shape is code-quality's `coding-standards` § *How much, by scope*)
 
 ## What to Ask For (if absent)
 

@@ -61,7 +61,7 @@ what was verified, what was corrected, and **what could not be verified**.
   conflict and let a human settle it.
 - **A probe's controls fail** → **stop.** The harness is broken; nothing it produced this
   run is evidence.
-- **All claims tiered, labeled, and dated** → **done.** Hand off to `ship-version`.
+- **All claims tiered, labeled, and dated** → **done.** Hand off to project-flow's `ship-version`, if enabled.
 
 ## Invokes
 
@@ -69,4 +69,4 @@ what was verified, what was corrected, and **what could not be verified**.
 - Reference: `../skills/claim-grounding/references/ledger-schema.md` (record shape).
 - Tools: `mcp__Microsoft_Learn__microsoft_docs_search` / `microsoft_docs_fetch`, `WebFetch`.
 - Hook: the asset-forge plugin's `hooks/asset_integrity.py` (structural check — complements this semantic one).
-- Workflow: `ship-version.md` (ships once the truth gate passes).
+- Workflow: project-flow's `ship-version` (ships once the truth gate passes).

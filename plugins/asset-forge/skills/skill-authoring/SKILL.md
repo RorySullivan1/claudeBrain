@@ -53,7 +53,7 @@ deterministically?* → hook.
 ## Fold-first: should this skill exist at all?
 
 Skills are permanent context cost — every skill's `description` sits in the routing
-surface forever. Before authoring, run the `skill-distiller` discipline:
+surface forever. Before authoring, run claudebrain's `skill-distiller` discipline:
 
 1. **Significance gate** — the material must clear all three: **recurrence** (it'll come
    up again), **non-obviousness** (it encodes procedure/gotchas you wouldn't reliably
@@ -103,7 +103,7 @@ This single field decides whether the skill is ever loaded. Write it for *trigge
 not for documentation, and write it short: every enabled skill's description shares one
 listing budget (8,000 characters on a 200k-token model, for every plugin a project enables
 at once), and past it Claude Code lists the least-used skills by name alone. Aim for about
-150 characters; this repo's descriptions average 140. The shape, from `vba-review`:
+150 characters; this repo's descriptions average 140. The shape, from vba-office's `vba-review`:
 
 > Review VBA macros and add-ins for correctness, error handling and performance. Use on
 > pasted VBA with "what's wrong", "check this", "why is this slow".
@@ -112,12 +112,13 @@ at once), and past it Claude Code lists the least-used skills by name alone. Aim
   (language, artifact, tool), so the fit is obvious.
 - **Then "Use on" two or three phrasings a user actually says.** Pick the ones that
   *don't* contain the obvious keyword, or that separate this skill from a sibling:
-  `python-review` names "pasted Python with a question"; `vba-maintenance` names
+  python-dev's `python-review` names "pasted Python with a question"; vba-office's
+  `vba-maintenance` names
   "my macro stopped working".
 - **Name an implicit signal only if the skill must fire without a keyword**, in a few
   words ("or any HTML-to-PDF work").
 - **Boundaries go in the body, not the description.** Sibling deferrals ("new code is
-  python-development") cost 40 to 80 characters each; put them in a `**Routes to:**` line
+  python-dev's python-development") cost 40 to 80 characters each; put them in a `**Routes to:**` line
   and the body. Keep one in the description only when two siblings would otherwise both
   fire on the same words.
 
@@ -127,9 +128,10 @@ claudebrain's `hooks/listing_budget.py report`.
 
 ## Naming and the folder rule
 
-- **`name` is kebab-case** and names the discipline (`vba-review`, `python-development`),
+- **`name` is kebab-case** and names the discipline (vba-office's `vba-review`, python-dev's
+  `python-development`),
   not a vague helper label.
-- **The folder must equal `name`.** `.claude/skills/vba-review/` ⇄ `name: vba-review`.
+- **The folder must equal `name`.** `.claude/skills/my-review/` ⇄ `name: my-review`.
   A mismatch means the skill won't resolve. When you rename, rename both.
 - **Keep names unique** across the skills tree; colliding names resolve unpredictably.
 - **Declare the siblings you hand work to.** If the skill defers to other skills (in its
@@ -148,8 +150,8 @@ shape that works across the repo's best skills:
 2. **Core principles.** A short list of the opinions that govern the work — the
    judgment calls, stated as rules ("Correctness first, cleverness second").
 3. **Clarify-first step, where relevant.** For skills where context changes the answer,
-   tell Claude what to confirm before acting (`python-development`'s "what to ask before
-   writing non-trivial code"; `vba-review`'s "what to ask for if absent"). Skip it for
+   tell Claude what to confirm before acting (python-dev's `python-development`: "what to ask before
+   writing non-trivial code"; vba-office's `vba-review`: "what to ask for if absent"). Skip it for
    skills that act on whatever is in front of them.
 4. **The method.** The core of the skill: an ordered workflow, a priority order, a
    checklist, or a standards section — whatever encodes *how to do the job well*. This
@@ -190,7 +192,7 @@ accuracy. Say what governs it and defer explicitly:
 > disagree, follow the documentation and report the drift.
 
 Without that line a skill quietly becomes a competing spec, and readers can't tell which
-to trust. Pair it with `claim-grounding` to tier and date the claims themselves.
+to trust. Pair it with claudebrain's `claim-grounding` to tier and date the claims themselves.
 
 ## Authoring checklist
 
@@ -221,7 +223,7 @@ catches the other's failure, and neither is owned here:
 
 - **Does it trigger and perform?** → **`skill-creator`** (evals vs a no-skill baseline,
   variance analysis, description optimization). Don't hand-roll an eval loop.
-- **Is what it says true?** → **`claim-grounding`** / the `verify-claims` workflow, which
+- **Is what it says true?** → claudebrain's **`claim-grounding`** / `verify-claims` workflow, which
   own the shape-vs-performance-vs-truth division of labor and the grounding method.
 
 Run both on anything that carries external-system claims.
@@ -269,7 +271,7 @@ Confirm before acting: <the few things that change the approach>.
 - **Skill vs. context brief in depth** — when knowledge is reference rather than
   behavior, that boundary is the planned `context-vs-skill` skill's job.
 - **Deciding *whether* something is skill-worthy** — the significance/redundancy gates
-  are `skill-distiller`'s; this skill assumes the decision is made and teaches the writing.
+  are claudebrain's `skill-distiller`; this skill assumes the decision is made and teaches the writing.
 - **Authoring hooks, commands, or workflows** — different layers, different rules.
 - **Doing the skill's domain work** — this skill designs the skill; it doesn't perform
   the task the skill is for.

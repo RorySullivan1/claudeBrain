@@ -14,6 +14,10 @@ skill the body names must be declared (the line can't drift from the text). In a
 directory holding `.claude-plugin/`), every `${CLAUDE_PLUGIN_ROOT}/...` path that a skill, agent,
 command or `hooks/hooks.json` cites must exist: a moved file breaks the reference silently, and
 a hook script that moved makes the interpreter exit 2, which vetoes every call the hook matches.
+A plugin is installed on its own, so when its skill, agent, command or workflow names a sibling
+plugin's skill, agent, command or workflow, the same paragraph, list item or table row must name
+that plugin ("claudebrain's `session-memory`"), or `plugin.json` must list it in `dependencies`;
+siblings are the other plugins of a `.claude-plugin/marketplace.json` in the tree.
 
 Skill descriptions are checked against the listing Claude loads into every session: a
 `description` + `when_to_use` past 1,536 chars is cut there, a `description` past 1,024 breaks the
@@ -62,6 +66,8 @@ FOLD_MARKERS = {">", ">-", ">+", "|", "|-", "|+"}
 CITE_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s`'\"()\[\]\\]+)")
 LAUNCHER_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/hooks/py\"?\s+([^\s\"']+)")
 PLACEHOLDER_CHARS = set("$<>*{}")
+ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
+FM_KEY_RE = re.compile(r"^[A-Za-z0-9_-]+\s*:")
 MAX_FINDINGS = 12
 # Skill listing limits. Claude Code cuts each entry's description + when_to_use at 1,536 chars
 # (code.claude.com/docs/en/skills, "Skill descriptions are cut short"); the Agent Skills spec
@@ -429,6 +435,101 @@ def scan_plugin(plugin: Path, root: Path, out: list[str]) -> None:
         check_citations("\n".join(hook_strings(config)), plugin, rel, root, out)
 
 
+def component_names(plugin: Path) -> set[str]:
+    """Every skill, agent, command and workflow name a plugin ships."""
+    names = {f.name for f in (plugin / "skills").glob("*") if (f / "SKILL.md").is_file()}
+    for layer in ("agents", "commands", "workflows"):
+        names |= {f.stem for f in (plugin / layer).glob("*.md") if f.name != "README.md"}
+    return names
+
+
+def dependencies(plugin: Path) -> set[str]:
+    """Plugin names in plugin.json `dependencies` (a string, `name@market`, or {"name": ...})."""
+    try:
+        deps = json.loads((plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        deps = deps.get("dependencies") or []
+    except (OSError, ValueError, AttributeError):
+        return set()
+    names = [d.get("name") if isinstance(d, dict) else d for d in deps] if isinstance(deps, list) else []
+    return {n.partition("@")[0] for n in names if isinstance(n, str)}
+
+
+def blocks(text: str) -> list[tuple[int, str]]:
+    """(first line number, text) of each block a reader takes as one unit: a paragraph, a list
+    item with its indented continuation, a table row or a heading. Fenced code is skipped."""
+    out: list[tuple[int, str]] = []
+    start, cur, fenced = 0, [], False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+            line = ""
+        if fenced or not line.strip() or ITEM_RE.match(line) or line.lstrip().startswith(("|", "#")):
+            if cur:
+                out.append((start, "\n".join(cur)))
+            cur = [line] if line.strip() and not fenced else []
+            start = i
+            continue
+        if line.strip() == "---" or FM_KEY_RE.match(line):
+            if cur:
+                out.append((start, "\n".join(cur)))
+            cur, start = [line], i
+            continue
+        if not cur:
+            start = i
+        cur.append(line)
+    if cur:
+        out.append((start, "\n".join(cur)))
+    return out
+
+
+def check_cross_refs(plugin: Path, root: Path, markets: dict[str, dict[str, Path]],
+                     out: list[str]) -> None:
+    """A plugin is installed on its own, so a skill, agent, command or workflow that names a
+    sibling plugin's skill, agent or command must name that plugin in the same block (paragraph,
+    list item, table row) or declare it in `dependencies`; otherwise Claude looks for an asset
+    that isn't there. Siblings are the other plugins of a marketplace in this tree."""
+    me = plugin.resolve()
+    siblings = next((m for m in markets.values() if me in {p.resolve() for p in m.values()}), None)
+    if not siblings:
+        return
+    mine, deps = component_names(plugin), dependencies(plugin)
+    owners: dict[str, str] = {}
+    for name, path in siblings.items():
+        if path.resolve() != me and name not in deps and path.is_dir():
+            for asset in component_names(path) - mine:
+                owners.setdefault(asset, name)
+    if not owners:
+        return
+    # Hyphenated names are distinctive anywhere; a one-word name (`branding`, `/issue`) counts
+    # only as a code span, so the plain word in prose doesn't.
+    words = "|".join(re.escape(n) for n in sorted(owners, key=len, reverse=True))
+    ref_re = re.compile(rf"(?<![\w.:-])(?<![\w.~-]/)(`?/?)({words})(?![\w-])(`?)")
+    sources = [f / "SKILL.md" for f in sorted((plugin / "skills").glob("*")) if f.is_dir()]
+    for layer in ("agents", "commands", "workflows"):
+        sources += sorted((plugin / layer).glob("*.md"))
+    for path in sources:
+        text = read(path) if path.is_file() else None
+        if text is None:
+            continue
+        rel = path.relative_to(root)
+        for line_no, block in blocks(text):
+            missing: dict[str, list[str]] = {}
+            for m in ref_re.finditer(block):
+                name = m.group(2)
+                if "-" not in name and not (m.group(1).startswith("`") and m.group(3)):
+                    continue
+                owner = owners[name]
+                if re.search(rf"(?<![\w-]){re.escape(owner)}(?![\w-])", block) is None:
+                    missing.setdefault(owner, [])
+                    if name not in missing[owner]:
+                        missing[owner].append(name)
+            for owner, names in missing.items():
+                listed = ", ".join(f"`{n}`" for n in names)
+                out.append(f"{rel}:{line_no} names {listed} from plugin `{owner}` without naming "
+                           f"`{owner}` or declaring it in `dependencies`; installed alone, "
+                           "Claude looks for an asset that isn't there")
+
+
 def has_assets(cdir: Path) -> bool:
     if (cdir / "skills").is_dir() or (cdir / "agents").is_dir():
         return True
@@ -473,6 +574,7 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
                         check_frontmatter(text, str(path.relative_to(root)), path.stem, out)
         if is_plugin_root(cdir) and first_visit(cdir / ".claude-plugin"):
             scan_plugin(cdir, root, out)
+            check_cross_refs(cdir, root, markets, out)
         if not is_plugin_root(cdir) and cdir.name == ".claude":
             check_enabled_set(cdir, root, markets, out)
         chars, entries = listing_size(cdir)

@@ -46,7 +46,7 @@ log, or **stopped** before a wasted paste — with the reason and the next step.
 
 6. **Record.** Append the crossing to the paste log (e.g. `paste-log.md`): date, target
    screen, intended name, Studio suffix, outcome. If the change carried a decision worth
-   keeping, log it via **`session-memory`**. → done.
+   keeping, log it via claudebrain's **`session-memory`**. → done.
 
 ## Control flow / stop conditions
 
@@ -70,7 +70,7 @@ log, or **stopped** before a wasted paste — with the reason and the next step.
 ## Invokes
 - Skills: `studio-transfer`, `power-fx-development` (+ `power-fx-review` when reviewing an
   existing formula), `powerapp-canvas-controls` (token grounding),
-  `sharepoint-list-architecture` (when the change needs a schema decision), `session-memory`.
+  `sharepoint-list-architecture` (when the change needs a schema decision), claudebrain's `session-memory`.
 - Agents: `../agents/pre-paste-review.md`, `../agents/powerapp-canvas-developer.md`.
 - Workflows: `control-grounding` (step 1), `screen-build` (when the unit is a whole screen).
 - Context/references: `.claude/context/verification-surface.md` (the canvas rows this workflow's gates come

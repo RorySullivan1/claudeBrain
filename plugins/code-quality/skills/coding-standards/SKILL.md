@@ -12,12 +12,12 @@ the **shared floor, not the detailed framework playbook** — it covers the conv
 that hold regardless of stack, with examples in C# and Python (this project's two
 languages).
 
-For stack-specific depth, use the dedicated skills instead:
+For stack-specific depth, use the dedicated skills instead, where their plugin is enabled:
 
-- **`python-development`** — writing new Python (idioms, packaging, project layout).
-- **`python-review`** — reviewing Python for bugs, security, and design.
-- **`python-maintenance`** — debugging, refactoring, modernizing existing Python.
-- **`vsto-development`** — C#/VB.NET Office add-in patterns and the Office object model.
+- **`python-development`** (python-dev) — writing new Python (idioms, packaging, project layout).
+- **`python-review`** (python-dev) — reviewing Python for bugs, security, and design.
+- **`python-maintenance`** (python-dev) — debugging, refactoring, modernizing existing Python.
+- **`vsto-development`** (vsto-office) — C#/VB.NET Office add-in patterns and the Office object model.
 
 ## Scope Boundaries
 
@@ -28,8 +28,8 @@ Do **not** use this skill as the primary source for:
 
 - deep framework architecture (ASP.NET request pipelines, WinForms/WPF, Office interop)
 - backend service/repository layering or database design
-- domain-specific guidance when a narrower skill already exists (defer to
-  `python-development`, `python-review`, or `vsto-development`)
+- domain-specific guidance when a narrower skill already exists (defer to python-dev's
+  `python-development` or `python-review`, or vsto-office's `vsto-development`)
 
 ## Code Quality Principles
 
@@ -427,7 +427,7 @@ standard. What travels is the shape.
 
 Prose that overruns its scope is usually misplaced rather than unwanted, and the
 reasoning in a mature codebase is load-bearing — it is why a bad idea does not come
-back. Route it with **`knowledge-router`** rather than discarding it or letting it
+back. Route it with claudebrain's **`knowledge-router`** rather than discarding it or letting it
 bloat the nearest docstring: cutting a docstring by *moving* its content is the goal,
 cutting it by losing the content is a regression that looks like progress.
 

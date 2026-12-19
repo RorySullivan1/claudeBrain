@@ -12,7 +12,7 @@ home. Get it wrong and you either bury behavior where it never fires, or duplica
 same guidance in two files that then drift apart. This skill is the **skill-vs-context**
 call specifically — the boundary that the VBA assets in this repo blur. For the wider
 "where does any knowledge go" routing (memory, CLAUDE.md, a reference note, drop it),
-that's `knowledge-router`; for how to actually write the `SKILL.md` once you've decided,
+that's claudebrain's `knowledge-router`; for how to actually write the `SKILL.md` once you've decided,
 that's `skill-authoring`. This skill owns the seam between those two.
 
 ## The four homes (and what each one *is*)
@@ -81,7 +81,7 @@ and *not* in the skill, plus a thin pointer. Concretely, for the VBA pair:
 | Move to / keep in the **skill** (behavior) | Keep in the **context doc** (reference) |
 |---|---|
 | "Plan before you code", targeted-edits discipline | A one-paragraph orientation: *what this stack is, who it's for* |
-| Naming conventions, error-handling pattern, perf wrapper | A pointer: **"For the how-to, the `vba-development` skill is authoritative."** |
+| Naming conventions, error-handling pattern, perf wrapper | A pointer: **"For the how-to, vba-office's `vba-development` skill is authoritative."** |
 | Late/early binding rules, UDF discipline, anti-patterns | Genuine reference the skill doesn't carry: Office **version-support tables**, trust-centre / Mark-of-the-Web **policy facts**, the `.frx`-is-binary packaging spec, file-format matrix |
 | The review checklist (that's applied judgment) | Stable external facts and specs you'd *look up*, not *act on* |
 
@@ -129,5 +129,5 @@ DRY:
 - **Don't bloat CLAUDE.md with reference.** Occasional facts belong in an on-demand note
   or brief, not the always-loaded contract.
 - **This is the skill-vs-context seam only.** For the full routing across
-  memory/CLAUDE.md/notes/drop, use `knowledge-router`; for writing the `SKILL.md`
+  memory/CLAUDE.md/notes/drop, use claudebrain's `knowledge-router`; for writing the `SKILL.md`
   itself, use `skill-authoring`. Don't re-derive either here.

@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install project-flow@claudebrain
 ```
 
-**Always-on context cost:** ~677 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~713 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
 
 State lives in the project, not the plugin: `.meta/version` (the one cursor),
 `.meta/roadmap/` (the map), and the project's `.claude/context/verification-surface.md`

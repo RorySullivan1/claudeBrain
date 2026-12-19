@@ -18,8 +18,9 @@ fill a PR. Extract: the `version:` label, the `branch:`, the Goals, and the Obje
 - **Branch** — the file's `branch:`, else `claude/<version>-<slug>`.
 - **PR title** — `<version>: <theme>` (e.g. `v0.4.0: harden the auth flow`).
 - **PR body**: fill the PR template, not a shape of your own. Use the repo's
-  `.github/pull_request_template.md` if present, else the `github-pull-requests` skill's
-  `references/templates/pull_request.md`. Map the version onto its sections:
+  `.github/pull_request_template.md` if present, else github-ops' `github-pull-requests` skill's
+  `references/templates/pull_request.md` (without github-ops, use the sections below). Map the
+  version onto its sections:
   - **Summary**: the Goals, plus a one-line pointer to `.meta/version`.
   - **Closes**: the issues this version finishes.
   - **Changes**: what actually landed, read from the diff rather than the goals.

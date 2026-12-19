@@ -19,10 +19,13 @@ payload on stdin, `CLAUDE_PROJECT_DIR` set) against a planted project:
   `description` past 1,024, and a directory whose listing passes 8,000 chars are reported;
 - the listing is shared, so a project's `.claude/settings.json` is measured over every plugin it
   enables that a marketplace in the tree holds, with entries named `plugin:name` the way Claude
-  Code lists them.
+  Code lists them;
+- a plugin is installed on its own, so a skill, agent, command or workflow that names a sibling
+  plugin's skill, agent, command or workflow must name that plugin in the same block or declare
+  it in `dependencies`.
 
 Every case not marked (control) fails on the hook it was added against: 0.1.0 for the first
-four groups, 0.2.0 for the listing group, 0.3.1 for the enabled-set group. The controls prove that
+four groups, 0.2.0 for the listing group, 0.3.1 for the enabled-set group, 0.4.1 for the cross-reference group. The controls prove that
 a silent result is not just a broken hook; one runs the hook over this repository's real tree.
 """
 from __future__ import annotations
@@ -232,12 +235,61 @@ def enabled_set(tmp: Path) -> dict:
     }
 
 
+def cross_refs(tmp: Path) -> dict:
+    """A marketplace of plugin `alpha` (skill `alpha-guide`, agent `alpha-agent`, command `ship`,
+    workflow `alpha-flow`) and a plugin `beta` that names them. Installed alone, beta's reference
+    sends Claude after an asset that isn't there unless it names `alpha` or depends on it."""
+    def market(name: str, body: str, where: str = "skill", deps: list | None = None,
+               listed: bool = True) -> Path:
+        root = tmp / name
+        alpha = root / "plugins" / "alpha"
+        write(alpha / ".claude-plugin" / "plugin.json", '{"name": "alpha"}')
+        skill(alpha, "alpha-guide", "name: alpha-guide\ndescription: d", base=".")
+        write(alpha / "agents" / "alpha-agent.md", "---\nname: alpha-agent\ndescription: d\n---\nx\n")
+        write(alpha / "commands" / "ship.md", "---\ndescription: d\n---\nx\n")
+        write(alpha / "workflows" / "alpha-flow.md", "# alpha-flow\n")
+        beta = root / "plugins" / "beta"
+        manifest = {"name": "beta"} | ({"dependencies": deps} if deps else {})
+        write(beta / ".claude-plugin" / "plugin.json", json.dumps(manifest))
+        if where == "skill":
+            skill(beta, "beta-skill", "name: beta-skill\ndescription: d", body, base=".")
+        else:
+            write(beta / where, "---\nname: beta-agent\ndescription: d\n---\n" + body)
+        plugins = [{"name": n, "source": f"./plugins/{n}"} for n in ("alpha", "beta")]
+        if listed:
+            write(root / ".claude-plugin" / "marketplace.json",
+                  json.dumps({"name": "mkt", "plugins": plugins}))
+        return root
+
+    bare = market("xref-bare", "Then hand off to `alpha-guide`.\n")
+    agent = market("xref-agent", "Not for that; use alpha-agent.\n", where="agents/beta-agent.md")
+    command = market("xref-command", "File it with `/ship`.\n", where="commands/go.md")
+    flow = market("xref-workflow", "1. Then run the `alpha-flow` workflow.\n",
+                  where="workflows/beta-flow.md")
+    split = market("xref-split", "- alpha's `alpha-guide` for one thing\n- `alpha-agent` for another\n")
+    named = market("xref-named", "Hand off to alpha's `alpha-guide`, or\nthe alpha plugin's `/ship`.\n")
+    dep = market("xref-dep", "Then hand off to `alpha-guide`.\n", deps=["alpha"])
+    prose = market("xref-prose", "We ship it when the guide is done.\n\n```\nalpha-guide\n```\n")
+    alone = market("xref-alone", "Then hand off to `alpha-guide`.\n", listed=False)
+    return {
+        "a skill naming a sibling plugin's skill bare is reported": "`alpha-guide`" in guard(bare),
+        "an agent naming a sibling's agent in plain prose is reported": "alpha-agent" in guard(agent),
+        "a command naming a sibling's one-word command as code is reported": "`ship`" in guard(command),
+        "a workflow naming a sibling's workflow is reported": "`alpha-flow`" in guard(flow),
+        "the plugin named on one list item doesn't cover the next": "`alpha-agent`" in guard(split),
+        "naming the owning plugin in the same block is silent (control)": guard(named) == "",
+        "a declared dependency is silent (control)": guard(dep) == "",
+        "a one-word name in prose and names in code fences are silent (control)": guard(prose) == "",
+        "a plugin outside any marketplace is silent (control)": guard(alone) == "",
+    }
+
+
 def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         for fn in (commit_detection, frontmatter, plugin_citations, launcher, listing,
-                   enabled_set):
+                   enabled_set, cross_refs):
             for name, ok in fn(tmp).items():
                 print(f"{'PASS' if ok else 'FAIL'}  {fn.__name__}: {name}")
                 failed += not ok

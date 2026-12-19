@@ -43,7 +43,7 @@ Guidance:
   fonts/colors come from the org theme.
 - **Reproducible, data-driven, or version-controlled** → script it (`python-pptx`) or a Markdown
   framework (Marp/reveal.js) so the deck regenerates from source. (In this project's Python tooling,
-  `python-pptx` pairs with the `python-development` skill.)
+  `python-pptx` pairs with python-dev's `python-development` skill, if enabled.)
 - **Portable, typeset, equation-heavy** → Beamer → PDF.
 
 ## Build principles

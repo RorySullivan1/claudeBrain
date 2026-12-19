@@ -19,7 +19,7 @@ Identify what *kind* of knowledge it is and send it to the matching home:
 
 - **A procedure that will recur** (a repeatable how-to, a workflow, a fix pattern) →
   hand to **skill-distiller**: it runs the significance + redundancy gate, then either
-  folds the material into an existing skill or authors a new one (via `/add-skill` /
+  folds the material into an existing skill or authors a new one (via asset-forge's `/add-skill` /
   `author-asset`). Don't write skills inline from here.
 - **Evolving project state or a decision** (where the project is, what was chosen and
   why, an open thread) → **session-memory**. Update its `INDEX.md` / write a session log.
@@ -33,7 +33,7 @@ Identify what *kind* of knowledge it is and send it to the matching home:
   flat `context/<name>.md` doc instead (see the asset-forge plugin's `guides/context.md`).
 - **A candidate worker role** (you keep wanting a specialist with specific tools) →
   *note it for review*, don't auto-create an agent. Agents grant tools and run
-  autonomously; their creation stays deliberate (use the `add-agent` command when a human
+  autonomously; their creation stays deliberate (use asset-forge's `/add-agent` when a human
   decides to).
 - **A mistake worth never repeating** (a correction you were given, a trap you fell into)
   → a **reference note of type `lesson`** (`context.py new --type lesson`, same tier and
@@ -45,7 +45,7 @@ Identify what *kind* of knowledge it is and send it to the matching home:
   obvious implementation was rejected here, a trap the next editor will hit) → **the
   code itself**, as a docstring or a comment on the thing it concerns. The only home
   that is read at the moment it is needed, because the reader is already looking at
-  the file. Scope it as `coding-standards` does — a design decision belongs on a
+  the file. Scope it as code-quality's `coding-standards` does — a design decision belongs on a
   class, a contract or a surprise on a function, a trap inline.
 - **None of the above / a one-off / already captured** → **drop it.** Most observations
   land here.

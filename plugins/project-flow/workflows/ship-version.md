@@ -25,7 +25,7 @@ with the PR URL recorded back into `.meta/version`.
      the standard trailers),
    - pushes (retry/backoff per the repo's git convention),
    - opens the PR via `mcp__github__create_pull_request` — **title** `<version>: <theme>`,
-     **body** = the repo's PR template (else `github-pull-requests`' own) filled from the
+     **body** = the repo's PR template (else github-ops' `github-pull-requests` template) filled from the
      version: Goals → Summary, Objectives → Verification (each verified or not, with why),
    - writes the PR URL into `.meta/version` and leaves `status: in-progress`.
 
@@ -45,5 +45,5 @@ with the PR URL recorded back into `.meta/version`.
 ## Invokes
 - Commands: `../commands/version-set.md`, `../commands/version-ship.md`.
 - Hook: `../hooks/version_guard.py` (PreToolUse·Bash; advisory at push time).
-- Skill: `github-pull-requests` (the PR template the body fills).
+- Skill: github-ops' `github-pull-requests` (the PR template the body fills), if enabled.
 - Tool: `mcp__github__create_pull_request` (PR creation).
