@@ -22,7 +22,7 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Agents
 
-- `github-ops:github-operator` — GitHub workflow operator for this repo — opens and formats pull requests, files and triages issues, cuts releases, and writes reviews/comments, all to a cons…
+- `github-ops:github-operator` (model: `sonnet`) — GitHub workflow operator: opens and formats PRs, files and triages issues, cuts releases, and writes reviews and comments, then returns a summary with links
 
 ## Commands
 

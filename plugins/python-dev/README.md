@@ -18,7 +18,7 @@ claude plugin install python-dev@claudebrain
 
 ## Agents
 
-- `python-dev:python-developer` (model: `sonnet`) — Senior Python engineer for this repo's general tooling layer (`tools/`)
+- `python-dev:python-developer` (model: `sonnet`) — Senior Python engineer for a project's general-purpose Python, wherever it lives: a package, `tools/` or `scripts/`. Not for quant, VSTO or VBA code
 
 ## Evals
 
