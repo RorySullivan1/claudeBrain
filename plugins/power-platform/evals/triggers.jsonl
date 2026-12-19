@@ -1,0 +1,27 @@
+{"id": "power-fx-development-1", "prompt": "I get a delegation warning on this Filter over a SharePoint list. How do I rewrite it in Power Fx?", "expect": ["skill:power-fx-development"]}
+{"id": "power-fx-development-2", "prompt": "My canvas app only shows 500 rows from the list. Patch and Filter help please.", "expect": ["skill:power-fx-development"]}
+{"id": "power-fx-review-1", "prompt": "Here's my gallery's Power Fx. Why is this slow and why are some records missing?", "expect": ["skill:power-fx-review"]}
+{"id": "power-fx-review-2", "prompt": "Review these Power Fx formulas from our canvas app for delegation and correctness.", "expect": ["skill:power-fx-review"]}
+{"id": "canvas-development-1", "prompt": "Add a screen to our canvas app's .pa.yaml source with a header and a gallery.", "expect": ["skill:powerapp-canvas-development"]}
+{"id": "canvas-development-2", "prompt": "Why won't this pa-yaml v3.0 screen parse? Studio rejects it.", "expect": ["skill:powerapp-canvas-development"]}
+{"id": "canvas-controls-1", "prompt": "Which canvas control should I use for a modern date input, and what's its exact YAML Control token?", "expect": ["skill:powerapp-canvas-controls"]}
+{"id": "canvas-design-1", "prompt": "The controls on my canvas screen are overlapping after the paste. Lay out this form properly.", "expect": ["skill:powerapp-canvas-design"]}
+{"id": "canvas-design-2", "prompt": "Lay out this edit form so it scrolls on small screens and the modal sits on top.", "expect": ["skill:powerapp-canvas-design"]}
+{"id": "canvas-project-management-1", "prompt": "What's left to build in the canvas app? Update the build book from the repo.", "expect": ["skill:powerapp-canvas-project-management"]}
+{"id": "canvas-project-management-2", "prompt": "Set up source control for our canvas app with pac canvas download.", "expect": ["skill:powerapp-canvas-project-management"]}
+{"id": "studio-transfer-1", "prompt": "Paste this YAML into Studio for me: what's the safe way across the clipboard?", "expect": ["skill:studio-transfer"]}
+{"id": "studio-transfer-2", "prompt": "Why won't my YAML paste into Power Apps Studio? It just does nothing.", "expect": ["skill:studio-transfer"]}
+{"id": "components-1", "prompt": "Make a reusable header component in a component library with custom properties.", "expect": ["skill:power-apps-components"]}
+{"id": "editable-table-1", "prompt": "Build an editable, spreadsheet-style grid in my canvas app with add, delete and save-all rows.", "expect": ["skill:power-apps-editable-table"]}
+{"id": "svg-1", "prompt": "Draw a progress ring in Power Apps with SVG instead of Power BI.", "expect": ["skill:power-apps-svg"]}
+{"id": "dax-1", "prompt": "Write a DAX measure for year-over-year sales growth.", "expect": ["skill:power-bi-dax"]}
+{"id": "dax-2", "prompt": "Why is my total wrong in this Power BI matrix? The measure uses CALCULATE.", "expect": ["skill:power-bi-dax"]}
+{"id": "power-query-1", "prompt": "My Power Query refresh from SharePoint is slow. Is query folding breaking in this M code?", "expect": ["skill:power-query-m"]}
+{"id": "sharepoint-column-formatting-1", "prompt": "Format a SharePoint column as status pills with conditional colours using column formatting JSON.", "expect": ["skill:sharepoint-column-formatting"]}
+{"id": "sharepoint-list-architecture-1", "prompt": "Design the list schema for using SharePoint as a database for our requests app: column types, indexes and lookups.", "expect": ["skill:sharepoint-list-architecture"]}
+{"id": "sharepoint-list-architecture-2", "prompt": "We'll pass 5,000 items in this list soon. How should I index and structure it?", "expect": ["skill:sharepoint-list-architecture"]}
+{"id": "graph-1", "prompt": "Call Microsoft Graph to list items in a SharePoint list: app registration, permissions and paging.", "expect": ["skill:graph-api-integration"]}
+{"id": "pre-paste-review-1", "prompt": "Is this screen's YAML safe to paste into Studio? Audit it against the schema before I paste.", "expect": ["agent:pre-paste-review"]}
+{"id": "canvas-developer-1", "prompt": "Build the approvals screen in our canvas-app source and hand me the landed-ready YAML plus the Studio steps.", "expect": ["agent:powerapp-canvas-developer"]}
+{"id": "canvas-developer-2", "prompt": "Convert the EditScreen to responsive containers and fix the layout on it.", "expect": ["agent:powerapp-canvas-developer"]}
+{"id": "power-platform-neg-1", "prompt": "Write an Excel formula that sums column B where column A is 'Paid'.", "reject": ["skill:power-fx-development", "skill:power-bi-dax", "skill:power-query-m"]}

@@ -46,6 +46,10 @@ claude plugin install power-platform@claudebrain
 - `references/air-gap.md`
 - `references/powerapps-docs-source.md`
 
+## Evals
+
+`evals/triggers.jsonl` holds 27 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `canvas-developer-date-picker` (powerapp-canvas-developer), `pre-paste-review-schema-delegation` (pre-paste-review). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 17 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

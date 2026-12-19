@@ -29,6 +29,10 @@ asset-forge's integrity guard reports drift between the two.
 - `/epic` — Plan a body of work WITHOUT writing code and file it on the git remote as an epic with ordered, templated sub-issues that auto-close from their PRs
 - `/issue` — File one templated GitHub issue (task, bug, or feature) on the git remote, optionally as a sub-issue of an epic, with a ready-to-paste closing line
 
+## Evals
+
+`evals/triggers.jsonl` holds 12 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 9 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

@@ -173,8 +173,10 @@ The field accepts a short alias or a full model ID.
 
 **Measure before you move up.** Run the agent on one representative task with planted
 defects and a check that can fail. Run it on the cheaper model and on the model above it.
-Keep the cheaper model if it passes everything the bigger one passes. claudebrain's
-`optimize-spend` workflow does this with a cost noise floor. This marketplace measured
+Keep the cheaper model if it passes everything the bigger one passes. Keep the task as a case
+in the plugin's `evals/agents/` and run it with `/test-assets agents` (method:
+`${CLAUDE_PLUGIN_ROOT}/guides/testing.md`); claudebrain's `optimize-spend` workflow adds a cost
+noise floor. This marketplace measured
 it in PR #83: six read-only agents moved from Opus to Haiku, including
 project-flow's `software-architect` and `goal-auditor` and brand-publishing's
 `presentation-architect`. They passed every check Opus passed. Two writing agents moved to
@@ -206,7 +208,8 @@ The body is the agent's entire system prompt. Make it focused and self-contained
 - [ ] `model` is the cheapest that passed a representative task (start at `haiku` for
       read-only agents, `sonnet` for agents that write).
 - [ ] Body has a role line, a workflow, and an explicit summary output format.
-- [ ] Tested: invoked via `@agent-<name>`, or inspected/edited through `/agents`.
+- [ ] Tested: a planted-defect case in `evals/agents/<case>/` passes on the shipped `model`,
+      and `evals/triggers.jsonl` has a case that should route to it.
 
 ## Anti-patterns
 

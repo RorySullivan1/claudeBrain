@@ -27,6 +27,10 @@ fail on a broken luminance curve), and CI runs it on every pull request.
 
 - `brand-publishing:presentation-architect` (model: `haiku`) — Objective presentation-flow brain — designs how a communication artifact is structured to land its message: the audience and goal, the narrative arc, the mes…
 
+## Evals
+
+`evals/triggers.jsonl` holds 18 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `presentation-architect-buried-ask` (presentation-architect). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 7 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

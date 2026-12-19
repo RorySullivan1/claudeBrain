@@ -1,0 +1,32 @@
+Screens:
+  EditScreen:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+    Children:
+      - lblStatus:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Status"
+            X: =20
+            Y: =100
+            Width: =300
+            Height: =30
+      - ddStatus:
+          Control: DropDown@0.0.45
+          Properties:
+            Items: =Choices(Requests.Status)
+            Default: =galRequests.Selected.Status.Value
+            X: =20
+            Y: =130
+            Width: =300
+            Height: =40
+      - btnSave:
+          Control: Button@0.0.45
+          Properties:
+            Text: ="Save"
+            OnSelect: |-
+              =Patch(Requests, galRequests.Selected, {Status: ddStatus.Selected})
+            X: =20
+            Y: =190
+            Width: =160
+            Height: =40

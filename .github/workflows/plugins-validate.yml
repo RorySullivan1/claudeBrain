@@ -1,7 +1,8 @@
 name: plugins-validate
 
 # Validates the marketplace and every plugin, then runs the offline probe self-tests.
-# Probes that need an external tool (WeasyPrint, classic Outlook) or real spend are not run here.
+# Probes that need an external tool (WeasyPrint, classic Outlook) or real spend are not run here,
+# and neither are model runs of the skill/agent evals (no signed-in CLI): only their self-checks.
 on:
   pull_request:
     paths: [".claude-plugin/**", "plugins/**", ".github/workflows/plugins-validate.yml"]
@@ -26,8 +27,9 @@ jobs:
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
       - name: Install probe dependencies
-        # probe_epic_autoclose.py parses the shipped workflow YAML; every other probe is stdlib-only.
-        run: python3 -m pip install pyyaml
+        # probe_epic_autoclose.py and the canvas agent case parse YAML; the quant agent case's
+        # checks run pytest and ruff over numpy/pandas. Every other probe is stdlib-only.
+        run: python3 -m pip install pyyaml pytest numpy pandas ruff
       - name: Validate marketplace
         run: claude plugin validate --strict .
       - name: Validate each plugin
@@ -57,3 +59,11 @@ jobs:
           python3 plugins/print-pdf/skills/weasyprint-print-html/probes/probe_lint.py
           python3 plugins/print-pdf/skills/factsheet-template/probes/probe_validate.py
           python3 plugins/brand-publishing/skills/branding/probes/probe_contrast.py
+      - name: Skill and agent eval self-checks (offline, no model)
+        run: |
+          set -e
+          python3 plugins/asset-forge/scripts/trigger_eval.py selfcheck
+          python3 plugins/asset-forge/scripts/trigger_eval.py coverage
+          python3 plugins/asset-forge/scripts/agent_eval.py selfcheck --strict
+          python3 plugins/asset-forge/scripts/agent_eval.py coverage
+          python3 plugins/asset-forge/scripts/probes/probe_local.py

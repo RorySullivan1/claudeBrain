@@ -1,0 +1,5 @@
+{"id": "weasyprint-1", "prompt": "My HTML-to-PDF output in WeasyPrint breaks tables across pages badly. How do I control page breaks?", "expect": ["skill:weasyprint-print-html"]}
+{"id": "weasyprint-2", "prompt": "Write the @page CSS for A4 with running headers and page numbers for WeasyPrint.", "expect": ["skill:weasyprint-print-html"]}
+{"id": "factsheet-1", "prompt": "Build a branded fund factsheet PDF with performance tables and the compliance disclaimer.", "expect": ["skill:factsheet-template"]}
+{"id": "factsheet-2", "prompt": "We need a monthly tearsheet for each fund from this data contract.", "expect": ["skill:factsheet-template"]}
+{"id": "print-pdf-neg-1", "prompt": "Merge these three PDFs into one and rotate page 2.", "reject": ["skill:weasyprint-print-html", "skill:factsheet-template"]}

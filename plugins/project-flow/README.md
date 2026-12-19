@@ -58,6 +58,10 @@ these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROB
 
 - `references/verification-surface.md`
 
+## Evals
+
+`evals/triggers.jsonl` holds 8 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `goal-auditor-unmet-criterion` (goal-auditor), `software-architect-cycle-and-grab-bag` (software-architect). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 4 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

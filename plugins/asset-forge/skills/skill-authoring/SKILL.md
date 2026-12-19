@@ -203,7 +203,8 @@ to trust. Pair it with claudebrain's `claim-grounding` to tier and date the clai
 - [ ] Boundaries against neighboring skills are in the body (`**Routes to:**`), not the description.
 - [ ] Body teaches behavior: principles, a method, worked examples, a "Watch Out".
 - [ ] Reference-only material is in a sidecar/context brief, not padding the body.
-- [ ] Tested: a realistic request actually loads the skill, and adjacent requests don't mis-route.
+- [ ] Tested: should-fire and should-not-fire cases in the plugin's `evals/triggers.jsonl`,
+      and `/test-assets triggers` passes (method: `${CLAUDE_PLUGIN_ROOT}/guides/testing.md`).
 
 ## Anti-patterns
 
@@ -221,8 +222,11 @@ to trust. Pair it with claudebrain's `claim-grounding` to tier and date the clai
 Shaping a skill well is not evidence that it works. Two further checks exist, neither
 catches the other's failure, and neither is owned here:
 
-- **Does it trigger and perform?** → **`skill-creator`** (evals vs a no-skill baseline,
-  variance analysis, description optimization). Don't hand-roll an eval loop.
+- **Does it trigger?** → add cases to the plugin's `evals/triggers.jsonl` and run
+  `/test-assets triggers`. It scores the whole listing at once, so it catches a sibling that
+  steals the prompt, and the cases stay as a regression suite (`${CLAUDE_PLUGIN_ROOT}/guides/testing.md`).
+- **Does it perform, and can the description be tuned?** → **`skill-creator`** (evals vs a
+  no-skill baseline, variance analysis, description optimization).
 - **Is what it says true?** → claudebrain's **`claim-grounding`** / `verify-claims` workflow, which
   own the shape-vs-performance-vs-truth division of labor and the grounding method.
 

@@ -27,6 +27,10 @@ brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/con
 
 - `references/vsto-project-instructions.md`
 
+## Evals
+
+`evals/triggers.jsonl` holds 9 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 21 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

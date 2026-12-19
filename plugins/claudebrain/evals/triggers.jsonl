@@ -1,0 +1,20 @@
+{"id": "session-memory-1", "prompt": "What did we decide last time about the caching layer? Pick up where we stopped.", "expect": ["skill:session-memory"]}
+{"id": "session-memory-2", "prompt": "Before I close this, log today's session: what we changed and what's still open.", "expect": ["skill:session-memory"]}
+{"id": "session-memory-neg", "prompt": "Remember that our staging database is read-only on Fridays; that's a rule for all future work here.", "expect": ["skill:knowledge-router"], "reject": ["skill:session-memory"], "note": "a durable rule, not a session log: knowledge-router decides where it lives"}
+{"id": "knowledge-router-1", "prompt": "We just learned the payments API rejects amounts with more than two decimals. Where should that insight be kept so we don't relearn it?", "expect": ["skill:knowledge-router"]}
+{"id": "knowledge-router-2", "prompt": "Remember this: every new endpoint needs a rate-limit entry in gateway.yaml.", "expect": ["skill:knowledge-router"]}
+{"id": "claim-grounding-1", "prompt": "This skill says SharePoint list views cap at 5,000 items. Verify that against the docs and record the verdict.", "expect": ["skill:claim-grounding"]}
+{"id": "claim-grounding-2", "prompt": "Is it true that GitHub allows at most 100 sub-issues per parent issue? I need a sourced answer before I rely on it.", "expect": ["skill:claim-grounding"]}
+{"id": "token-optimizer-1", "prompt": "This session is getting heavy. Help me save tokens before I start reading the whole logs directory.", "expect": ["skill:token-optimizer"]}
+{"id": "token-optimizer-2", "prompt": "I'm about to run a big refactor across 200 files; how do I keep the context lean while doing it?", "expect": ["skill:token-optimizer"]}
+{"id": "token-optimizer-neg", "prompt": "Run the full pytest suite and just tell me what fails.", "expect": ["agent:token-manager"], "reject": ["skill:token-optimizer"], "note": "the bulk run itself goes to the agent"}
+{"id": "skill-distiller-1", "prompt": "We've done this database restore dance three times now. Turn this into a skill if it's worth having.", "expect": ["skill:skill-distiller"]}
+{"id": "skill-distiller-2", "prompt": "Is the procedure in this plan reusable enough to become a skill, or is it a one-off?", "expect": ["skill:skill-distiller"]}
+{"id": "agent-finder-1", "prompt": "Explore the codebase and find every place we read the AUTH_SECRET env var; do it off the main thread.", "expect": ["skill:agent-finder"]}
+{"id": "agent-finder-2", "prompt": "Research how three competitors handle webhook retries, in parallel, and bring back a summary.", "expect": ["skill:agent-finder"]}
+{"id": "token-manager-1", "prompt": "Process app.log (it's 1.5 GB) and give me the top five errors with counts.", "expect": ["agent:token-manager"]}
+{"id": "token-manager-2", "prompt": "Fetch the Stripe API docs pages on idempotency and summarise just what we need to implement retries.", "expect": ["agent:token-manager"]}
+{"id": "spend-auditor-1", "prompt": "What is costing so much in my Claude Code sessions this week? Audit my token usage.", "expect": ["agent:spend-auditor"]}
+{"id": "spend-auditor-2", "prompt": "Why was yesterday's session so expensive, and what would cut it?", "expect": ["agent:spend-auditor"]}
+{"id": "claudebrain-neg-1", "prompt": "Rename the variable `tmp` to `buffer` in parser.py.", "reject": ["skill:session-memory", "skill:knowledge-router", "skill:token-optimizer", "skill:agent-finder", "agent:token-manager"]}
+{"id": "claudebrain-neg-2", "prompt": "What's the difference between a list and a tuple in Python?", "reject": ["skill:knowledge-router", "skill:claim-grounding", "skill:session-memory"]}

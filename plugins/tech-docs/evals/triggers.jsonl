@@ -1,0 +1,5 @@
+{"id": "technical-docs-1", "prompt": "Draft developer docs for this service: architecture, local setup and conventions.", "expect": ["skill:technical-documentation-drafter"]}
+{"id": "technical-docs-2", "prompt": "Write a CONTRIBUTING.md and a runbook for the on-call rotation.", "expect": ["skill:technical-documentation-drafter"]}
+{"id": "user-guide-1", "prompt": "Write a user guide for the expense macro so finance staff can use it without me.", "expect": ["skill:user-guide-drafter"]}
+{"id": "user-guide-2", "prompt": "Explain how to use this dashboard to non-technical managers in a README for users.", "expect": ["skill:user-guide-drafter"]}
+{"id": "user-guide-neg", "prompt": "Document the module architecture and API reference for new engineers.", "expect": ["skill:technical-documentation-drafter"], "reject": ["skill:user-guide-drafter"]}
