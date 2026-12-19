@@ -4,8 +4,9 @@
 stdin, `CLAUDE_PROJECT_DIR` set) and checks commit/push detection, frontmatter scalars (a
 trailing `# comment`, an empty `description:`), `${CLAUDE_PLUGIN_ROOT}` citations in a plugin's
 skills, commands and `hooks.json`, the launcher, and description sizes against the skill
-listing. Every case not marked (control) failed on the hook it was added against. One control
-runs the hook over this repository's own tree, which must stay clean. CI runs it.
+listing, cross-plugin references, and plugin READMEs against their assets. Every case not marked
+(control) failed on the hook it was added against. One control runs the hook over this
+repository's own tree, which must stay clean. CI runs it.
 
 ## Run log — 2026-12-18 (0.1.0 → 0.2.0)
 
@@ -64,3 +65,17 @@ fallback where a step depends on it (contrast measured by the WCAG formula, a ge
 place of `token-manager`, a hand-written note in place of `knowledge-router`). No dependency was
 added: each reference is a hand-off or an example, and a dependency would add the other plugin's
 listing to every project that enables this one.
+
+## Run log — 2026-12-19 (0.6.0 → 0.7.0)
+
+New `readmes` group: each plugin README lists its skills, agents and commands, each agent with
+its model, and nothing checked that list against the assets. Against 0.6.0: all 5 new cases
+failed, all 3 new controls passed; 0.6.0 skipped `README.md` entirely.
+
+| Gap in 0.6.0 | Effect |
+|---|---|
+| No README check | github-ops, outlook-email and vba-office listed their agents with no model while each runs on `sonnet`. A renamed or removed asset, or a re-tiered agent, would have left its README line stale with no warning. |
+
+The repo-tree control now covers READMEs too: it failed until those three lines gave the model.
+python-dev's `python-developer` line still described the `tools/` layout that PR #90 removed;
+that is prose, which the check leaves alone, and it was fixed by hand.

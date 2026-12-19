@@ -17,7 +17,11 @@ a hook script that moved makes the interpreter exit 2, which vetoes every call t
 A plugin is installed on its own, so when its skill, agent, command or workflow names a sibling
 plugin's skill, agent, command or workflow, the same paragraph, list item or table row must name
 that plugin ("claudebrain's `session-memory`"), or `plugin.json` must list it in `dependencies`;
-siblings are the other plugins of a `.claude-plugin/marketplace.json` in the tree.
+siblings are the other plugins of a `.claude-plugin/marketplace.json` in the tree. A plugin's
+`README.md` lists its skills, agents and commands under `## Skills`, `## Agents` and
+`## Commands`, each agent with `(model: `x`)`: every line must name an asset the plugin ships, with
+the `model:` its frontmatter sets, and every shipped asset must have a line. A renamed asset or a
+re-tiered agent otherwise leaves the README telling readers something false.
 
 Skill descriptions are checked against the listing Claude loads into every session: a
 `description` + `when_to_use` past 1,536 chars is cut there, a `description` past 1,024 breaks the
@@ -530,6 +534,78 @@ def check_cross_refs(plugin: Path, root: Path, markets: dict[str, dict[str, Path
                            "Claude looks for an asset that isn't there")
 
 
+README_SECTIONS = {"Skills": "skill", "Agents": "agent", "Commands": "command"}
+README_ITEM_RE = re.compile(r"^-\s+`/?([^`]+)`(.*)$")
+README_MODEL_RE = re.compile(r"\(model:\s*`([^`]*)`\)")
+
+
+def shipped(plugin: Path) -> dict[str, dict[str, dict[str, str]]]:
+    """{kind: {name: frontmatter}} for the skills, agents and commands a plugin ships, the
+    kinds a README lists under `## Skills`, `## Agents` and `## Commands`."""
+    found: dict[str, dict[str, dict[str, str]]] = {"skill": {}, "agent": {}, "command": {}}
+    for kind, paths in (("skill", [f / "SKILL.md" for f in sorted((plugin / "skills").glob("*"))]),
+                        ("agent", sorted((plugin / "agents").glob("*.md"))),
+                        ("command", sorted((plugin / "commands").glob("*.md")))):
+        for path in paths:
+            if path.name == "README.md" or not path.is_file():
+                continue
+            text = read(path)
+            fm = (frontmatter(text) if text is not None else None) or {}
+            found[kind][path.parent.name if kind == "skill" else path.stem] = fm
+    return found
+
+
+def check_readme(plugin: Path, root: Path, out: list[str]) -> None:
+    """A plugin README lists its skills, agents and commands, each agent with its model, for a
+    reader choosing what to enable. Every line must name an asset the plugin ships, with the
+    model its frontmatter sets, and every shipped asset must have a line. Only the name and model
+    are checked; the line's prose is the author's. A plugin with no README is skipped."""
+    readme = plugin / "README.md"
+    text = read(readme) if readme.is_file() else None
+    if text is None:
+        return
+    rel = readme.relative_to(root)
+    assets, prefix = shipped(plugin), plugin_name(plugin) + ":"
+    listed: dict[str, set[str]] = {k: set() for k in assets}
+    kind = None
+    fenced = False
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        if fenced:
+            continue
+        heading = re.match(r"^(#{1,2})\s+(.+?)\s*$", line)
+        if heading:  # a `###` subsection stays inside its `##` section
+            kind = README_SECTIONS.get(heading.group(2)) if heading.group(1) == "##" else None
+            continue
+        m = README_ITEM_RE.match(line) if kind else None
+        if m is None:
+            continue
+        name, rest = m.group(1), m.group(2)
+        if kind == "agent" and ":" in name:
+            owner, _, name = name.rpartition(":")
+            if owner + ":" != prefix:
+                out.append(f"{rel}:{line_no} lists agent `{owner}:{name}`, but the plugin is "
+                           f"`{prefix[:-1]}`, so it is invoked as `{prefix}{name}`")
+        listed[kind].add(name)
+        if name not in assets[kind]:
+            out.append(f"{rel}:{line_no} lists {kind} `{name}`, which the plugin doesn't ship")
+            continue
+        if kind != "agent":
+            continue
+        said = README_MODEL_RE.search(rest)
+        said_model = said.group(1).strip() if said else ""
+        model = assets[kind][name].get("model", "")
+        if said_model != model:
+            readme_says = f"model `{said_model}`" if said_model else "no model"
+            fm_says = f"`model: {model}`" if model else "no `model:`"
+            out.append(f"{rel}:{line_no} gives agent `{name}` {readme_says}, but its frontmatter "
+                       f"sets {fm_says}")
+    for kind, names in assets.items():
+        for name in sorted(set(names) - listed[kind]):
+            out.append(f"{rel} doesn't list {kind} `{name}` under `## {kind.capitalize()}s`")
+
+
 def has_assets(cdir: Path) -> bool:
     if (cdir / "skills").is_dir() or (cdir / "agents").is_dir():
         return True
@@ -575,6 +651,7 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
         if is_plugin_root(cdir) and first_visit(cdir / ".claude-plugin"):
             scan_plugin(cdir, root, out)
             check_cross_refs(cdir, root, markets, out)
+            check_readme(cdir, root, out)
         if not is_plugin_root(cdir) and cdir.name == ".claude":
             check_enabled_set(cdir, root, markets, out)
         chars, entries = listing_size(cdir)
