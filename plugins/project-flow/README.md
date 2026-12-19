@@ -10,7 +10,9 @@ claude plugin install project-flow@claudebrain
 **Always-on context cost:** ~713 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
 
 State lives in the project, not the plugin: `.meta/version` (the one cursor),
-`.meta/roadmap/` (the map), and the project's `.claude/context/verification-surface.md`
+`.meta/roadmap/` (the map), `.meta/planned-features.md` (high-level ideas before they become
+epics; `references/planned-features.md` is its format, and it is replacing the roadmap under
+RorySullivan1/claudebrain#92), and the project's `.claude/context/verification-surface.md`
 (`references/verification-surface.md` is its template and tier rules). `/init-project` is the
 adoption path for a new project: it enables plugins by selection.
 
@@ -56,6 +58,7 @@ these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROB
 
 ## References
 
+- `references/planned-features.md` — the `.meta/planned-features.md` format: columns, statuses, the graduation rule, a filled example, and why it is a reference rather than a skill (0 listing characters)
 - `references/verification-surface.md`
 
 ## Evals
@@ -64,4 +67,4 @@ these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROB
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 4 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 5 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
