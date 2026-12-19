@@ -48,4 +48,4 @@ missing. `python3 plugins/asset-forge/hooks/probes/probe_fixes.py` runs the hook
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 3 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 4 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

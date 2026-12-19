@@ -91,8 +91,8 @@ class market_repository: ...
 ```
 
 Conventions: C# → `PascalCase` for types, methods, properties, and public members;
-`camelCase` for locals/parameters; `_camelCase` for private fields; `PascalCase` for
-constants; `I`-prefix for interfaces. Python → `snake_case` for
+`camelCase` for locals/parameters; `_camelCase` for private and internal instance fields
+(`s_camelCase` when static); `PascalCase` for constants, private ones too; `I`-prefix for interfaces. Python → `snake_case` for
 functions/variables/modules, `PascalCase` for classes, `UPPER_SNAKE` for constants.
 Use verb-first method names (`FetchMarketData` / `fetch_market_data`, `IsValidEmail`).
 
@@ -284,12 +284,12 @@ Validate at the boundary with a schema/attributes; don't trust raw input.
 using System.ComponentModel.DataAnnotations;
 
 // NOTE the `property:` targets — they are load-bearing, not decoration.
-// An un-targeted attribute on a positional record parameter does not reliably land on the
-// compiler-generated PROPERTY, and Validator.ValidateObject evaluates the attributes
-// attached to the object's *properties*. Without the target you can get validation that
-// silently passes everything. (ASP.NET Core model binding special-cases record parameters,
+// An un-targeted attribute on a positional record parameter lands on the constructor
+// PARAMETER, not the compiler-generated PROPERTY, and Validator.ValidateObject evaluates the
+// attributes attached to the object's *properties*. Without the target you can get validation
+// that silently passes everything. (ASP.NET Core model binding special-cases record parameters,
 // which is why this often "works" there and not in plain console/library code.)
-// Checked 2026-08-15; if you'd rather not think about it, declare a non-positional record.
+// Checked 2026-12-18; if you'd rather not think about it, declare a non-positional record.
 public record CreateMarket(
     [property: Required, StringLength(200, MinimumLength = 1)] string Name,
     [property: Required] DateTime EndDate,

@@ -22,7 +22,7 @@ launcher exits 0 with a note: Python's own exit 2 would block a Read or keep a t
 | `PostToolUse` (ExitPlanMode) | `skills/skill-distiller/scripts/plan_nudge.py` | After a plan is approved, asks whether it holds a reusable skill. | — (always on) |
 | `PreCompact` | `memory.py precompact-hook` | Reminds the model to persist state before compaction. | `.claude/memory/` |
 | `Stop` | `memory.py stop-hook` | Reminds the model to log the session once 3 edits have piled up since the last reminder; reads only the transcript's new tail. | `.claude/memory/` |
-| `Stop`, `SubagentStop`, `SessionEnd` | `hooks/spend_record.py` | Upserts one line per session and per subagent run into `.claude/spend/log.jsonl` (tokens by model, a labelled USD estimate, no prompt text), measured with this plugin's `token-optimizer`. | `.claude/spend/` |
+| `Stop`, `SubagentStop`, `SessionEnd` | `hooks/spend_record.py` | Upserts one line per session and per subagent run into `.claude/spend/log.jsonl` (tokens by model, a labelled USD estimate, no prompt text), measured with this plugin's `token-optimizer`. Commit the log to keep the history past an ephemeral container; gitignore it to keep spend local. | `.claude/spend/` |
 
 **Why `Stop` and not just `SessionEnd`:** a cloud container is reclaimed after inactivity, and
 whether `SessionEnd` fires then is untested, so `Stop` keeps the record fresh. Measuring re-reads

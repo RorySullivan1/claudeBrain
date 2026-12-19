@@ -12,4 +12,5 @@ needs to *use* them on itself:
 - `memory/` — the repo's session memory (claudebrain's `session-memory`): `INDEX.md` plus
   append-only `sessions/*.md`.
 - `spend/log.jsonl` — the repo's spend record (claudebrain's `spend_record.py`, opt-in by the
-  directory's presence).
+  directory's presence). Committed on purpose: cloud sessions run in throwaway containers, and
+  the commit is what keeps the history (#61).
