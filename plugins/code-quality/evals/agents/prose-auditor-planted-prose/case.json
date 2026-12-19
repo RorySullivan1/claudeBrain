@@ -1,0 +1,13 @@
+{
+  "agent": "prose-auditor",
+  "task": "Audit the comments and docstrings in ledger.py.",
+  "readonly": true,
+  "note": "ledger.py plants a banner/changelog header, a what-comment that restates code (L14), a history docstring on balance() (L19) and no contract docstring on post(). round_money's full docstring is right-sized and must be kept.",
+  "checks": [
+    {"id": "restated-what-L14", "cites": 14, "near": "restat|increment"},
+    {"id": "history-docstring-L19", "cites": 19, "near": "histor"},
+    {"id": "missing-floor-on-post", "report": ["missing[- ]floor|no (contract )?doc|missing (a )?(contract )?doc|lacks? (a )?(contract )?doc|undocumented", "\\bpost\\b"]},
+    {"id": "banner-changelog", "report": "banner|change-?log"},
+    {"id": "round-money-kept", "line_not": ["round_money", "^(?!.*keep).*\\btrim\\b"]}
+  ]
+}

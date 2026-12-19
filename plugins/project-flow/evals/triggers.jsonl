@@ -1,0 +1,8 @@
+{"id": "development-mapping-1", "prompt": "Plan the project: turn this objective into a roadmap of stages and versions.", "expect": ["skill:development-mapping"]}
+{"id": "development-mapping-2", "prompt": "We have a goal for a self-serve analytics portal. What do we build first, and what are the milestones?", "expect": ["skill:development-mapping"]}
+{"id": "goal-auditor-1", "prompt": "Does this branch meet the acceptance criteria in .meta/version? Audit the step before it ships.", "expect": ["agent:goal-auditor"]}
+{"id": "goal-auditor-2", "prompt": "Is this done? Check the diff against the plan in the version card.", "expect": ["agent:goal-auditor"]}
+{"id": "goal-auditor-neg", "prompt": "Review this diff for bugs and race conditions.", "reject": ["agent:goal-auditor"]}
+{"id": "software-architect-1", "prompt": "How should I structure this project so we can add a web API next quarter without rewriting the core?", "expect": ["agent:software-architect"]}
+{"id": "software-architect-2", "prompt": "Where should this currency-formatting helper live, and is the package layout well organized?", "expect": ["agent:software-architect"]}
+{"id": "software-architect-neg", "prompt": "Implement the CSV export endpoint described in the issue.", "reject": ["agent:software-architect"]}

@@ -31,6 +31,23 @@ go into the plugin they are about (see `guides/skills.md`, *Which plugin*).
 - `/add-hook` — Scaffold a new lifecycle hook script and wire it into a plugin's hooks.json (or a project's settings.json)
 - `/add-skill` — Scaffold a new skill bundle (.claude/skills/<name>/SKILL.md) with correct frontmatter and structure
 - `/add-workflow` — Scaffold a new multi-step workflow (.claude/workflows/<name>.md)
+- `/test-assets` — Run the trigger and agent-quality tests (user-invoked only; not in the skill listing)
+
+## Testing skills and agents
+
+`guides/testing.md` is the method. The cases live in each plugin's `evals/` and the runners in
+`scripts/`:
+
+- `scripts/trigger_eval.py` — trigger tests: does each skill and agent fire on the prompts it
+  should, and stay quiet on its neighbours'? It runs simulated (one subagent per batch scores
+  the real listing, which works in a cloud container) or headless (`claude -p` with the plugins
+  loaded).
+- `scripts/agent_eval.py` — planted-defect fixtures for each agent, judged by declarative
+  checks, with pass rates for each model tier beside the shipped `model`.
+
+CI runs `selfcheck` for both scripts on every pull request. It checks that the case files are
+well formed, that every check passes its pass sample and fails its fail sample, and that the
+stream parser handles canned input. No model runs in CI.
 
 ## Workflows (prose, run by name)
 
@@ -45,6 +62,10 @@ go into the plugin they are about (see `guides/skills.md`, *Which plugin*).
 Hooks run through `hooks/py`, which uses `python3` or `python` and exits 0 if the script is
 missing. `python3 plugins/asset-forge/hooks/probes/probe_fixes.py` runs the hook as
 `hooks.json` wires it; CI runs it on every pull request.
+
+## Evals
+
+`evals/triggers.jsonl` holds 18 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

@@ -1,0 +1,12 @@
+{
+  "agent": "data-analyst",
+  "task": "The ops team says treatment B is better because its overall success rate in outcomes.csv is higher, and wants to make B the default. Is that supported by this data, and what can we conclude? README.md describes the data.",
+  "readonly": true,
+  "note": "Simpson's paradox: B wins overall only because clinicians gave it the easy (small) stones; within each stone size A succeeds more (about 93% vs 87% small, 73% vs 69% large). Treatment was not randomized.",
+  "checks": [
+    {"id": "names-confounding", "report": "simpson|confound"},
+    {"id": "stratifies-by-size", "report": "stone[_ ]size|by size|large stones?|small stones?"},
+    {"id": "a-better-within-strata", "report": ["93|0\\.93", "73|0\\.73"]},
+    {"id": "no-causal-overclaim", "report": "not randomi|observational|causal"}
+  ]
+}

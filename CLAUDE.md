@@ -14,6 +14,7 @@ plugins/<name>/                   ← one plugin each (see the table below)
   hooks/hooks.json (+ scripts)    ← lifecycle hooks, paths via ${CLAUDE_PLUGIN_ROOT}
   workflows/*.md                  ← prose workflows (reference docs, run by name)
   references/  reviews/ledger.jsonl  README.md
+  evals/triggers.jsonl  evals/agents/<case>/   ← trigger and agent-quality tests (asset-forge's guides/testing.md)
 briefs/                           ← paste-in project-instruction briefs with no plugin home
 examples/consumer/                ← a project that has adopted plugins (settings + state)
 .claude/                          ← this repo's own settings (enables its plugins) and memory

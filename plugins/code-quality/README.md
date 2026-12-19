@@ -44,6 +44,10 @@ The hook runs through `hooks/py`, which uses `python3` or `python` and exits 0 i
 is missing. `python3 plugins/code-quality/hooks/probes/probe_fixes.py` runs the hook as
 `hooks.json` wires it (`hooks/probes/PROBES.md`); CI runs it on every pull request.
 
+## Evals
+
+`evals/triggers.jsonl` holds 5 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `prose-auditor-planted-prose` (prose-auditor). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 8 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

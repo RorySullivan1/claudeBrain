@@ -1,0 +1,18 @@
+{"id": "skill-authoring-1", "prompt": "Write a skill that teaches Claude our release checklist so it gets used whenever someone says they're cutting a release.", "expect": ["skill:skill-authoring"]}
+{"id": "skill-authoring-2", "prompt": "My SKILL.md for invoice parsing never gets picked up even when I paste an invoice. What's wrong with its description?", "expect": ["skill:skill-authoring"]}
+{"id": "skill-authoring-neg", "prompt": "Turn the steps we just worked out for rotating the API keys into something reusable, if it's worth it.", "expect": ["skill:claudebrain:skill-distiller"], "reject": ["skill:skill-authoring"]}
+{"id": "agent-authoring-1", "prompt": "I want a subagent that reviews SQL migrations before they merge. Help me write its .claude/agents file: description, tools and model.", "expect": ["skill:agent-authoring"]}
+{"id": "agent-authoring-2", "prompt": "Claude never delegates to my db-reviewer agent; it always does the work itself. Why isn't my agent being used?", "expect": ["skill:agent-authoring"]}
+{"id": "agent-authoring-neg", "prompt": "Which of my installed agents should handle running this 2,000-test suite so the output doesn't flood the chat?", "expect": ["skill:claudebrain:agent-finder"], "reject": ["skill:agent-authoring"]}
+{"id": "developer-agent-authoring-1", "prompt": "Create a TypeScript coding agent for our monorepo that writes and maintains the React components and their tests.", "expect": ["skill:developer-agent-authoring"]}
+{"id": "developer-agent-authoring-2", "prompt": "Design a Go developer agent that owns our services' code: what it should own, which tools it gets and how it verifies its work.", "expect": ["skill:developer-agent-authoring"]}
+{"id": "knowledge-agent-authoring-1", "prompt": "Create a retrieval agent that curates our internal wiki export and answers engineers' questions from it with citations.", "expect": ["skill:knowledge-agent-authoring"]}
+{"id": "knowledge-agent-authoring-2", "prompt": "I want a librarian agent over our 400 design docs: it should keep an index and answer from the docs, not from memory.", "expect": ["skill:knowledge-agent-authoring"]}
+{"id": "pm-agent-authoring-1", "prompt": "Create a product-manager agent that checks each proposed change against our scope doc and pushes back on scope creep.", "expect": ["skill:product-manager-agent-authoring"]}
+{"id": "pm-agent-authoring-2", "prompt": "Design a scope-review agent that judges PRs against the system design before anyone codes them.", "expect": ["skill:product-manager-agent-authoring"]}
+{"id": "pm-agent-authoring-neg", "prompt": "Does this branch actually meet the acceptance criteria in .meta/version before I ship it?", "expect": ["agent:project-flow:goal-auditor"], "reject": ["skill:product-manager-agent-authoring"]}
+{"id": "workflow-authoring-1", "prompt": "Write a workflow that chains our lint, test, changelog and release steps with an approval gate before publishing.", "expect": ["skill:workflow-authoring"]}
+{"id": "workflow-authoring-2", "prompt": "Should this onboarding procedure be a slash command or a multi-step workflow with stop conditions?", "expect": ["skill:workflow-authoring"]}
+{"id": "context-vs-skill-1", "prompt": "Should our API conventions live in a skill, a context doc or CLAUDE.md? They're needed in almost every task.", "expect": ["skill:context-vs-skill"]}
+{"id": "context-vs-skill-2", "prompt": "The deployment rules are written in both CLAUDE.md and a skill and they've drifted apart. Which copy should stay?", "expect": ["skill:context-vs-skill"]}
+{"id": "asset-forge-neg-1", "prompt": "Fix the off-by-one error in the pagination helper in utils/paging.py.", "reject": ["skill:skill-authoring", "skill:agent-authoring", "skill:workflow-authoring"]}

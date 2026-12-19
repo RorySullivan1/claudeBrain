@@ -1,0 +1,11 @@
+{"id": "python-development-1", "prompt": "Write a Python CLI that walks a folder and reports duplicate files by hash.", "expect": ["skill:python-development"]}
+{"id": "python-development-2", "prompt": "Implement a retrying HTTP client class in our .py package with tests.", "expect": ["skill:python-development"]}
+{"id": "python-maintenance-1", "prompt": "Here's a stack trace from our Python worker: KeyError 'user_id' in process_event. Fix this bug.", "expect": ["skill:python-maintenance"]}
+{"id": "python-maintenance-2", "prompt": "Upgrade this Python 3.8 codebase to 3.12 and fix the deprecation warnings.", "expect": ["skill:python-maintenance"]}
+{"id": "python-maintenance-neg", "prompt": "What's wrong with this Python function? Please review it before I merge.", "expect": ["skill:python-review"], "reject": ["skill:python-maintenance"]}
+{"id": "python-review-1", "prompt": "Review this Python code for security problems; it builds SQL from user input.", "expect": ["skill:python-review"]}
+{"id": "python-review-2", "prompt": "Here's my data loader in Python. Anything wrong with it performance- or design-wise?", "expect": ["skill:python-review"]}
+{"id": "python-deployment-1", "prompt": "Write a Dockerfile and pin the dependencies so this Flask app is production-ready.", "expect": ["skill:python-deployment"]}
+{"id": "python-deployment-2", "prompt": "Deploy this Python service to AWS Lambda with a CI/CD pipeline.", "expect": ["skill:python-deployment"]}
+{"id": "python-developer-1", "prompt": "Add a data-prep script under tools/ that normalizes the CSV exports, with tests; do it in its own context and hand me the diff.", "expect": ["agent:python-developer"]}
+{"id": "python-developer-neg", "prompt": "Price this European call option with Black-Scholes in our quant module.", "reject": ["agent:python-developer"]}

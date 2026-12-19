@@ -1,6 +1,6 @@
 {
   "name": "claudebrain",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Core context engine for Claude Code: durable session memory, knowledge routing, claim grounding, token and spend economy, and delegation to the right subagent.",
   "author": {
     "name": "RorySullivan1"

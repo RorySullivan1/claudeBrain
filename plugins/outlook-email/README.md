@@ -17,6 +17,10 @@ claude plugin install outlook-email@claudebrain
 
 - `outlook-email:outlook-html-designer` — HTML email designer-builder specialized for Microsoft Outlook — produces complete, Outlook-safe HTML emails (newsletters, notifications, report mailers, OFT-…
 
+## Evals
+
+`evals/triggers.jsonl` holds 5 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+
 ## Claim ledger
 
 `reviews/ledger.jsonl` holds 7 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
