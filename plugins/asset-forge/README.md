@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install asset-forge@claudebrain
 ```
 
-**Always-on context cost:** ~475 tokens per session (`claude plugin details asset-forge@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~509 tokens per session (`claude plugin details asset-forge@claudebrain`). Skills and agents add more only when they fire.
 
 The format rules for each asset layer are in `guides/` (`skills.md`, `agents.md`, `commands.md`,
 `workflows.md`, `hooks.md`, `context.md`); the meta-skills teach the craft in depth. New assets
@@ -60,7 +60,7 @@ model runs in CI.
 
 | Event | Script | What it does |
 |---|---|---|
-| PreToolUse (Bash) | `hooks/asset_integrity.py` | On a real `git commit` or `git push`, reports asset defects: skill folder != `name:`, missing or empty `name:`/`description:`, missing cited `references/` files, broken symlinks, drifted installed copies, `**Routes to:**` drift, `${CLAUDE_PLUGIN_ROOT}/...` paths a plugin's skills, agents, commands or `hooks.json` cite that don't exist, a sibling plugin's skill, agent, command or workflow named without naming its plugin or declaring a dependency, a plugin README line whose skill, agent or command name or agent model disagrees with the assets (or a shipped asset it doesn't list), and descriptions that overflow the skill listing (an entry over 1,536 chars, a `description` over 1,024, a plugin listing over 8,000, and a `.claude/settings.json` whose enabled plugins list over 8,000 together, with how many lose their descriptions). Advisory only; never vetoes. |
+| PreToolUse (Bash) | `hooks/asset_integrity.py` | On a real `git commit` or `git push`, reports asset defects: skill folder != `name:`, missing or empty `name:`/`description:`, missing cited `references/` files, broken symlinks, drifted installed copies, `**Routes to:**` drift, `${CLAUDE_PLUGIN_ROOT}/...` paths a plugin's skills, agents, commands or `hooks.json` cite that don't exist, a sibling plugin's skill, agent, command or workflow named without naming its plugin or declaring a dependency, a plugin README line whose skill, agent or command name or agent model disagrees with the assets (or a shipped asset it doesn't list), and descriptions that overflow the skill listing (an entry over 1,536 chars, a `description` over 1,024, a plugin listing over 8,000, and a `.claude/settings.json` whose enabled plugins list over 8,000 together, with how many lose their descriptions), and an agent `description` over 400 chars. Advisory only; never vetoes. |
 
 Hooks run through `hooks/py`, which uses `python3` or `python` and exits 0 if the script is
 missing. `python3 plugins/asset-forge/hooks/probes/probe_fixes.py` runs the hook as

@@ -1,12 +1,9 @@
 ---
 name: python-developer
-description: >
-  Senior Python engineer for a project's general-purpose Python, wherever it lives (a
-  package, `tools/`, `scripts/`). Use proactively when implementing, extending, or
-  modifying general-purpose Python — data-prep scripts, build/packaging utilities, CLI
-  helpers, modules, and their tests. Returns a focused diff plus a verification report.
-  Not for quant Python (defer to quant-finance's `finance-quantitative-developer`), and
-  not for VSTO/C# add-in code or VBA.
+description: >-
+  Senior Python engineer for a project's general-purpose Python: scripts, CLI helpers, build
+  utilities, modules and their tests. Returns a focused diff and a verification report. Use
+  proactively when implementing, extending or modifying Python that isn't quant code.
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet

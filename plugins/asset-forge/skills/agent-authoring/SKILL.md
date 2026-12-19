@@ -94,6 +94,9 @@ not for documentation.
   being asked.
 - **If it never triggers, the description is too generic** — make the use case
   sharper and more specific before touching anything else.
+- **Keep it near 300 characters.** Every enabled agent's description loads in every
+  session; put boundaries ("not for X, use Y") in the body. The asset-integrity hook
+  reports one over 400.
 
 ## Tools the agent can use (least privilege)
 

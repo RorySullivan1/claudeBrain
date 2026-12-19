@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install project-flow@claudebrain
 ```
 
-**Always-on context cost:** ~713 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~365 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
 
 State lives in the project, not the plugin: `.meta/version` (the one cursor),
 `.meta/roadmap/` (the map), `.meta/planned-features.md` (high-level ideas before they become
@@ -22,8 +22,8 @@ adoption path for a new project: it enables plugins by selection.
 
 ## Agents
 
-- `project-flow:goal-auditor` (model: `haiku`) — Acceptance/goal auditor — judges whether an implemented change actually achieves the goals and meets the acceptance criteria of its version, at the project a…
-- `project-flow:software-architect` (model: `haiku`) — Objective software-architecture brain — designs how a project is structured to serve its objective, and defines the conventions that keep it coherent: compon…
+- `project-flow:goal-auditor` (model: `haiku`) — Checks a finished change against its version card's goals and acceptance criteria, with evidence for each, and returns PASS or FAIL with the gaps
+- `project-flow:software-architect` (model: `haiku`) — Designs a project's structure to fit its objective: module boundaries, layering, where each kind of file lives, naming and file conventions
 
 ## Commands
 

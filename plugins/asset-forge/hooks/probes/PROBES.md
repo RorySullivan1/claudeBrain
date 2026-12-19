@@ -4,9 +4,10 @@
 stdin, `CLAUDE_PROJECT_DIR` set) and checks commit/push detection, frontmatter scalars (a
 trailing `# comment`, an empty `description:`), `${CLAUDE_PLUGIN_ROOT}` citations in a plugin's
 skills, commands and `hooks.json`, the launcher, and description sizes against the skill
-listing, cross-plugin references, and plugin READMEs against their assets. Every case not marked
-(control) failed on the hook it was added against. One control runs the hook over this
-repository's own tree, which must stay clean. CI runs it.
+listing, cross-plugin references, plugin READMEs against their assets, and the agent
+description cap. Every case not marked (control) failed on the hook it was added against.
+One control runs the hook over this repository's own tree, which must stay clean apart from
+agent descriptions still over the cap. CI runs it.
 
 ## Run log — 2026-12-18 (0.1.0 → 0.2.0)
 
@@ -79,3 +80,18 @@ failed, all 3 new controls passed; 0.6.0 skipped `README.md` entirely.
 The repo-tree control now covers READMEs too: it failed until those three lines gave the model.
 python-dev's `python-developer` line still described the `tools/` layout that PR #90 removed;
 that is prose, which the check leaves alone, and it was fixed by hand.
+
+## Run log — 2026-12-19 (0.7.0 → 0.8.0)
+
+New `agent_descriptions` group: the Agent tool lists every enabled agent's description in every
+session, and 0.7.0 measured skill descriptions only. Against 0.7.0: both new cases failed, the new
+control passed.
+
+| Gap in 0.7.0 | Effect |
+|---|---|
+| No agent description check | 15 agents ran 446 to 1,366 chars with no warning. The four dev agents alone (`software-architect`, `goal-auditor`, `prose-auditor`, `github-operator`) listed 3,811. |
+
+The cap is 400, a house limit rather than a Claude Code one. The dev agents were trimmed under it
+(those four to 316–341 chars, `python-developer` to 264), and a repo-tree case checks that none
+of them is reported. The other 10 still run over it; the real-tree control tolerates that one
+finding until they are trimmed.

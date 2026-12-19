@@ -30,7 +30,9 @@ Agent Skills spec, and a skills directory (a plugin's skills and commands) whose
 descriptions to bare names. See LISTING_* below. The budget is shared, so a project's
 `.claude/settings.json` is checked too: the skills and commands of every plugin it enables (found
 through a `.claude-plugin/marketplace.json` in this tree), plus the project's own, must fit
-together. Plugins that fit one by one can still overflow as a set.
+together. Plugins that fit one by one can still overflow as a set. Agent descriptions have no
+listing budget, but the Agent tool lists every enabled agent's description in every session, so
+one past AGENT_DESCRIPTION_CAP is reported too.
 
 Fires on a real `git commit` or `git push` only: the command is tokenized, so `git -C dir
 commit` counts and `echo "git commit"` or `git log --grep 'git push'` does not.
@@ -81,6 +83,9 @@ MAX_FINDINGS = 12
 LISTING_ENTRY_CAP = 1536
 SPEC_DESCRIPTION_CAP = 1024
 LISTING_BUDGET = 8000
+# House cap, not a Claude Code limit: an agent's description is its delegation trigger, so it gets
+# room for the "Use proactively" cue that a skill's ~150 chars leaves out; boundaries go in the body.
+AGENT_DESCRIPTION_CAP = 400
 
 
 def project_root() -> Path:
@@ -223,6 +228,14 @@ def check_listing(fm: dict[str, str], rel: str, out: list[str]) -> None:
     elif len(desc) > SPEC_DESCRIPTION_CAP:
         out.append(f"{rel} `description:` is {len(desc):,} chars, over the Agent Skills spec's "
                    f"{SPEC_DESCRIPTION_CAP:,}")
+
+
+def check_agent_description(fm: dict[str, str], rel: str, out: list[str]) -> None:
+    desc = fm.get("description", "")
+    if len(desc) > AGENT_DESCRIPTION_CAP:
+        out.append(f"{rel} `description:` is {len(desc):,} chars, over the {AGENT_DESCRIPTION_CAP} "
+                   "agent cap; the Agent tool lists it in every session, so move boundaries "
+                   "into the body")
 
 
 def listing_lines(cdir: Path, prefix: str = "") -> list[tuple[str, str]]:
@@ -647,7 +660,9 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
                 if path.name != "README.md" and first_visit(path):
                     text = read(path)
                     if text is not None:
-                        check_frontmatter(text, str(path.relative_to(root)), path.stem, out)
+                        rel = str(path.relative_to(root))
+                        check_agent_description(check_frontmatter(text, rel, path.stem, out),
+                                                rel, out)
         if is_plugin_root(cdir) and first_visit(cdir / ".claude-plugin"):
             scan_plugin(cdir, root, out)
             check_cross_refs(cdir, root, markets, out)

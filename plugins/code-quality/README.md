@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install code-quality@claudebrain
 ```
 
-**Always-on context cost:** ~328 tokens per session (`claude plugin details code-quality@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~168 tokens per session (`claude plugin details code-quality@claudebrain`). Skills and agents add more only when they fire.
 
 ## The prose budget
 
@@ -28,7 +28,7 @@ entry is skipped rather than guessed at.
 
 ## Agents
 
-- `code-quality:prose-auditor` (model: `haiku`) — Comment-and-docstring auditor — reviews code prose against the agreed scope discipline (`coding-standards` § How much, by scope) and reports what to trim, wh…
+- `code-quality:prose-auditor` (model: `haiku`) — Audits comments and docstrings against coding-standards' budgets by scope: runs the prose_budget measurer, then judges contract vs history, misplaced reasoning and missing docs
 
 ## Commands
 
