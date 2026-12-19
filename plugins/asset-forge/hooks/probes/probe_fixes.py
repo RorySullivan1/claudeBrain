@@ -23,11 +23,13 @@ payload on stdin, `CLAUDE_PROJECT_DIR` set) against a planted project:
   Code lists them;
 - a plugin is installed on its own, so a skill, agent, command or workflow that names a sibling
   plugin's skill, agent, command or workflow must name that plugin in the same block or declare
-  it in `dependencies`.
+  it in `dependencies`;
+- a plugin README lists every skill, agent and command the plugin ships and nothing else, each
+  agent with the `model:` its frontmatter sets.
 
 Every case not marked (control) fails on the hook it was added against: 0.1.0 for the first
-four groups, 0.2.0 for the listing group, 0.3.1 for the enabled-set group, 0.4.1 for the cross-reference group, 0.6.0 for the
-agent-description group. The controls prove that
+four groups, 0.2.0 for the listing group, 0.3.1 for the enabled-set group, 0.4.1 for the cross-reference group,
+0.6.0 for the README group, 0.7.0 for the agent-description group. The controls prove that
 a silent result is not just a broken hook; one runs the hook over this repository's real tree.
 """
 from __future__ import annotations
@@ -321,12 +323,52 @@ def cross_refs(tmp: Path) -> dict:
     }
 
 
+def readmes(tmp: Path) -> dict:
+    """A plugin `p` shipping skill `guide`, agent `helper` (`model: sonnet`) and command `go`,
+    with a README that lists them. Each case plants one drift between the README and the assets."""
+    good = ("# p\n\n## Skills\n\n- `guide` — d\n\n## Agents\n\n"
+            "- `p:helper` (model: `sonnet`) — d\n\n## Commands\n\n- `/go` — d\n")
+
+    def plugin(name: str, readme: str | None) -> Path:
+        root = tmp / name
+        write(root / ".claude-plugin" / "plugin.json", '{"name": "p", "version": "0.1.0"}')
+        skill(root, "guide", "name: guide\ndescription: d", base=".")
+        write(root / "agents" / "helper.md",
+              "---\nname: helper\ndescription: d\nmodel: sonnet\n---\nx\n")
+        write(root / "commands" / "go.md", "---\ndescription: d\n---\nx\n")
+        if readme is not None:
+            write(root / "README.md", readme)
+        return root
+
+    wrong_model = plugin("readme-model", good.replace("`sonnet`", "`haiku`"))
+    no_model = plugin("readme-no-model", good.replace(" (model: `sonnet`)", ""))
+    ghost = plugin("readme-ghost", good.replace("- `guide` — d", "- `guide` — d\n- `old-guide` — d"))
+    unlisted = plugin("readme-unlisted", good.replace("- `/go` — d\n", ""))
+    prefix = plugin("readme-prefix", good.replace("`p:helper`", "`q:helper`"))
+    fenced = plugin("readme-fenced", good + "\n## Agents\n\n```\n- `stale` (model: `opus`)\n```\n")
+    nested = plugin("readme-nested", good.replace("## Agents\n\n", "## Agents\n\n### Writers\n\n"))
+    return {
+        "a README agent model that disagrees with frontmatter is reported":
+            "model `haiku`, but its frontmatter sets `model: sonnet`" in guard(wrong_model),
+        "a README agent line with no model is reported": "no model" in guard(no_model),
+        "a README line for an asset the plugin doesn't ship is reported":
+            "`old-guide`, which the plugin doesn't ship" in guard(ghost),
+        "a shipped command the README doesn't list is reported":
+            "doesn't list command `go`" in guard(unlisted),
+        "an agent listed under another plugin's prefix is reported": "`q:helper`" in guard(prefix),
+        "a README that matches its assets is silent (control)": guard(plugin("readme-good", good)) == "",
+        "a plugin with no README is silent (control)": guard(plugin("readme-none", None)) == "",
+        "code fences and `###` subsections don't break the match (control)":
+            guard(fenced) == "" and guard(nested) == "",
+    }
+
+
 def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         for fn in (commit_detection, frontmatter, plugin_citations, launcher, listing,
-                   agent_descriptions, enabled_set, cross_refs):
+                   agent_descriptions, enabled_set, cross_refs, readmes):
             for name, ok in fn(tmp).items():
                 print(f"{'PASS' if ok else 'FAIL'}  {fn.__name__}: {name}")
                 failed += not ok

@@ -4,9 +4,10 @@
 stdin, `CLAUDE_PROJECT_DIR` set) and checks commit/push detection, frontmatter scalars (a
 trailing `# comment`, an empty `description:`), `${CLAUDE_PLUGIN_ROOT}` citations in a plugin's
 skills, commands and `hooks.json`, the launcher, and description sizes against the skill
-listing and the agent cap. Every case not marked (control) failed on the hook it was added
-against. One control runs the hook over this repository's own tree, which must stay clean apart
-from agent descriptions still over the cap. CI runs it.
+listing, cross-plugin references, plugin READMEs against their assets, and the agent
+description cap. Every case not marked (control) failed on the hook it was added against.
+One control runs the hook over this repository's own tree, which must stay clean apart from
+agent descriptions still over the cap. CI runs it.
 
 ## Run log — 2026-12-18 (0.1.0 → 0.2.0)
 
@@ -68,11 +69,25 @@ listing to every project that enables this one.
 
 ## Run log — 2026-12-19 (0.6.0 → 0.7.0)
 
-New `agent_descriptions` group: the Agent tool lists every enabled agent's description in every
-session, and 0.6.0 measured skill descriptions only. Against 0.6.0: both new cases failed, the new
-control passed.
+New `readmes` group: each plugin README lists its skills, agents and commands, each agent with
+its model, and nothing checked that list against the assets. Against 0.6.0: all 5 new cases
+failed, all 3 new controls passed; 0.6.0 skipped `README.md` entirely.
 
 | Gap in 0.6.0 | Effect |
+|---|---|
+| No README check | github-ops, outlook-email and vba-office listed their agents with no model while each runs on `sonnet`. A renamed or removed asset, or a re-tiered agent, would have left its README line stale with no warning. |
+
+The repo-tree control now covers READMEs too: it failed until those three lines gave the model.
+python-dev's `python-developer` line still described the `tools/` layout that PR #90 removed;
+that is prose, which the check leaves alone, and it was fixed by hand.
+
+## Run log — 2026-12-19 (0.7.0 → 0.8.0)
+
+New `agent_descriptions` group: the Agent tool lists every enabled agent's description in every
+session, and 0.7.0 measured skill descriptions only. Against 0.7.0: both new cases failed, the new
+control passed.
+
+| Gap in 0.7.0 | Effect |
 |---|---|
 | No agent description check | 15 agents ran 446 to 1,366 chars with no warning. The four dev agents alone (`software-architect`, `goal-auditor`, `prose-auditor`, `github-operator`) listed 3,811. |
 

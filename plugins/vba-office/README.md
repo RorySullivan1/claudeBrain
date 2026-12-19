@@ -23,7 +23,7 @@ claude plugin install vba-office@claudebrain
 
 ## Agents
 
-- `vba-office:vba-developer` — Senior VBA engineer for this repo's Office automation layer — Excel/Word/Outlook/ PowerPoint macros, `.xlam` add-ins, worksheet UDFs, and UserForm dialogs in…
+- `vba-office:vba-developer` (model: `sonnet`) — Senior VBA engineer for this repo's Office automation layer — Excel/Word/Outlook/ PowerPoint macros, `.xlam` add-ins, worksheet UDFs, and UserForm dialogs in…
 
 ## Evals
 

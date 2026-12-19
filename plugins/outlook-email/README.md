@@ -15,7 +15,7 @@ claude plugin install outlook-email@claudebrain
 
 ## Agents
 
-- `outlook-email:outlook-html-designer` — HTML email designer-builder specialized for Microsoft Outlook — produces complete, Outlook-safe HTML emails (newsletters, notifications, report mailers, OFT-…
+- `outlook-email:outlook-html-designer` (model: `sonnet`) — HTML email designer-builder specialized for Microsoft Outlook — produces complete, Outlook-safe HTML emails (newsletters, notifications, report mailers, OFT-…
 
 ## Evals
 
