@@ -66,3 +66,4 @@ jobs:
           python3 plugins/asset-forge/scripts/trigger_eval.py coverage
           python3 plugins/asset-forge/scripts/agent_eval.py selfcheck --strict
           python3 plugins/asset-forge/scripts/agent_eval.py coverage
+          python3 plugins/asset-forge/scripts/probes/probe_local.py

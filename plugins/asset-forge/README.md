@@ -44,10 +44,13 @@ go into the plugin they are about (see `guides/skills.md`, *Which plugin*).
   loaded).
 - `scripts/agent_eval.py` — planted-defect fixtures for each agent, judged by declarative
   checks, with pass rates for each model tier beside the shipped `model`.
+- `scripts/test_local.py` — the two tests above, in one command against your own signed-in
+  `claude`, with spend caps and one report (`--dry-run` first).
 
 CI runs `selfcheck` for both scripts on every pull request. It checks that the case files are
-well formed, that every check passes its pass sample and fails its fail sample, and that the
-stream parser handles canned input. No model runs in CI.
+well formed and that every check passes its pass sample and fails its fail sample.
+`scripts/probes/probe_local.py` drives the local path end to end against a stand-in CLI. No
+model runs in CI.
 
 ## Workflows (prose, run by name)
 

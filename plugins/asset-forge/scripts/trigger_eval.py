@@ -55,7 +55,15 @@ PASSIVE_TOOLS = {"ToolSearch", "TodoWrite", "TaskCreate"}   # may precede the ro
 RUN_TIMEOUT_S = 180
 MIN_RUN_USD = 0.01
 SHUFFLE_SEED = 7
-KILLED_RUN_USD = 0.05        # spend charged to a run stopped early, before its result event
+KILLED_RUN_USD = 0.05        # spend charged to a stopped run that reported no token usage
+# A routing run is stopped as soon as it has decided, before a skill or subagent runs, so the CLI
+# never reports its cost. It is estimated from the decision's token usage at these USD-per-MTok
+# rates: the highest list price in each family, from claudebrain's token-optimizer pricing.json
+# (checked 2026-10-07), so the estimate errs high and the cap stops early rather than late.
+CEILING_RATES = {   # input, cache_write (5m), cache_read, output
+    "haiku": (1.0, 1.25, 0.1, 5.0), "sonnet": (3.0, 3.75, 0.3, 15.0),
+    "opus": (5.0, 6.25, 0.5, 25.0), "": (10.0, 12.5, 1.0, 50.0),
+}
 
 
 # --------------------------------------------------------------------------- cases
@@ -340,9 +348,26 @@ def routed(events: list[dict], names: dict[str, str]) -> tuple[list[str] | None,
     return invoked, cost
 
 
-def run_one(exe: str, prompt: str, plugin_dirs: list[Path], model: str, budget: float,
+def estimate_usd(events: list[dict]) -> float | None:
+    """Cost of the assistant messages seen so far, from their `usage`, at CEILING_RATES."""
+    seen, total = set(), 0.0
+    for ev in events:
+        m = ev.get("message") or {}
+        u = m.get("usage")
+        if ev.get("type") != "assistant" or not isinstance(u, dict) or m.get("id") in seen:
+            continue
+        seen.add(m.get("id"))
+        model = str(m.get("model") or "")
+        rates = next((r for fam, r in CEILING_RATES.items() if fam and fam in model), CEILING_RATES[""])
+        tokens = (u.get("input_tokens", 0), u.get("cache_creation_input_tokens", 0),
+                  u.get("cache_read_input_tokens", 0), u.get("output_tokens", 0))
+        total += sum(float(t or 0) * r for t, r in zip(tokens, rates)) / 1e6
+    return total if seen else None
+
+
+def run_one(exe: list[str], prompt: str, plugin_dirs: list[Path], model: str, budget: float,
             names: dict[str, str]) -> tuple[list[str] | None, float, str]:
-    cmd = [exe, "-p", prompt, "--output-format", "stream-json", "--verbose", "--model", model,
+    cmd = [*exe, "-p", prompt, "--output-format", "stream-json", "--verbose", "--model", model,
            "--max-turns", "2", "--max-budget-usd", f"{budget:.2f}", "--setting-sources", "project",
            "--disallowedTools", "Edit,Write,NotebookEdit,Bash"]
     for d in plugin_dirs:
@@ -350,7 +375,7 @@ def run_one(exe: str, prompt: str, plugin_dirs: list[Path], model: str, budget: 
     events: list[dict] = []
     with tempfile.TemporaryDirectory(prefix="trigger-") as cwd:
         proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                stdin=subprocess.DEVNULL, text=True, env=ek.claude_env())
+                                stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", env=ek.claude_env())
         start = time.time()
         try:
             for line in proc.stdout:  # type: ignore[union-attr]
@@ -369,7 +394,8 @@ def run_one(exe: str, prompt: str, plugin_dirs: list[Path], model: str, budget: 
             proc.wait()
     inv, cost = routed(events, names)
     if not any(e.get("type") == "result" for e in events):
-        cost = KILLED_RUN_USD   # stopped before the CLI reported spend: count an estimate
+        est = estimate_usd(events)   # stopped before the CLI reported spend
+        cost = est if est is not None else KILLED_RUN_USD
     err = next((str(e.get("result"))[:200] for e in events if e.get("type") == "result" and e.get("is_error")), "")
     return inv, cost, err
 
@@ -381,7 +407,7 @@ def _decided(ev: dict) -> bool:
 
 
 def run(root: Path, out: Path, plugins: list[str] | None, case_plugins: list[str] | None, model: str,
-        repeat: int, cap: float, exe: str) -> str:
+        repeat: int, cap: float, exe: list[str]) -> tuple[str, bool, float]:
     ok, why = ek.signed_in(exe)
     if not ok:
         raise SystemExit(f"`claude -p` cannot run here: {why}\nUse `prepare` + subagents instead.")
@@ -409,8 +435,8 @@ def run(root: Path, out: Path, plugins: list[str] | None, case_plugins: list[str
                 skills = [i.split(":", 1)[1] for i in inv if not i.startswith("agent")]
                 agents = [i.split(":", 1)[1] for i in inv if i.startswith("agent")]
                 f.write(json.dumps({"id": case["id"], "skills": skills, "agents": agents}) + "\n")
-    text, _ = judge_dir(out, f"headless {model}, x{repeat}, ${spent:.2f}")
-    return text
+    text, ok = judge_dir(out, f"headless {model}, x{repeat}, ${spent:.2f}")
+    return text, ok, spent
 
 
 # --------------------------------------------------------------------------- selfcheck
@@ -440,6 +466,12 @@ def selfcheck(root: Path) -> list[str]:
         got, _ = routed(events, names)
         if got != want:
             fails.append(f"routed() gave {got}, want {want}")
+    usage = {"input_tokens": 1000, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 1_000_000,
+             "output_tokens": 0}
+    ev = {"type": "assistant", "message": {"id": "m1", "model": "claude-sonnet-5-5", "usage": usage, "content": []}}
+    est = estimate_usd([ev, ev])
+    if est is None or abs(est - (1000 * 3.0 + 1_000_000 * 0.3) / 1e6) > 1e-9:
+        fails.append(f"estimate_usd() gave {est}; want one sonnet message at ceiling rates")
     rows, tally = score([case], {"a/x": [["skill:a:one"], ["skill:a:two"]]})
     if rows[0]["passed"] or rows[0]["rate"] != "1/2" or tally["skill:a:one"]["hit"] != 1:
         fails.append("score() mishandles repeats")
@@ -506,8 +538,10 @@ def main() -> int:
         return 0 if ok else 1
     if a.cmd == "run":
         out = a.out or ek.SCRATCH / "triggers-headless"
-        print(run(root, out, split(a.plugins), split(a.cases), a.model, a.repeat, a.cap_usd, ek.find_claude(a.claude)))
-        return 0
+        text, ok, _ = run(root, out, split(a.plugins), split(a.cases), a.model, a.repeat, a.cap_usd,
+                          ek.find_claude(a.claude))
+        print(text)
+        return 0 if ok else 1
     return 2
 
 

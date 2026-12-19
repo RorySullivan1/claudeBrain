@@ -23,9 +23,9 @@ failures and stop. A model run against broken cases measures nothing.
 
 ## 2. Pick the mode
 
-Check whether `claude -p` can run here. Signed in, `trigger_eval.py run` and `agent_eval.py run`
-use the real router and agents. Before you start, tell the user the cap (`--cap-usd`, default
-$2). Not signed in, which is the case in a cloud container, use the in-session steps below
+Check whether `claude -p` can run here. If it is signed in, run
+`${CLAUDE_PLUGIN_ROOT}/scripts/test_local.py`, which uses the real router and agents. Run it
+with `--dry-run` first, and show the user the plan and the caps before you spend anything. Not signed in, which is the case in a cloud container, use the in-session steps below
 and say that the trigger results are simulated.
 
 ## 3. Triggers (in-session)

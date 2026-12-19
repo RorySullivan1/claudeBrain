@@ -57,7 +57,48 @@ nothing to catch, and `selfcheck` reports it.
 | in-session agent run | `prepare CASE --model M` copies the fixture and prints a prompt. A subagent on model M plays the agent from its file (`--as native` gives the prompt for the real agent type). Then `judge RUN_DIR`. | Same | one subagent per run |
 | headless | `run` drives `claude -p`. For triggers, it uses the real listing (`--plugin-dir`) and reads the first Skill or Agent call. For agents, it uses the agent's body as the system prompt and its `tools:` as the allowed tools. | A machine with a signed-in `claude` | `--cap-usd`, default $2 |
 
-`/test-assets` runs the in-session modes and summarises. `agent_eval.py summary` lists the
+`/test-assets` runs the in-session modes and summarises.
+
+## On your own machine
+
+`scripts/test_local.py` is the headless mode as one command. Run it from the repo root on a
+machine where `claude` is installed and signed in:
+
+```bash
+python3 plugins/asset-forge/scripts/test_local.py --dry-run     # preflight and plan
+python3 plugins/asset-forge/scripts/test_local.py               # triggers on sonnet, agents on their shipped model
+python3 plugins/asset-forge/scripts/test_local.py --skip-triggers --tiers haiku,sonnet --repeat 2
+python3 plugins/asset-forge/scripts/test_local.py --cases github-ops --agents prose-auditor-planted-prose
+```
+
+The script runs four steps:
+
+1. **Preflight.** It finds the CLI and makes one tiny sign-in probe. It also lists any missing
+   tools that checks use: pytest, numpy, pandas, ruff, pyyaml. To install them, run
+   `python3 -m pip install pytest numpy pandas ruff pyyaml`.
+2. **Self-checks.** It stops if any check fails.
+3. **Triggers and agents.** Each phase has its own cap: `--trigger-cap-usd` (default $2) and
+   `--agent-cap-usd` (default $6).
+4. **Report.** It writes `local-report.md` in the run directory and prints the path.
+
+The exit code is non-zero when any case failed.
+
+- A routing run stops as soon as the first Skill or Agent call shows what was picked, before
+  that skill or subagent runs. So the CLI never reports that run's cost. The runner estimates
+  it from the message's token usage at the highest list price in the model's family, so the
+  cap triggers early rather than late. Each run also passes `--max-budget-usd` to the CLI.
+- Runs use `--setting-sources project` in an empty scratch directory. Your own user-level
+  skills and plugins stay out of the listing, so results are reproducible across machines.
+- An agent run gets its `tools:` allowlist, Bash included, inside a scratch copy of the
+  fixture. Only run it on a machine where that is acceptable.
+- On Windows, use `python` or `py` for `python3`, and the native `claude.exe` install. An npm
+  `claude.cmd` shim can mangle multi-line prompts. `--claude` (or `$CLAUDE_BIN`) points at
+  another CLI, as a path or a command line.
+
+`scripts/probes/probe_local.py` tests all of this in CI against `fake_claude.py`, a stand-in
+CLI. It checks the argv each runner builds, the stop on a signed-out CLI, the early stop and
+cost estimate, the judging of returned reports and of a writer's edits, and the report and
+exit code of `test_local.py`. It cannot test a real model's behaviour. `agent_eval.py summary` lists the
 pass rate for each tier beside the shipped `model`. It says "could move down" only when a
 cheaper tier passed at least two runs with no failures.
 
@@ -76,6 +117,10 @@ cheaper tier passed at least two runs with no failures.
   reported.
 - **Agent runs vary.** One pass is one sample. Before moving an agent's `model`, get two passes
   on the new tier.
-- **CI cannot run a model.** CI has no signed-in CLI and no API key. It runs `lint` and
-  `selfcheck` only. Model runs happen in a session, or on a machine where `claude -p` is signed
-  in.
+- **CI cannot run a model.** CI has no signed-in CLI and no API key. It runs the self-checks
+  and `probe_local.py` against a stand-in CLI. Model runs happen in a session, or with
+  `test_local.py` on a machine where `claude` is signed in.
+- **The stream-json shape is assumed, not observed.** The stand-in CLI emits what
+  skill-creator's parser reads: an `assistant` message whose `tool_use` is `Skill` (`skill`) or
+  `Agent`/`Task` (`subagent_type`). Check the first local report closely. If every case shows
+  "nothing fired", the CLI's event shape has changed.

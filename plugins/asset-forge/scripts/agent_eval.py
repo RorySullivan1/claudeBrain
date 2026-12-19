@@ -185,7 +185,7 @@ def materialize(case: dict, run: Path) -> None:
     shutil.copytree(case["dir"] / "project", proj)
     if case.get("setup"):
         r = subprocess.run([sys.executable, "-I", str(case["dir"] / case["setup"]), str(proj)],
-                           capture_output=True, text=True, timeout=CMD_TIMEOUT_S)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=CMD_TIMEOUT_S)
         if r.returncode:
             raise SystemExit(f"{case['key']} setup failed: {r.stderr[-500:]}")
     (run / "meta.json").write_text(json.dumps({"case": case["key"], "snapshot": snapshot(proj)}, indent=1),
@@ -293,7 +293,7 @@ def run_check(chk: dict, case: dict, run: Path, rep: str, diff: list[str]) -> bo
             injected.append(d)
         try:
             argv = [sys.executable if a == "{python}" else a for a in chk["cmd"]]
-            r = subprocess.run(argv, cwd=proj / chk.get("cwd", "."), capture_output=True, text=True,
+            r = subprocess.run(argv, cwd=proj / chk.get("cwd", "."), capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=CMD_TIMEOUT_S)
             return r.returncode == 0
         except (OSError, subprocess.TimeoutExpired):
@@ -303,7 +303,7 @@ def run_check(chk: dict, case: dict, run: Path, rep: str, diff: list[str]) -> bo
                 d.unlink(missing_ok=True)
     if "script" in chk:
         r = subprocess.run([sys.executable, "-I", str(case["dir"] / chk["script"]), str(run)],
-                           capture_output=True, text=True, timeout=CMD_TIMEOUT_S)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=CMD_TIMEOUT_S)
         try:
             return {str(k): v for k, v in json.loads(r.stdout).items()}
         except ValueError:
@@ -332,12 +332,12 @@ def judge(case: dict, run: Path) -> dict:
 
 
 # --------------------------------------------------------------------------- headless
-def run_headless(case: dict, run: Path, model: str, budget: float, exe: str, root: Path) -> float:
+def run_headless(case: dict, run: Path, model: str, budget: float, exe: list[str], root: Path) -> float:
     asset = case["asset"]
     every = ek.plugins(root)
     pdir = every[case["plugin"]]
     body = ek.agent_body(asset["path"]).replace("${CLAUDE_PLUGIN_ROOT}", str(pdir))
-    cmd = [exe, "-p", prompt_for(case, run, "native", root), "--output-format", "json", "--model", model,
+    cmd = [*exe, "-p", prompt_for(case, run, "native", root), "--output-format", "json", "--model", model,
            "--system-prompt", body, "--max-budget-usd", f"{budget:.2f}", "--setting-sources", "project",
            "--plugin-dir", str(pdir)]
     for dep in ek.dependencies(pdir, every):
@@ -346,14 +346,34 @@ def run_headless(case: dict, run: Path, model: str, budget: float, exe: str, roo
         cmd += ["--allowedTools", asset["tools"].replace(" ", "")]
     if case.get("readonly"):
         cmd += ["--disallowedTools", "Edit,Write,NotebookEdit"]
-    r = subprocess.run(cmd, cwd=run / "project", capture_output=True, text=True, timeout=RUN_TIMEOUT_S,
-                       env=ek.claude_env(), stdin=subprocess.DEVNULL)
     try:
+        r = subprocess.run(cmd, cwd=run / "project", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=RUN_TIMEOUT_S,
+                           env=ek.claude_env(), stdin=subprocess.DEVNULL)
         data = json.loads(r.stdout.strip().splitlines()[-1])
-    except (ValueError, IndexError):
-        data = {"result": "", "total_cost_usd": budget}
+    except (ValueError, IndexError, OSError, subprocess.TimeoutExpired):
+        data = {"result": "", "total_cost_usd": budget}   # unknown spend: charge the whole budget
     (run / "report.md").write_text(str(data.get("result") or ""), encoding="utf-8")
     return float(data.get("total_cost_usd") or 0)
+
+
+def run_case(case: dict, model: str, repeat: int, cap: float, exe: list[str], root: Path,
+             results: Path) -> tuple[list[dict], float]:
+    """`repeat` headless runs of one case on one model, judged and appended to `results`."""
+    rows, spent = [], 0.0
+    for n in range(1, repeat + 1):
+        left = cap - spent
+        if left < 0.05:
+            print(f"{case['key']} {model}: cap reached after ${spent:.2f}", file=sys.stderr)
+            break
+        run = RUNS / "runs" / f"{case['key'].replace('/', '__')}__{model}__h{n}"
+        materialize(case, run)
+        cost = run_headless(case, run, model, min(left, 1.0), exe, root)
+        spent += cost
+        res = judge(case, run)
+        res.update({"model": model, "n": n, "mode": "headless", "cost_usd": round(cost, 4)})
+        ek.append_jsonl(results, res)
+        rows.append(res)
+    return rows, spent
 
 
 # --------------------------------------------------------------------------- summary
@@ -489,19 +509,7 @@ def main() -> int:
         ok, why = ek.signed_in(exe)
         if not ok:
             raise SystemExit(f"`claude -p` cannot run here: {why}\nUse `prepare` + a subagent instead.")
-        spent = 0.0
-        for n in range(1, a.repeat + 1):
-            left = a.cap_usd - spent
-            if left < 0.05:
-                print(f"cap reached after ${spent:.2f}", file=sys.stderr)
-                break
-            run = RUNS / "runs" / f"{case['key'].replace('/', '__')}__{a.model}__h{n}"
-            materialize(case, run)
-            cost = run_headless(case, run, a.model, min(left, 1.0), exe, root)
-            spent += cost
-            res = judge(case, run)
-            res.update({"model": a.model, "n": n, "mode": "headless", "cost_usd": cost})
-            ek.append_jsonl(a.results, res)
+        for res in run_case(case, a.model, a.repeat, a.cap_usd, exe, root, a.results)[0]:
             print(json.dumps(res))
         print(summary(a.results, cases))
         return 0

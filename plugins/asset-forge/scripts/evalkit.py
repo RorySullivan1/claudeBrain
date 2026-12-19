@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +21,7 @@ import asset_integrity as ai  # noqa: E402
 EVAL_DIR = "evals"                      # plugins/<p>/evals/
 TRIGGERS = "triggers.jsonl"             # plugins/<p>/evals/triggers.jsonl
 AGENT_CASES = "agents"                  # plugins/<p>/evals/agents/<case>/case.json
-SCRATCH = Path(os.environ.get("ASSET_EVAL_DIR") or "/tmp/asset-evals")
+SCRATCH = Path(os.environ.get("ASSET_EVAL_DIR") or Path(tempfile.gettempdir()) / "asset-evals")
 SCRUB_ENV = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_REMOTE_SESSION_ID")
 
 
@@ -118,11 +120,21 @@ def append_jsonl(path: Path, row: dict) -> None:
         f.write(json.dumps(row) + "\n")
 
 
-def find_claude(explicit: str | None) -> str:
-    exe = explicit or shutil.which("claude")
+def find_claude(explicit: str | None = None) -> list[str]:
+    """The command that starts the CLI, as an argv prefix: `--claude` (a path, or a command line
+    such as "python3 fake_claude.py"), else $CLAUDE_BIN, else `claude` on PATH."""
+    explicit = explicit or os.environ.get("CLAUDE_BIN")
+    if explicit:
+        if Path(explicit).is_file():
+            return [explicit]
+        if os.name == "nt":   # Windows: split like cmd.exe, then drop the quotes it keeps
+            return [t[1:-1] if len(t) > 1 and t[0] == t[-1] == '"' else t for t in shlex.split(explicit, posix=False)]
+        return shlex.split(explicit)
+    exe = shutil.which("claude")
     if not exe:
-        raise SystemExit("no `claude` on PATH; pass --claude, or use the in-session `prepare` mode")
-    return exe
+        raise SystemExit("no `claude` on PATH; install Claude Code, pass --claude, or use the in-session "
+                         "`prepare` mode")
+    return [exe]
 
 
 def claude_env() -> dict:
@@ -131,12 +143,12 @@ def claude_env() -> dict:
     return {k: v for k, v in os.environ.items() if k not in SCRUB_ENV}
 
 
-def signed_in(exe: str) -> tuple[bool, str]:
+def signed_in(exe: list[str]) -> tuple[bool, str]:
     """Can this machine run `claude -p` at all? (False, why) when it is not signed in."""
     try:
-        r = subprocess.run([exe, "-p", "Reply with the single word OK.", "--output-format", "json",
+        r = subprocess.run([*exe, "-p", "Reply with the single word OK.", "--output-format", "json",
                             "--max-turns", "1", "--max-budget-usd", "0.05"],
-                           capture_output=True, text=True, timeout=120, env=claude_env(),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, env=claude_env(),
                            stdin=subprocess.DEVNULL)
         data = json.loads(r.stdout.strip().splitlines()[-1])
     except (OSError, ValueError, IndexError, subprocess.TimeoutExpired) as e:
