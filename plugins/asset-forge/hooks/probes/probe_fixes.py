@@ -17,6 +17,7 @@ payload on stdin, `CLAUDE_PROJECT_DIR` set) against a planted project:
   missing script exits 0 instead of 2;
 - skill descriptions fit the listing: an entry past 1,536 chars (`when_to_use` included), a
   `description` past 1,024, and a directory whose listing passes 8,000 chars are reported;
+- an agent `description` past 400 chars is reported, since the Agent tool lists every one;
 - the listing is shared, so a project's `.claude/settings.json` is measured over every plugin it
   enables that a marketplace in the tree holds, with entries named `plugin:name` the way Claude
   Code lists them;
@@ -25,7 +26,8 @@ payload on stdin, `CLAUDE_PROJECT_DIR` set) against a planted project:
   it in `dependencies`.
 
 Every case not marked (control) fails on the hook it was added against: 0.1.0 for the first
-four groups, 0.2.0 for the listing group, 0.3.1 for the enabled-set group, 0.4.1 for the cross-reference group. The controls prove that
+four groups, 0.2.0 for the listing group, 0.3.1 for the enabled-set group, 0.4.1 for the cross-reference group, 0.6.0 for the
+agent-description group. The controls prove that
 a silent result is not just a broken hook; one runs the hook over this repository's real tree.
 """
 from __future__ import annotations
@@ -69,6 +71,17 @@ def guard(root: Path, command: str = "git commit -m x") -> str:
         return json.loads(out)["hookSpecificOutput"]["additionalContext"]
     except (ValueError, KeyError):
         return f"<unparseable: {out!r}>"
+
+
+# Trimmed under the 400-char agent cap by #108. Other plugins' agents still run over it, and
+# trimming them is a follow-up, so the real-tree control tolerates only that finding.
+DEV_AGENTS = ("software-architect", "goal-auditor", "prose-auditor", "github-operator",
+              "python-developer")
+
+
+def real_tree_clean() -> bool:
+    lines = [l for l in guard(REPO).splitlines() if l.startswith("  ")]
+    return all(" over the 400 agent cap" in l for l in lines)
 
 
 def write(path: Path, text: str) -> None:
@@ -155,19 +168,23 @@ def launcher(tmp: Path) -> dict:
                 for h in commands) and shutil.which("sh") is not None,
         f"a missing hook script exits 0, not 2 (exit {code})": code == 0,
         "project with no assets is silent (control)": guard(bare) == "",
-        "this repository's real tree is clean, its enabled sets included (control)": guard(REPO) == "",
+        "this repository's real tree is clean apart from agent descriptions, its enabled sets "
+        "included (control)": real_tree_clean(),
+        "this repository's dev agents fit the agent description cap": not any(
+            f"/{a}.md" in guard(REPO) for a in DEV_AGENTS),
     }
 
 
-def listing(tmp: Path) -> dict:
-    def folded(n: int) -> str:
-        """A `>` folded description of exactly n chars, wrapped the way the repo writes them."""
-        words = ("x" * 9 + " ") * (n // 10) + "x" * (n % 10)
-        lines = [words[i:i + 80].strip() for i in range(0, len(words), 80)]
-        text = " ".join(lines)
-        text += "x" * (n - len(text))
-        return "description: >\n" + "\n".join("  " + text[i:i + 80] for i in range(0, len(text), 80))
+def folded(n: int) -> str:
+    """A `>` folded description of exactly n chars, wrapped the way the repo writes them."""
+    words = ("x" * 9 + " ") * (n // 10) + "x" * (n % 10)
+    lines = [words[i:i + 80].strip() for i in range(0, len(words), 80)]
+    text = " ".join(lines)
+    text += "x" * (n - len(text))
+    return "description: >\n" + "\n".join("  " + text[i:i + 80] for i in range(0, len(text), 80))
 
+
+def listing(tmp: Path) -> dict:
     over_cap = tmp / "over-cap"
     skill(over_cap, "foo", "name: foo\ndescription: " + "d" * 1600)
     when = tmp / "when-to-use"
@@ -189,6 +206,26 @@ def listing(tmp: Path) -> dict:
         "12 skills of 700 chars are reported against the 8,000 budget": "8,000" in guard(budget),
         "a folded description of exactly 1,024 chars is silent (control)": guard(at_limit) == "",
         "10 skills of 700 chars fit the budget (control)": guard(under) == "",
+    }
+
+
+def agent_descriptions(tmp: Path) -> dict:
+    """The Agent tool lists every enabled agent's description in every session: one past 400
+    chars is reported, in a project's `.claude/agents/` and in a plugin's `agents/` alike."""
+    def agent(root: Path, desc: str, base: str = ".claude") -> Path:
+        write(root / base / "agents" / "foo.md", f"---\nname: foo\n{desc}\ntools: Read\n---\nbody\n")
+        return root
+    project = agent(tmp / "agent-over", "description: " + "d" * 500)
+    plugin = tmp / "agent-plugin"
+    write(plugin / ".claude-plugin" / "plugin.json", '{"name": "p", "version": "0.1.0"}')
+    agent(plugin, folded(500), base=".")
+    at_cap = agent(tmp / "agent-at-cap", folded(400))
+    return {
+        "a 500-char agent description is reported against the 400 cap":
+            "agents/foo.md `description:` is 500 chars" in guard(project),
+        "a plugin agent's folded 500-char description is reported":
+            "agents/foo.md `description:` is 500 chars" in guard(plugin),
+        "a folded agent description of exactly 400 chars is silent (control)": guard(at_cap) == "",
     }
 
 
@@ -289,7 +326,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         for fn in (commit_detection, frontmatter, plugin_citations, launcher, listing,
-                   enabled_set, cross_refs):
+                   agent_descriptions, enabled_set, cross_refs):
             for name, ok in fn(tmp).items():
                 print(f"{'PASS' if ok else 'FAIL'}  {fn.__name__}: {name}")
                 failed += not ok

@@ -15,11 +15,18 @@ Author with the `agent-authoring` skill, plus `developer-agent-authoring`,
 `knowledge-agent-authoring` or `product-manager-agent-authoring` for those roles. Scaffold with
 `/add-agent`.
 
+## Description budget
+
+The Agent tool lists every enabled agent's `description` in every session, so each one is paid
+for whether the agent runs or not. Keep it to identity, the "Use proactively" cue and three or
+four phrasings users say, about 300 characters; boundaries against sibling agents and skills go
+in the body. The asset-integrity hook reports a `description` over 400 characters.
+
 ## Where to look for a finished one
 
 Every plugin's `agents/` folder holds worked examples, such as claudebrain's `token-manager` (a
 context-economy worker) and `spend-auditor` (read-only, on Haiku), python-dev's
-`python-developer` (on Haiku), and project-flow's `software-architect` and `goal-auditor`
+`python-developer` (on Sonnet), and project-flow's `software-architect` and `goal-auditor`
 (read-only, on Haiku). `claude plugin
 details <name>@claudebrain` lists a plugin's agents with their always-on token cost.
 

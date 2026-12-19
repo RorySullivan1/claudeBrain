@@ -4,8 +4,9 @@
 stdin, `CLAUDE_PROJECT_DIR` set) and checks commit/push detection, frontmatter scalars (a
 trailing `# comment`, an empty `description:`), `${CLAUDE_PLUGIN_ROOT}` citations in a plugin's
 skills, commands and `hooks.json`, the launcher, and description sizes against the skill
-listing. Every case not marked (control) failed on the hook it was added against. One control
-runs the hook over this repository's own tree, which must stay clean. CI runs it.
+listing and the agent cap. Every case not marked (control) failed on the hook it was added
+against. One control runs the hook over this repository's own tree, which must stay clean apart
+from agent descriptions still over the cap. CI runs it.
 
 ## Run log — 2026-12-18 (0.1.0 → 0.2.0)
 
@@ -64,3 +65,18 @@ fallback where a step depends on it (contrast measured by the WCAG formula, a ge
 place of `token-manager`, a hand-written note in place of `knowledge-router`). No dependency was
 added: each reference is a hand-off or an example, and a dependency would add the other plugin's
 listing to every project that enables this one.
+
+## Run log — 2026-12-19 (0.6.0 → 0.7.0)
+
+New `agent_descriptions` group: the Agent tool lists every enabled agent's description in every
+session, and 0.6.0 measured skill descriptions only. Against 0.6.0: both new cases failed, the new
+control passed.
+
+| Gap in 0.6.0 | Effect |
+|---|---|
+| No agent description check | 15 agents ran 446 to 1,366 chars with no warning. The four dev agents alone (`software-architect`, `goal-auditor`, `prose-auditor`, `github-operator`) listed 3,811. |
+
+The cap is 400, a house limit rather than a Claude Code one. The dev agents were trimmed under it
+(those four to 316–341 chars, `python-developer` to 264), and a repo-tree case checks that none
+of them is reported. The other 10 still run over it; the real-tree control tolerates that one
+finding until they are trimmed.

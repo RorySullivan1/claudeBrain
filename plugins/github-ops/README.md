@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install github-ops@claudebrain
 ```
 
-**Always-on context cost:** ~427 tokens per session (`claude plugin details github-ops@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~314 tokens per session (`claude plugin details github-ops@claudebrain`). Skills and agents add more only when they fire.
 
 Some assets must live where GitHub reads them. `skills/github-issues/installs.json` and
 `skills/github-pull-requests/installs.json` map each template to its `.github/` target, and
@@ -22,7 +22,7 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Agents
 
-- `github-ops:github-operator` — GitHub workflow operator for this repo — opens and formats pull requests, files and triages issues, cuts releases, and writes reviews/comments, all to a cons…
+- `github-ops:github-operator` (model: `sonnet`) — Does GitHub collaboration work in its own context and returns a summary with links: opens PRs, files and triages issues, cuts releases, writes reviews and replies
 
 ## Commands
 

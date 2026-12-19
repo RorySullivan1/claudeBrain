@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install python-dev@claudebrain
 ```
 
-**Always-on context cost:** ~288 tokens per session (`claude plugin details python-dev@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~251 tokens per session (`claude plugin details python-dev@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
@@ -18,7 +18,7 @@ claude plugin install python-dev@claudebrain
 
 ## Agents
 
-- `python-dev:python-developer` (model: `sonnet`) — Senior Python engineer for this repo's general tooling layer (`tools/`)
+- `python-dev:python-developer` (model: `sonnet`) — Senior Python engineer for a project's general-purpose Python: scripts, CLI helpers, build utilities, modules and their tests
 
 ## Evals
 
