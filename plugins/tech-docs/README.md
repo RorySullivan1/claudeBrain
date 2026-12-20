@@ -16,7 +16,7 @@ claude plugin install tech-docs@claudebrain
 
 ## Evals
 
-`evals/triggers.jsonl` holds 5 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 7 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

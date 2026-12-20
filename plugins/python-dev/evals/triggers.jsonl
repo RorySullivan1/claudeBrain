@@ -9,3 +9,8 @@
 {"id": "python-deployment-2", "prompt": "Deploy this Python service to AWS Lambda with a CI/CD pipeline.", "expect": ["skill:python-deployment"]}
 {"id": "python-developer-1", "prompt": "Add a data-prep script under tools/ that normalizes the CSV exports, with tests; do it in its own context and hand me the diff.", "expect": ["agent:python-developer"]}
 {"id": "python-developer-neg", "prompt": "Price this European call option with Black-Scholes in our quant module.", "reject": ["agent:python-developer"]}
+{"id": "python-development-para", "prompt": "I need a little Python thing I can run from the terminal that takes a folder of .json files and spits out one .parquet.", "expect": ["skill:python-development"]}
+{"id": "python-maintenance-para", "prompt": "Since Tuesday our nightly .py job dies halfway through with 'dictionary changed size during iteration'.", "expect": ["skill:python-maintenance"]}
+{"id": "python-review-para", "prompt": "I'm about to merge loader.py. Would you be happy putting your name to it?", "expect": ["skill:python-review"]}
+{"id": "python-deployment-para", "prompt": "The FastAPI app runs fine on my laptop. What's left before real customers can hit it?", "expect": ["skill:python-deployment"]}
+{"id": "python-developer-para", "prompt": "Our .py build helper should also zip the docs, tests included. Don't do it in this chat. Hand it off and send me back what changed.", "expect": ["agent:python-developer"]}

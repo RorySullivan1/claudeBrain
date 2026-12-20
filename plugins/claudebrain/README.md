@@ -48,7 +48,7 @@ Measured impact (`python3 benchmarks/impact.py`): about 190 ms of hooks at sessi
 
 ## Evals
 
-`evals/triggers.jsonl` holds 20 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `token-manager-bulk-triage` (token-manager). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 32 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `spend-auditor-idle-and-switch` (spend-auditor), `token-manager-bulk-triage` (token-manager). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

@@ -25,7 +25,7 @@ claude plugin install quant-finance@claudebrain
 
 ## Evals
 
-`evals/triggers.jsonl` holds 14 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `data-analyst-simpsons-paradox` (data-analyst), `quant-developer-risk-metrics` (finance-quantitative-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 18 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `data-analyst-simpsons-paradox` (data-analyst), `quant-developer-risk-metrics` (finance-quantitative-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

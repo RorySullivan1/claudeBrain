@@ -10,3 +10,9 @@
 {"id": "github-releases-2", "prompt": "What should the next semver be given these merged PRs, and can you cut that release?", "expect": ["skill:github-releases"]}
 {"id": "github-operator-1", "prompt": "Triage the backlog: label the 30 open issues, close duplicates, and hand me a summary.", "expect": ["agent:github-operator"]}
 {"id": "github-ops-neg-1", "prompt": "Explain what git rebase does compared with merge.", "reject": ["skill:github-pull-requests", "skill:github-issues", "agent:github-operator"]}
+{"id": "github-issues-para", "prompt": "The export button does nothing on Firefox. I can't fix it today, so write it up properly on GitHub for whoever picks it up.", "expect": ["skill:github-issues"]}
+{"id": "github-pull-requests-para", "prompt": "This branch is ready for the team to look at. Put it up for them on GitHub with a clear write-up of what changed.", "expect": ["skill:github-pull-requests"]}
+{"id": "github-comments-para", "prompt": "Priya says my retry loop can spin forever. Answer them on GitHub, under the line they mean. I think they're right.", "expect": ["skill:github-comments"], "reject": ["skill:github-issues"]}
+{"id": "github-releases-para", "prompt": "Nine things have landed since we last shipped to users. Work out what number this one gets and tell people what's new.", "expect": ["skill:github-releases"]}
+{"id": "github-operator-para", "prompt": "Go through everything people have filed on GitHub this quarter, sort it, bin the repeats, and come back with a one-page summary. Keep the detail out of this chat.", "expect": ["agent:github-operator"]}
+{"id": "github-releases-word-neg", "prompt": "Release the COM object in this C# method when it's done.", "reject": ["skill:github-releases"], "note": "the words of the name, none of the meaning"}

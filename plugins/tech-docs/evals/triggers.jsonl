@@ -3,3 +3,5 @@
 {"id": "user-guide-1", "prompt": "Write a user guide for the expense macro so finance staff can use it without me.", "expect": ["skill:user-guide-drafter"]}
 {"id": "user-guide-2", "prompt": "Explain how to use this dashboard to non-technical managers in a README for users.", "expect": ["skill:user-guide-drafter"]}
 {"id": "user-guide-neg", "prompt": "Document the module architecture and API reference for new engineers.", "expect": ["skill:technical-documentation-drafter"], "reject": ["skill:user-guide-drafter"]}
+{"id": "technical-docs-para", "prompt": "New engineers keep asking how the pieces of this service fit together and how to run it. Write that down for them.", "expect": ["skill:technical-documentation-drafter"], "reject": ["skill:user-guide-drafter"]}
+{"id": "user-guide-para", "prompt": "The accounts team will use my spreadsheet from Monday. Write them something they can follow without ringing me.", "expect": ["skill:user-guide-drafter"], "reject": ["skill:technical-documentation-drafter"]}

@@ -22,7 +22,24 @@ EVAL_DIR = "evals"                      # plugins/<p>/evals/
 TRIGGERS = "triggers.jsonl"             # plugins/<p>/evals/triggers.jsonl
 AGENT_CASES = "agents"                  # plugins/<p>/evals/agents/<case>/case.json
 SCRATCH = Path(os.environ.get("ASSET_EVAL_DIR") or Path(tempfile.gettempdir()) / "asset-evals")
-SCRUB_ENV = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_REMOTE_SESSION_ID")
+# The calling session's identity and effort: a child that inherits them reports this session's id,
+# or runs at this session's effort, which changes what is being measured. Auth and provider
+# variables (ANTHROPIC_*, CLAUDE_CONFIG_DIR, CLAUDE_CODE_USE_*) pass through.
+SCRUB_ENV = {"CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_CODE_EFFORT_LEVEL", "CLAUDE_CODE_SESSION_ID",
+             "CLAUDE_CODE_REMOTE_SESSION_ID", "CLAUDE_CODE_HOST_SESSION_ID", "CLAUDE_CODE_CHILD_SESSION",
+             "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
+             "CLAUDE_PROJECT_DIR"}
+# No run may act on GitHub as you: a bad token overrides the `gh` sign-in, and git never prompts.
+NO_GITHUB = {"GH_TOKEN": "asset-eval-no-access", "GITHUB_TOKEN": "asset-eval-no-access",
+             "GH_PROMPT_DISABLED": "1", "GIT_TERMINAL_PROMPT": "0"}
+# Every nested run: only the plugins under test (your MCP servers and connectors stay out, so an
+# agent can't reach them and the tool list is the same on every machine), and no saved session
+# (a saved one would land in the logs the spend audit reads).
+ISOLATE = ["--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence"]
+
+for _stream in (sys.stdout, sys.stderr):   # Windows pipes default to cp1252, which mangles or rejects non-ASCII
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def repo_root(start: Path | None = None) -> Path:
@@ -138,16 +155,16 @@ def find_claude(explicit: str | None = None) -> list[str]:
 
 
 def claude_env() -> dict:
-    """The environment for a nested `claude -p`: this session's ids scrubbed, or the child
-    reports them, and CLAUDECODE unset so the CLI agrees to nest."""
-    return {k: v for k, v in os.environ.items() if k not in SCRUB_ENV}
+    """The environment for a nested `claude -p`: this session's identity scrubbed (CLAUDECODE
+    unset lets the CLI nest) and GitHub access removed."""
+    return {**{k: v for k, v in os.environ.items() if k not in SCRUB_ENV}, **NO_GITHUB}
 
 
 def signed_in(exe: list[str]) -> tuple[bool, str]:
     """Can this machine run `claude -p` at all? (False, why) when it is not signed in."""
     try:
         r = subprocess.run([*exe, "-p", "Reply with the single word OK.", "--output-format", "json",
-                            "--max-turns", "1", "--max-budget-usd", "0.05"],
+                            "--max-turns", "1", "--max-budget-usd", "0.25", "--model", "haiku", *ISOLATE],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, env=claude_env(),
                            stdin=subprocess.DEVNULL)
         data = json.loads(r.stdout.strip().splitlines()[-1])

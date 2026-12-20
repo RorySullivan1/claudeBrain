@@ -7,3 +7,6 @@
 {"id": "vsto-review-1", "prompt": "Here's our VSTO C# code; why does it crash Excel on close? Check COM release.", "expect": ["skill:vsto-review"]}
 {"id": "vsto-developer-1", "prompt": "Implement a new task pane with a refresh button in our Excel VSTO add-in and give me a diff and a verification report.", "expect": ["agent:vsto-developer"]}
 {"id": "vsto-neg-1", "prompt": "My Excel VBA macro throws error 91 on the Set line.", "reject": ["skill:vsto-maintenance", "skill:vsto-development"]}
+{"id": "vsto-maintenance-para", "prompt": "Our C# Excel plug-in vanished from the ribbon on three machines overnight, and ticking its box under COM Add-ins doesn't stick.", "expect": ["skill:vsto-maintenance"]}
+{"id": "vsto-review-para", "prompt": "EXCEL.EXE hangs around in Task Manager after I close it, and I suspect our C# add-in. Look over ThisAddIn.cs for me.", "expect": ["skill:vsto-review"]}
+{"id": "vsto-developer-para", "prompt": "Our .NET Excel add-in needs a side panel that lists recent files. Go and build it in the repo, then come back with the changes and how to try it.", "expect": ["agent:vsto-developer"]}

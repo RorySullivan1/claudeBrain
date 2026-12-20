@@ -3,3 +3,4 @@
 {"id": "factsheet-1", "prompt": "Build a branded fund factsheet PDF with performance tables and the compliance disclaimer.", "expect": ["skill:factsheet-template"]}
 {"id": "factsheet-2", "prompt": "We need a monthly tearsheet for each fund from this data contract.", "expect": ["skill:factsheet-template"]}
 {"id": "print-pdf-neg-1", "prompt": "Merge these three PDFs into one and rotate page 2.", "reject": ["skill:weasyprint-print-html", "skill:factsheet-template"]}
+{"id": "factsheet-para", "prompt": "Clients want a two-page PDF each quarter with the fund's returns, top holdings and the small print.", "expect": ["skill:factsheet-template"]}

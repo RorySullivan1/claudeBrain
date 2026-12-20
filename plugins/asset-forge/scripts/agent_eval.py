@@ -338,8 +338,10 @@ def run_headless(case: dict, run: Path, model: str, budget: float, exe: list[str
     pdir = every[case["plugin"]]
     body = ek.agent_body(asset["path"]).replace("${CLAUDE_PLUGIN_ROOT}", str(pdir))
     cmd = [*exe, "-p", prompt_for(case, run, "native", root), "--output-format", "json", "--model", model,
-           "--system-prompt", body, "--max-budget-usd", f"{budget:.2f}", "--setting-sources", "project",
+           "--system-prompt", body, "--max-budget-usd", f"{budget:.2f}", *ek.ISOLATE,
            "--plugin-dir", str(pdir)]
+    if asset["fm"].get("maxTurns"):
+        cmd += ["--max-turns", asset["fm"]["maxTurns"]]
     for dep in ek.dependencies(pdir, every):
         cmd += ["--plugin-dir", str(every[dep])]
     if asset["tools"]:

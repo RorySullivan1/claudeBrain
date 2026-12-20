@@ -6,3 +6,6 @@
 {"id": "software-architect-1", "prompt": "How should I structure this project so we can add a web API next quarter without rewriting the core?", "expect": ["agent:software-architect"]}
 {"id": "software-architect-2", "prompt": "Where should this currency-formatting helper live, and is the package layout well organized?", "expect": ["agent:software-architect"]}
 {"id": "software-architect-neg", "prompt": "Implement the CSV export endpoint described in the issue.", "reject": ["agent:software-architect"]}
+{"id": "development-mapping-para", "prompt": "All we have is one sentence: 'let clients see their own portfolios online'. Break that down into steps we can ship one after another.", "expect": ["skill:development-mapping"]}
+{"id": "goal-auditor-para", "prompt": "I think I've finished 0.4.0. Before I tell anyone, go back to what we said it had to do and check each point really is there.", "expect": ["agent:goal-auditor"]}
+{"id": "software-architect-para", "prompt": "Everything's in one 3,000-line file. What pieces would you split it into, and which should know about which?", "expect": ["agent:software-architect"]}

@@ -29,7 +29,7 @@ brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/con
 
 ## Evals
 
-`evals/triggers.jsonl` holds 9 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 12 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `vsto-developer-hidden-sheet-audit` (vsto-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

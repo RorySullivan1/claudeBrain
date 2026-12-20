@@ -48,7 +48,7 @@ claude plugin install power-platform@claudebrain
 
 ## Evals
 
-`evals/triggers.jsonl` holds 27 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `canvas-developer-date-picker` (powerapp-canvas-developer), `pre-paste-review-schema-delegation` (pre-paste-review). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 33 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `canvas-developer-date-picker` (powerapp-canvas-developer), `pre-paste-review-schema-delegation` (pre-paste-review). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 
