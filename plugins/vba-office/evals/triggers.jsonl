@@ -16,7 +16,7 @@
 {"id": "vba-code-test-writing-1", "prompt": "Unit test this VBA module with Rubberduck.", "expect": ["skill:vba-code-test-writing"]}
 {"id": "vba-developer-1", "prompt": "Implement the invoice-import feature in our Excel VBA project and hand back a diff with a verification report.", "expect": ["agent:vba-developer"]}
 {"id": "vba-neg-1", "prompt": "Write a C# VSTO ribbon button that exports the active sheet.", "expect": ["skill:vsto-office:vsto-development"], "reject": ["skill:vba-development"]}
-{"id": "vba-development-para", "prompt": "I want a button in my workbook that emails each row's PDF to the address next to it.", "expect": ["skill:vba-development"]}
+{"id": "vba-development-para", "prompt": "I want a button in my workbook that goes down the rows and emails the PDF whose path is in column B to the address in column C.", "expect": ["skill:vba-development"]}
 {"id": "vba-maintenance-para", "prompt": "Everyone got new PCs and now the spreadsheet's old code won't compile. Something about Declare statements.", "expect": ["skill:vba-maintenance"]}
 {"id": "vba-data-access-para", "prompt": "From a macro, pull last month's orders out of our Access file into the sheet whenever the workbook opens.", "expect": ["skill:vba-data-access"]}
 {"id": "vba-userforms-para", "prompt": "Instead of typing into cells, I'd like staff to get a little window in Excel with boxes to fill in and an OK button.", "expect": ["skill:vba-userforms"]}

@@ -1,8 +1,8 @@
 ---
 name: python-review
 description: >-
-  Load before reviewing any Python, even one function: bugs, security, performance, design. Use
-  on "review this", "what's wrong with this".
+  Load before any verdict on Python code, even one narrow check on a short file you just read:
+  bugs, security, performance, design, "anything wrong with it".
 ---
 
 # Python Code Review

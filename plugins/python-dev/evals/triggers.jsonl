@@ -2,16 +2,16 @@
 {"id": "python-development-2", "prompt": "Implement a retrying HTTP client class in our .py package with tests.", "expect": ["skill:python-development"]}
 {"id": "python-maintenance-1", "prompt": "Here's a stack trace from our Python worker: KeyError 'user_id' in process_event. Fix this bug.", "expect": ["skill:python-maintenance"]}
 {"id": "python-maintenance-2", "prompt": "Upgrade this Python 3.8 codebase to 3.12 and fix the deprecation warnings.", "expect": ["skill:python-maintenance"]}
-{"id": "python-maintenance-neg", "prompt": "What's wrong with this Python function? Please review it before I merge.", "expect": ["skill:python-review"], "reject": ["skill:python-maintenance"]}
-{"id": "python-review-1", "prompt": "Review this Python code for security problems; it builds SQL from user input.", "expect": ["skill:python-review"]}
-{"id": "python-review-2", "prompt": "Here's my data loader in Python. Anything wrong with it performance- or design-wise?", "expect": ["skill:python-review"]}
+{"id": "python-maintenance-neg", "prompt": "What's wrong with load() in src/loader.py? Please review it before I merge.", "expect": ["skill:python-review"], "reject": ["skill:python-maintenance"]}
+{"id": "python-review-1", "prompt": "Review src/views.py for security problems; it builds SQL from user input.", "expect": ["skill:python-review"]}
+{"id": "python-review-2", "prompt": "src/loader.py is my data loader. Anything wrong with it performance- or design-wise?", "expect": ["skill:python-review"]}
 {"id": "python-deployment-1", "prompt": "Write a Dockerfile and pin the dependencies so this Flask app is production-ready.", "expect": ["skill:python-deployment"]}
 {"id": "python-deployment-2", "prompt": "Deploy this Python service to AWS Lambda with a CI/CD pipeline.", "expect": ["skill:python-deployment"]}
 {"id": "python-developer-1", "prompt": "Add a data-prep script under tools/ that normalizes the CSV exports, with tests; do it in its own context and hand me the diff.", "expect": ["agent:python-developer"]}
 {"id": "python-developer-neg", "prompt": "Price this European call option with Black-Scholes in our quant module.", "reject": ["agent:python-developer"]}
 {"id": "python-development-para", "prompt": "I need a little Python thing I can run from the terminal that takes a folder of .json files and spits out one .parquet.", "expect": ["skill:python-development"]}
 {"id": "python-maintenance-para", "prompt": "Since Tuesday our nightly .py job dies halfway through with 'dictionary changed size during iteration'.", "expect": ["skill:python-maintenance"]}
-{"id": "python-review-para", "prompt": "I'm about to merge loader.py. Would you be happy putting your name to it?", "expect": ["skill:python-review"]}
+{"id": "python-review-para", "prompt": "I'm about to merge src/loader.py. Would you be happy putting your name to it?", "expect": ["skill:python-review"]}
 {"id": "python-deployment-para", "prompt": "The FastAPI app runs fine on my laptop. What's left before real customers can hit it?", "expect": ["skill:python-deployment"]}
 {"id": "python-developer-para", "prompt": "Our .py build helper should also zip the docs, tests included. Don't do it in this chat. Hand it off and send me back what changed.", "expect": ["agent:python-developer"]}
 {"id": "python-review-small-neg", "prompt": "What does load() in src/loader.py return?", "expect": [], "reject": ["skill:python-review"]}
