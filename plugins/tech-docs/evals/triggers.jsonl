@@ -5,3 +5,4 @@
 {"id": "user-guide-neg", "prompt": "Document the module architecture and API reference for new engineers.", "expect": ["skill:technical-documentation-drafter"], "reject": ["skill:user-guide-drafter"]}
 {"id": "technical-docs-para", "prompt": "New engineers keep asking how the pieces of this service fit together and how to run it. Write that down for them.", "expect": ["skill:technical-documentation-drafter"], "reject": ["skill:user-guide-drafter"]}
 {"id": "user-guide-para", "prompt": "The accounts team will use my spreadsheet from Monday. Write them something they can follow without ringing me.", "expect": ["skill:user-guide-drafter"], "reject": ["skill:technical-documentation-drafter"]}
+{"id": "user-guide-small-neg", "prompt": "Correct the heading 'Orders workbook' to 'Orders Workbook' in docs/orders-workbook.md.", "expect": [], "reject": ["skill:user-guide-drafter"]}

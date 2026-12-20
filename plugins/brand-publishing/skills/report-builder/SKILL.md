@@ -1,8 +1,8 @@
 ---
 name: report-builder
 description: >-
-  Build a long-form document file: report, whitepaper, proposal, manual, with ToC, figures,
-  footnotes, pagination. Use on "build this report".
+  Load before formatting any long document into a file: report, whitepaper, proposal, manual,
+  with ToC, figures, footnotes, pagination.
 ---
 
 # Report Builder

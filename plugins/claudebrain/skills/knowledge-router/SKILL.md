@@ -1,8 +1,8 @@
 ---
 name: knowledge-router
 description: >-
-  Decide where durable knowledge lives: skill, memory, CLAUDE.md, reference note or docstring.
-  Use on "remember this" or any reusable insight worth keeping.
+  Load before saving anything worth keeping, instead of writing it to memory directly: picks
+  skill, memory, CLAUDE.md, note or docstring. "Remember this".
 ---
 
 # Knowledge Router

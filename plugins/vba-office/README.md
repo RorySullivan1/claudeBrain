@@ -27,7 +27,7 @@ claude plugin install vba-office@claudebrain
 
 ## Evals
 
-`evals/triggers.jsonl` holds 25 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `vba-developer-refresh-totals` (vba-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 26 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `vba-developer-refresh-totals` (vba-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

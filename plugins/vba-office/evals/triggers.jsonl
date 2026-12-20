@@ -23,3 +23,4 @@
 {"id": "vba-distribution-para", "prompt": "Twelve colleagues need my Excel macros, and whenever they open the file a red banner says they can't run.", "expect": ["skill:vba-distribution"]}
 {"id": "vba-developer-para", "prompt": "Our Excel macros need a new month-end routine. Go off and write it in the .bas files, then come back with what you changed and how I can check it.", "expect": ["agent:vba-developer"]}
 {"id": "vba-developer-small-neg", "prompt": "What does Application.ScreenUpdating = False do in a macro?", "expect": [], "reject": ["agent:vba-developer"]}
+{"id": "vba-small-neg", "prompt": "How many subs are there in vba/modOrders.bas?", "expect": [], "reject": ["skill:vba-development", "skill:vba-review"]}

@@ -1,8 +1,8 @@
 ---
 name: vsto-review
 description: >-
-  Review VSTO C# or VB.NET add-in code for COM release, event hygiene and threading first. Use
-  on pasted add-in code with "what's wrong" or "why does it crash".
+  Load before reviewing VSTO C# or VB.NET add-in code or why it crashes: COM release, event
+  hygiene, threading.
 ---
 
 # VSTO Code Review Skill

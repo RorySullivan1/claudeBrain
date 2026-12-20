@@ -1,8 +1,8 @@
 ---
 name: vba-userforms
 description: >-
-  Build VBA UserForms: dialogs, controls, events, validation, filled lists, modeless forms. Use
-  on "create a UserForm", "add a dropdown to my form".
+  Load before building any dialog or data-entry form in VBA: UserForms, controls, events,
+  validation, filled lists, modeless forms.
 ---
 
 # VBA UserForms Skill

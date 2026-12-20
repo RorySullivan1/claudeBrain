@@ -30,3 +30,4 @@
 {"id": "agent-finder-para", "prompt": "There are four unrelated things to look into here. Farm them out to whoever suits each one while we carry on with the design.", "expect": ["skill:agent-finder"]}
 {"id": "token-manager-para", "prompt": "Go through the 900 build logs in ci-output/ and tell me the handful of reasons things broke. I don't want to see the logs.", "expect": ["agent:token-manager"]}
 {"id": "spend-auditor-para", "prompt": "My Claude bill doubled since Monday and I've no idea which of our chats did it. Find out what I should stop doing.", "expect": ["agent:spend-auditor"]}
+{"id": "memory-small-neg", "prompt": "Save this shopping list as notes.txt: milk, eggs, bread.", "expect": [], "reject": ["skill:knowledge-router", "skill:session-memory"]}

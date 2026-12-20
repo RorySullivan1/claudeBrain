@@ -14,3 +14,4 @@
 {"id": "python-review-para", "prompt": "I'm about to merge loader.py. Would you be happy putting your name to it?", "expect": ["skill:python-review"]}
 {"id": "python-deployment-para", "prompt": "The FastAPI app runs fine on my laptop. What's left before real customers can hit it?", "expect": ["skill:python-deployment"]}
 {"id": "python-developer-para", "prompt": "Our .py build helper should also zip the docs, tests included. Don't do it in this chat. Hand it off and send me back what changed.", "expect": ["agent:python-developer"]}
+{"id": "python-review-small-neg", "prompt": "What does load() in src/loader.py return?", "expect": [], "reject": ["skill:python-review"]}

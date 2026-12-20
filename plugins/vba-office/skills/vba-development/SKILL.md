@@ -1,8 +1,8 @@
 ---
 name: vba-development
 description: >-
-  Write and debug VBA macros across Excel, Word, Outlook and PowerPoint: modules, classes,
-  events, UDFs, binding. Use on "write a macro", "how do I in VBA".
+  Load before writing any VBA macro, even a short one, for Excel, Word, Outlook or PowerPoint:
+  modules, classes, events, UDFs, binding.
 ---
 
 # VBA Development Skill

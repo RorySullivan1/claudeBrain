@@ -1,8 +1,8 @@
 ---
 name: branding
 description: >-
-  Define and apply a brand identity: positioning, voice, palette, type, logo rules, guidelines.
-  Use on "brand identity", "style guide", "is this on-brand".
+  Load before judging or defining a brand: positioning, voice, palette, type, logo rules,
+  guidelines, or whether a piece is on-brand, even for a quick check.
 ---
 
 # Branding

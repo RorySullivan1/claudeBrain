@@ -46,7 +46,7 @@ is missing. `python3 plugins/code-quality/hooks/probes/probe_fixes.py` runs the 
 
 ## Evals
 
-`evals/triggers.jsonl` holds 8 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `prose-auditor-planted-prose` (prose-auditor). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 9 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `prose-auditor-planted-prose` (prose-auditor). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

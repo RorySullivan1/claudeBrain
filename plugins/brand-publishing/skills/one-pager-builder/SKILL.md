@@ -1,8 +1,8 @@
 ---
 name: one-pager-builder
 description: >-
-  Build a one-page file: sell sheet, fact sheet, flyer, executive summary, resume, poster. Use
-  on "build this one-pager", "make a one-page PDF".
+  Load before making any one-page file or PDF: sell sheet, fact sheet, flyer, executive summary,
+  resume, poster, even from finished copy.
 ---
 
 # One-Pager Builder

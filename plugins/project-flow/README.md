@@ -63,7 +63,7 @@ these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROB
 
 ## Evals
 
-`evals/triggers.jsonl` holds 12 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `goal-auditor-unmet-criterion` (goal-auditor), `software-architect-cycle-and-grab-bag` (software-architect). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 13 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `goal-auditor-unmet-criterion` (goal-auditor), `software-architect-cycle-and-grab-bag` (software-architect). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

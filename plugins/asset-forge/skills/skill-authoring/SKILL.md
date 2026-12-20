@@ -105,11 +105,13 @@ listing budget (8,000 characters on a 200k-token model, for every plugin a proje
 at once), and past it Claude Code lists the least-used skills by name alone. Aim for about
 150 characters; this repo's descriptions average 140. The shape, from vba-office's `vba-review`:
 
-> Review VBA macros and add-ins for correctness, error handling and performance. Use on
-> pasted VBA with "what's wrong", "check this", "why is this slow".
+> Load before reviewing any VBA macro or add-in, pasted or in a file: correctness, error
+> handling, performance. Use on "why is this slow".
 
-- **Lead with what it is, in one clause.** Identity first, with the nouns a match needs
-  (language, artifact, tool), so the fit is obvious.
+- **Lead with "Load before" and the work it covers**, with the nouns a match needs (language,
+  artifact, tool). Claude usually misses a skill by answering unaided, not by loading another.
+  Rewriting 22 descriptions this way at the same length took live routing from 23 to 39 of 53
+  cases (sonnet, 2026-12-20).
 - **Then "Use on" two or three phrasings a user actually says.** Pick the ones that
   *don't* contain the obvious keyword, or that separate this skill from a sibling:
   python-dev's `python-review` names "pasted Python with a question"; vba-office's
@@ -198,7 +200,7 @@ to trust. Pair it with claudebrain's `claim-grounding` to tier and date the clai
 
 - [ ] Cleared the fold-first gates: significant, and net-new (not an extension of an existing skill).
 - [ ] `name` is unique, kebab-case, and **equals the folder name**.
-- [ ] `description` is about 150 characters: identity, then "Use on" two or three real phrasings.
+- [ ] `description` is about 150 characters: "Load before <the work>", then "Use on" a real phrasing or two.
 - [ ] `description` names the implicit-trigger signal if the skill should fire without a keyword.
 - [ ] Boundaries against neighboring skills are in the body (`**Routes to:**`), not the description.
 - [ ] Body teaches behavior: principles, a method, worked examples, a "Watch Out".

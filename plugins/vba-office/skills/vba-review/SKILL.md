@@ -1,8 +1,8 @@
 ---
 name: vba-review
 description: >-
-  Review VBA macros and add-ins for correctness, error handling and performance. Use on pasted
-  VBA with "what's wrong", "check this", "why is this slow".
+  Load before reviewing any VBA macro or add-in, pasted or in a file: correctness, error
+  handling, performance. Use on "why is this slow".
 ---
 
 # VBA Code Review Skill

@@ -150,6 +150,10 @@ cheaper tier passed at least two runs with no failures.
   same `--match` with `--repeat 2` or more against each `--root`. Run the neighbouring cases too,
   to see whether the new text fires where it shouldn't. Seven agents rewritten this way went from
   8 to 28 of 40 runs, with no unasked firing in 70 neighbouring cases.
+  Twenty-two skills rewritten the same way went from 23 to 39 of 53 cases, one run each, with no
+  case lost. `python-review` did not improve.
+- **Give every prompt what it refers to.** Half the skill misses in one run were prompts like "the
+  spec below" with nothing below. Name a file that is in the stub project.
 - **Read a failed agent run before blaming the agent.** Two of the first four live failures were
   checks that rejected a correct answer (the VBA and deck cases). Judge the saved run again after
   fixing a check: `agent_eval.py judge RUN_DIR`.
