@@ -1,9 +1,10 @@
 ---
 name: vba-developer
 description: >-
-  Senior VBA engineer for Office automation: Excel/Word/Outlook/PowerPoint macros, `.xlam`
-  add-ins, worksheet UDFs and UserForms. Use proactively when implementing, modifying, fixing or
-  hardening VBA. Returns a focused diff plus a verification report. Not for VSTO/C# or Python.
+  Delegate VBA changes to a project's macro files here before reading the modules or writing the
+  code yourself: Excel/Word/Outlook/PowerPoint macros, `.xlam` add-ins, worksheet UDFs and
+  UserForms. Finds the code itself; returns a focused diff plus a verification report. Use
+  proactively when implementing, modifying, fixing or hardening VBA. Not for VSTO/C# or Python.
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet

@@ -1,10 +1,11 @@
 ---
 name: finance-quantitative-developer
 description: >-
-  Senior Python quant engineer: implements or modifies pricing models, risk metrics (VaR,
-  greeks, volatility), portfolio analytics, signal/factor code and financial time-series
-  pipelines (numpy/scipy/pandas). Returns a focused diff plus a verification report. Use
-  proactively for quant Python; not for generic Python.
+  Delegate quant Python changes here before reading the module or writing the code yourself:
+  pricing models, risk metrics (VaR, greeks, volatility), portfolio analytics, signal/factor
+  code and financial time-series pipelines (numpy/scipy/pandas). Finds the code itself; returns
+  a focused diff plus a verification report. Use proactively for quant Python; not for generic
+  Python.
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet

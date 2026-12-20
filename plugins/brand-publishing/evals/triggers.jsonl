@@ -18,3 +18,4 @@
 {"id": "brand-neg-1", "prompt": "Convert this Markdown table to CSV.", "reject": ["skill:report-builder", "skill:one-pager-builder", "skill:deck-builder"]}
 {"id": "presentation-architect-para", "prompt": "I've got 30 slides and ten minutes with the board. What do I say first, and what do I drop?", "expect": ["agent:presentation-architect"]}
 {"id": "one-pager-builder-para", "prompt": "I need something for the trade-show table: one sheet of A4 on what we sell.", "expect": ["skill:one-pager-builder"]}
+{"id": "presentation-architect-small-neg", "prompt": "Change the title on slide 3 of the deck outline to 'Q4 results'.", "expect": [], "reject": ["agent:presentation-architect"]}

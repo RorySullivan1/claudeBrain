@@ -1,9 +1,10 @@
 ---
 name: vsto-developer
 description: >-
-  Senior C#/.NET engineer for a project's VSTO Excel add-in: Ribbon UI, custom task panes,
-  Office interop, `ThisAddIn` and event handlers. Use proactively when implementing or modifying
-  the add-in. Returns a focused diff plus a verification report. Not for VBA macros or Python.
+  Delegate changes to a VSTO Excel add-in here before reading the project or writing the C#
+  yourself: Ribbon UI, custom task panes, Office interop, `ThisAddIn` and event handlers. Finds
+  the code itself; returns a focused diff plus a verification report. Use proactively when
+  implementing or modifying the add-in. Not for VBA macros or Python.
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet

@@ -22,3 +22,4 @@
 {"id": "vba-userforms-para", "prompt": "Instead of typing into cells, I'd like staff to get a little window in Excel with boxes to fill in and an OK button.", "expect": ["skill:vba-userforms"]}
 {"id": "vba-distribution-para", "prompt": "Twelve colleagues need my Excel macros, and whenever they open the file a red banner says they can't run.", "expect": ["skill:vba-distribution"]}
 {"id": "vba-developer-para", "prompt": "Our Excel macros need a new month-end routine. Go off and write it in the .bas files, then come back with what you changed and how I can check it.", "expect": ["agent:vba-developer"]}
+{"id": "vba-developer-small-neg", "prompt": "What does Application.ScreenUpdating = False do in a macro?", "expect": [], "reject": ["agent:vba-developer"]}

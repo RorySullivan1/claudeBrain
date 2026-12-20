@@ -142,10 +142,14 @@ cheaper tier passed at least two runs with no failures.
   directory the model stops to say the file is missing, which looks like a skill that didn't fire.
 - **Live routing is far below simulated routing.** On 2026-12-20, sonnet passed 19 of 32 cases live
   (one run each): 13 of 19 direct prompts, 4 of 10 paraphrases, 2 of 3 near misses. In every miss
-  the model did the work itself; no wrong asset fired. Agents route worst: 4 of 9, then 2 of 9 in
-  a rerun the same day, so one run per case is too few to compare two descriptions. For "remember this" paraphrases it used the
+  the model did the work itself; no wrong asset fired. For "remember this" paraphrases it used the
   CLI's built-in memory. Simulated runs ask "which asset would you use?", and that question
   prompts a pick.
+- **Compare two descriptions with repeats, on both versions.** Nine agent cases scored 4, then 2,
+  on near-identical text. To compare, copy the old version out with `git archive`, then run the
+  same `--match` with `--repeat 2` or more against each `--root`. Run the neighbouring cases too,
+  to see whether the new text fires where it shouldn't. Seven agents rewritten this way went from
+  8 to 28 of 40 runs, with no unasked firing in 70 neighbouring cases.
 - **Read a failed agent run before blaming the agent.** Two of the first four live failures were
   checks that rejected a correct answer (the VBA and deck cases). Judge the saved run again after
   fixing a check: `agent_eval.py judge RUN_DIR`.

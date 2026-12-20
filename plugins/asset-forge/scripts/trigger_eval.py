@@ -468,14 +468,14 @@ def run(root: Path, out: Path, plugins: list[str] | None, case_plugins: list[str
     capped = False
     with answers.open("w", encoding="utf-8") as f:
         for case in data["cases"]:
-            for _ in range(0 if capped else repeat):
+            for n in range(1, (0 if capped else repeat) + 1):
                 left = cap - spent
                 if left < MIN_RUN_USD:
                     print(f"cap reached after ${spent:.2f}; stopping", file=sys.stderr)
                     capped = True
                     break
                 inv, cost, err = run_one(exe, case["prompt"], dirs, model, min(left, 0.25), data["names"],
-                                       out / "streams" / f"{case['id'].replace('/', '__')}.jsonl")
+                                       out / "streams" / (case["id"].replace("/", "__") + (f"__{n}" if repeat > 1 else "") + ".jsonl"))
                 spent += cost
                 if inv is None:
                     print(f"{case['id']}: no answer {err}", file=sys.stderr)

@@ -10,3 +10,4 @@
 {"id": "vsto-maintenance-para", "prompt": "Our C# Excel plug-in vanished from the ribbon on three machines overnight, and ticking its box under COM Add-ins doesn't stick.", "expect": ["skill:vsto-maintenance"]}
 {"id": "vsto-review-para", "prompt": "EXCEL.EXE hangs around in Task Manager after I close it, and I suspect our C# add-in. Look over ThisAddIn.cs for me.", "expect": ["skill:vsto-review"]}
 {"id": "vsto-developer-para", "prompt": "Our .NET Excel add-in needs a side panel that lists recent files. Go and build it in the repo, then come back with the changes and how to try it.", "expect": ["agent:vsto-developer"]}
+{"id": "vsto-developer-small-neg", "prompt": "What's the difference between a VSTO add-in and an Office JS add-in?", "expect": [], "reject": ["agent:vsto-developer"]}

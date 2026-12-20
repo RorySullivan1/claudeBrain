@@ -5,3 +5,4 @@
 {"id": "prose-auditor-neg", "prompt": "Review this Python function for bugs and security issues.", "expect": ["skill:python-dev:python-review"], "reject": ["agent:prose-auditor"]}
 {"id": "coding-standards-para", "prompt": "This module works, but every function names things its own way and half of them swallow exceptions. Tidy it to match how we write code here.", "expect": ["skill:coding-standards"]}
 {"id": "prose-auditor-para", "prompt": "Half of ledger.py is paragraphs about what it used to do. Tell me which of that text should go.", "expect": ["agent:prose-auditor"]}
+{"id": "prose-auditor-small-neg", "prompt": "Add a one-line docstring to page_count in utils/paging.py.", "expect": [], "reject": ["agent:prose-auditor"]}

@@ -1,10 +1,10 @@
 ---
 name: software-architect
 description: >-
-  Designs a project's structure to fit its objective: module boundaries, layering, where each
-  kind of file lives, naming and file conventions. Stack-agnostic and read-only; hands the code
-  to a developer. Use proactively on "how should I structure this", "where should this live",
-  "what should I name this", "is this well organized".
+  Delegate decisions about a project's structure here before exploring the code or answering
+  yourself: module boundaries, layering, where a piece of code should live, naming and file
+  conventions. Stack-agnostic and read-only; explores the layout itself and hands the code to a
+  developer. Use proactively on "how should I structure this", "where should this live".
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
 model: haiku

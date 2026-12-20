@@ -1,10 +1,11 @@
 ---
 name: presentation-architect
 description: >-
-  Designs how a deck, brochure, one-pager or report is structured to land its message: audience
-  and goal, narrative arc, message hierarchy, what each slide or section must do and in what
-  order. Read-only; hands visuals and final copy to an executor. Use proactively on "how should
-  I structure this deck", "what order should these slides go in", "does this presentation land".
+  Delegate the storyline of any deck, brochure, one-pager or report here before drafting one
+  yourself: it settles audience and goal, narrative arc, message hierarchy, and what each slide
+  or section must do, in what order. Read-only; hands visuals and final copy to an executor. Use
+  proactively for any question about a presentation's structure, flow or order, even a quick
+  one.
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
 model: haiku

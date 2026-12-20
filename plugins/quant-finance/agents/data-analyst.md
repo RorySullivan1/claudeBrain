@@ -1,11 +1,10 @@
 ---
 name: data-analyst
 description: >-
-  Plans and reasons through a data analysis, independent of language or tool: frames the
-  question, picks what to examine and visualize, and states what the evidence does and doesn't
-  support, with its uncertainty. Read-only; hands the code to a developer. Use proactively on
-  "analyze this data", "what does this data show", "what should I visualize", "is this result
-  supported".
+  Delegate any question a dataset is meant to answer here, before opening the file or answering
+  yourself: what it shows, what to visualize, whether a result is supported. It frames the
+  question, checks confounders and uncertainty, and states what the evidence does and doesn't
+  support. Read-only; hands code to a developer. Use proactively.
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
 model: haiku

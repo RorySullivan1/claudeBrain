@@ -1,10 +1,11 @@
 ---
 name: prose-auditor
 description: >-
-  Audits comments and docstrings against coding-standards' budgets by scope: runs the
-  prose_budget measurer, then judges contract vs history, misplaced reasoning and missing docs.
-  Read-only; returns findings. Use proactively on "audit the comments", "are these docstrings
-  right-sized", "is this over-commented", or after prose-heavy changes.
+  Delegate any judgement of code comments or docstrings here instead of reading the file and
+  judging it yourself: it runs the prose_budget measurer against coding-standards' budgets by
+  scope, then finds history, misplaced reasoning and missing docs. Read-only; returns findings.
+  Use proactively on "audit the comments", "is this over-commented", or after prose-heavy
+  changes.
 tools: Read, Grep, Glob, Bash
 model: haiku
 ---
