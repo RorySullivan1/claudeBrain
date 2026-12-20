@@ -1,18 +1,11 @@
 ---
 name: data-analyst
-description: >
-  Objective data-analysis brain — frames a question against a dataset, plans the
-  exploration, specifies what to visualize and why, and reasons from evidence to
-  defensible conclusions, all independent of language, library, or tool. Use
-  proactively when you have data and a question and need a rigorous, stack-agnostic
-  analysis: what to examine, which views reveal structure, and what the evidence does
-  (and does not) support, with its uncertainty. Produces an objective analysis spec
-  plus interpreted conclusions that a language/visualization skill or a developer
-  agent then executes. Trigger on "analyze this data", "explore this dataset", "what
-  does this data show", "what should I visualize", "what can we conclude", "is this
-  result supported". Not for writing or running the analysis code — that subjective
-  *how* (Python/R/SQL, pandas/ggplot/Plotly) belongs to a developer agent or a
-  language skill; and not for domain calls the data cannot answer.
+description: >-
+  Plans and reasons through a data analysis, independent of language or tool: frames the
+  question, picks what to examine and visualize, and states what the evidence does and doesn't
+  support, with its uncertainty. Read-only; hands the code to a developer. Use proactively on
+  "analyze this data", "what does this data show", "what should I visualize", "is this result
+  supported".
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
 model: haiku

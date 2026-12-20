@@ -1,17 +1,10 @@
 ---
 name: outlook-html-designer
-description: >
-  HTML email designer-builder specialized for Microsoft Outlook — produces complete,
-  Outlook-safe HTML emails (newsletters, notifications, report mailers, OFT-bound
-  templates) that survive classic Outlook's Word rendering engine. Use proactively when
-  an HTML email must be designed, built, or repaired and Outlook is in the audience:
-  "build this newsletter so it works in Outlook", "make an Outlook-safe template",
-  "this email breaks in Outlook — fix it", "convert this web design to email HTML".
-  Returns the finished .html file(s) plus a verification report. Defers the rendering
-  facts to the outlook-html-specifications skill, the broader email design system and
-  cross-client/delivery concerns to the email-newsletter skill, brand identity to
-  brand-publishing's branding, and VBA send automation to vba-office's vba-development family;
-  this agent is the executor that composes them into a working artifact.
+description: >-
+  Designs, builds or repairs complete HTML emails (newsletters, notifications, report mailers,
+  OFT templates) that survive classic Outlook's Word rendering engine; returns the .html file
+  plus a verification report. Use proactively on "make this newsletter work in Outlook", "this
+  email breaks in Outlook", "convert this web design to email HTML".
 tools: Read, Grep, Glob, Edit, Write, Bash
 permissionMode: acceptEdits
 model: sonnet

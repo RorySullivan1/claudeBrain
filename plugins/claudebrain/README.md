@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install claudebrain@claudebrain
 ```
 
-**Always-on context cost:** ~660 tokens per session (`claude plugin details claudebrain@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~553 tokens per session (`claude plugin details claudebrain@claudebrain`). Skills and agents add more only when they fire.
 
 The core of the marketplace: what Claude remembers across sessions, what it loads into
 context and when, which agent it delegates to, whether the facts it writes are grounded, and
@@ -26,8 +26,8 @@ adopted nothing adds no output; `.claude/memory/`, `.claude/context/INDEX.md`,
 
 ## Agents
 
-- `claudebrain:spend-auditor` (model: `haiku`) — Reviews what Claude Code sessions actually spent and returns a short, ranked list of the changes that would cut it, each tied to measured numbers and a groun…
-- `claudebrain:token-manager` (model: `haiku`) — Delegate verbose or high-volume operations here so the bulk stays out of the main conversation and only a tight summary returns
+- `claudebrain:spend-auditor` (model: `haiku`) — Reviews what Claude Code sessions actually spent and returns a short ranked list of the changes that would cut it, each tied to measured numbers
+- `claudebrain:token-manager` (model: `haiku`) — Delegate verbose or high-volume work here so only a tight, capped summary returns: running test suites, processing logs or large command output, analyzing larg…
 
 ## Commands
 
