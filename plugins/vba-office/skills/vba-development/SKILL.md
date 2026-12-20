@@ -1,8 +1,8 @@
 ---
 name: vba-development
 description: >-
-  Load before writing any VBA macro, even a short one, for Excel, Word, Outlook or PowerPoint:
-  modules, classes, events, UDFs, binding.
+  Load before writing any VBA, even a short macro or "how do I" answer you know by heart: Excel,
+  Word, Outlook, PowerPoint, events, classes, UDFs.
 ---
 
 # VBA Development Skill

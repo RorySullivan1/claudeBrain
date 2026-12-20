@@ -112,9 +112,11 @@ at once), and past it Claude Code lists the least-used skills by name alone. Aim
   artifact, tool). Claude usually misses a skill by answering unaided, not by loading another.
   Rewriting 22 descriptions this way at the same length took live routing from 23 to 39 of 53
   cases (sonnet, 2026-12-20).
+- **If it still misses, name the reason Claude skips it** right after the work: "even one narrow
+  check on a short file you just read" (`python-review` in python-dev).
 - **Then "Use on" two or three phrasings a user actually says.** Pick the ones that
   *don't* contain the obvious keyword, or that separate this skill from a sibling:
-  python-dev's `python-review` names "pasted Python with a question"; vba-office's
+  python-dev's `python-review` names "anything wrong with it"; vba-office's
   `vba-maintenance` names
   "my macro stopped working".
 - **Name an implicit signal only if the skill must fire without a keyword**, in a few
