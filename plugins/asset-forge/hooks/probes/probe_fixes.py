@@ -75,15 +75,8 @@ def guard(root: Path, command: str = "git commit -m x") -> str:
         return f"<unparseable: {out!r}>"
 
 
-# Trimmed under the 400-char agent cap by #108. Other plugins' agents still run over it, and
-# trimming them is a follow-up, so the real-tree control tolerates only that finding.
-DEV_AGENTS = ("software-architect", "goal-auditor", "prose-auditor", "github-operator",
-              "python-developer")
-
-
 def real_tree_clean() -> bool:
-    lines = [l for l in guard(REPO).splitlines() if l.startswith("  ")]
-    return all(" over the 400 agent cap" in l for l in lines)
+    return not [l for l in guard(REPO).splitlines() if l.startswith("  ")]
 
 
 def write(path: Path, text: str) -> None:
@@ -170,10 +163,10 @@ def launcher(tmp: Path) -> dict:
                 for h in commands) and shutil.which("sh") is not None,
         f"a missing hook script exits 0, not 2 (exit {code})": code == 0,
         "project with no assets is silent (control)": guard(bare) == "",
-        "this repository's real tree is clean apart from agent descriptions, its enabled sets "
-        "included (control)": real_tree_clean(),
-        "this repository's dev agents fit the agent description cap": not any(
-            f"/{a}.md" in guard(REPO) for a in DEV_AGENTS),
+        "this repository's real tree is clean, its enabled sets included (control)":
+            real_tree_clean(),
+        "every agent in this repository fits the agent description cap":
+            " agent cap" not in guard(REPO),
     }
 
 

@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install power-platform@claudebrain
 ```
 
-**Always-on context cost:** ~1,145 tokens per session (`claude plugin details power-platform@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~876 tokens per session (`claude plugin details power-platform@claudebrain`). Skills and agents add more only when they fire.
 
 `references/air-gap.md` is the one-way clipboard model behind every canvas workflow, and
 `references/powerapps-docs-source.md` is the grounding source for control semantics.
@@ -32,8 +32,8 @@ claude plugin install power-platform@claudebrain
 
 ## Agents
 
-- `power-platform:powerapp-canvas-developer` (model: `sonnet`) — End-to-end canvas-app developer for a repo that authors canvas-app source offline — designs, authors and validates `.pa.yaml` source, then hands it over the …
-- `power-platform:pre-paste-review` (model: `haiku`) — Pre-paste auditor for authored canvas-app Power Fx — the last gate before a human pastes YAML into Power Apps Studio across the air gap
+- `power-platform:powerapp-canvas-developer` (model: `sonnet`) — Builds and changes a canvas app in its offline `.pa.yaml` source: grounds every control token, computes layout collisions, validates, and returns landed-ready…
+- `power-platform:pre-paste-review` (model: `haiku`) — Read-only last gate before canvas-app YAML is pasted into Power Apps Studio: audits the authored Power Fx against the schema snapshot and delegation rules and…
 
 ## Workflows (prose, run by name)
 

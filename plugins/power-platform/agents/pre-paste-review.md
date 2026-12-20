@@ -1,17 +1,10 @@
 ---
 name: pre-paste-review
-description: >
-  Pre-paste auditor for authored canvas-app Power Fx — the last gate before a human pastes
-  YAML into Power Apps Studio across the air gap. Use proactively whenever a change has been
-  authored in the project's authored-source directory (screens, plus any App-object patch files)
-  and is about to be handed off for paste, or when the user asks "is this safe to paste", "audit
-  this before I paste", "check this for delegation / schema problems", "will Studio accept this".
-  Non-mutating: it inspects the
-  authored Power Fx against the schema snapshot and the delegation rules, determines *what*
-  is wrong, and returns findings plus a **paste / do-not-paste** verdict. It never edits the
-  code and never pastes. Defer writing/fixing formulas to power-fx-development, the transfer
-  mechanics to the studio-transfer skill, and list-schema design to sharepoint-list-architecture;
-  this agent only judges paste-readiness.
+description: >-
+  Read-only last gate before canvas-app YAML is pasted into Power Apps Studio: audits the
+  authored Power Fx against the schema snapshot and delegation rules and returns findings with a
+  paste / do-not-paste verdict. Use proactively before every paste hand-off, and on "is this
+  safe to paste", "check this for delegation problems".
 tools: Read, Grep, Glob, Bash
 model: haiku
 ---

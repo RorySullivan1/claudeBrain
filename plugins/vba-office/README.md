@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install vba-office@claudebrain
 ```
 
-**Always-on context cost:** ~551 tokens per session (`claude plugin details vba-office@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~477 tokens per session (`claude plugin details vba-office@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
@@ -23,7 +23,7 @@ claude plugin install vba-office@claudebrain
 
 ## Agents
 
-- `vba-office:vba-developer` (model: `sonnet`) — Senior VBA engineer for this repo's Office automation layer — Excel/Word/Outlook/ PowerPoint macros, `.xlam` add-ins, worksheet UDFs, and UserForm dialogs in…
+- `vba-office:vba-developer` (model: `sonnet`) — Senior VBA engineer for Office automation: Excel/Word/Outlook/PowerPoint macros, `.xlam` add-ins, worksheet UDFs and UserForms
 
 ## Evals
 
