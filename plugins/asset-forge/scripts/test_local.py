@@ -157,6 +157,8 @@ def main() -> int:
             rows, cost = ae.run_case(case, tier, a.repeat, left, exe, root, results)
             left -= cost
             spent += cost
+            if not rows:
+                report.append(f"- `{case['key']}` on {tier} not run: a package its checks need is missing")
             for r in rows:
                 bad = [k for k, v in r["checks"].items() if v is False and not k.startswith("_")]
                 print(f"{r['case']} {tier} #{r['n']}: {'pass' if r['passed'] else 'FAIL ' + ', '.join(bad)} (${r['cost_usd']:.2f})")

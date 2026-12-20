@@ -32,6 +32,11 @@ SCRUB_ENV = {"CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT", "CLAUDE_CODE_EFFORT_LE
 # No run may act on GitHub as you: a bad token overrides the `gh` sign-in, and git never prompts.
 NO_GITHUB = {"GH_TOKEN": "asset-eval-no-access", "GITHUB_TOKEN": "asset-eval-no-access",
              "GH_PROMPT_DISABLED": "1", "GIT_TERMINAL_PROMPT": "0"}
+# No run may install software: an agent missing a package built itself a venv and downloaded three
+# from PyPI (quant-developer, 2026-12-20). Offline flags make that fail, so the gap is reported.
+NO_INSTALL = {"PIP_NO_INDEX": "1", "UV_OFFLINE": "1", "NPM_CONFIG_OFFLINE": "true"}
+# One run ends in seconds, so it gains nothing from the 1-hour prompt cache, whose writes cost more.
+CACHE = {"FORCE_PROMPT_CACHING_5M": "1"}
 # Every nested run: only the plugins under test (your MCP servers and connectors stay out, so an
 # agent can't reach them and the tool list is the same on every machine), and no saved session
 # (a saved one would land in the logs the spend audit reads).
@@ -156,8 +161,8 @@ def find_claude(explicit: str | None = None) -> list[str]:
 
 def claude_env() -> dict:
     """The environment for a nested `claude -p`: this session's identity scrubbed (CLAUDECODE
-    unset lets the CLI nest) and GitHub access removed."""
-    return {**{k: v for k, v in os.environ.items() if k not in SCRUB_ENV}, **NO_GITHUB}
+    unset lets the CLI nest), GitHub access and package installs removed."""
+    return {**{k: v for k, v in os.environ.items() if k not in SCRUB_ENV}, **NO_GITHUB, **NO_INSTALL, **CACHE}
 
 
 def signed_in(exe: list[str]) -> tuple[bool, str]:

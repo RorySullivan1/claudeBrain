@@ -362,6 +362,10 @@ def run_case(case: dict, model: str, repeat: int, cap: float, exe: list[str], ro
              results: Path) -> tuple[list[dict], float]:
     """`repeat` headless runs of one case on one model, judged and appended to `results`."""
     rows, spent = [], 0.0
+    missing = sorted({r for c in case["checks"] for r in c.get("requires") or [] if not _available(r)})
+    if missing:   # the agent couldn't run its own work either, so the result would say nothing
+        print(f"{case['key']}: not run, this machine has no {', '.join(missing)}", file=sys.stderr)
+        return rows, spent
     for n in range(1, repeat + 1):
         left = cap - spent
         if left < 0.05:
