@@ -1,6 +1,6 @@
 {
   "name": "vsto-office",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "VSTO Office add-ins in C#/VB.NET: development, review, maintenance and ClickOnce/MSI distribution, plus a VSTO developer agent.",
   "author": {
     "name": "RorySullivan1"

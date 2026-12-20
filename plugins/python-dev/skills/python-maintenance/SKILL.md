@@ -1,8 +1,8 @@
 ---
 name: python-maintenance
 description: >-
-  Change Python that runs: debug, fix bugs, refactor, upgrade versions, fix slowness or
-  deprecations. Use on a stack trace, "fix this bug", "refactor this".
+  Load before opening the file when Python crashes, throws or misbehaves, even if the fix looks
+  like one line. Also for refactors, version upgrades, slowness, deprecations.
 ---
 
 # Python Maintenance

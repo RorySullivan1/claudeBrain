@@ -1,8 +1,8 @@
 ---
 name: python-development
 description: >-
-  Write new Python: functions, classes, modules, scripts, CLIs, APIs, features. Use on "write a
-  Python function", "build a script", "implement" in a .py project.
+  Load first when asked to write, build or implement Python, before checking the project layout
+  or writing the file, even a short script: classes, modules, CLIs, APIs.
 ---
 
 # Python Development

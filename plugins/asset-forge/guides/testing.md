@@ -156,7 +156,13 @@ cheaper tier passed at least two runs with no failures.
   missed, because the model read a short file or knew the macro and answered by itself. Adding "even
   one narrow check on a short file you just read" and "answer you know by heart" took them from 7
   of 18 runs to 33 of 33 on the same prompts (sonnet, 2026-12-20), with no unasked firing in 36
-  neighbouring runs.
+  neighbouring runs. A rerun of the same text later that day got 0 of 2 on `python-review-1`, so
+  treat even a clean score as a sample.
+- **If it reads the file first, put the load before the read.** Once the model has read the file it
+  edits it and never goes back for a skill. `python-maintenance` still scored 0 of 6 on two crash
+  prompts with "even a one-line fix you can already see", then 6 of 6 with "Load before opening the
+  file when Python crashes". `python-development` needed "before checking the project layout or
+  writing the file": 0 of 6 runs became 9 of 9 (sonnet, 2026-12-20).
 - **Give every prompt what it refers to.** Half the skill misses in one run were prompts like "the
   spec below" with nothing below. Name a file that is in the stub project.
 - **Read a failed agent run before blaming the agent.** Two of the first four live failures were

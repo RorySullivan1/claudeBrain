@@ -113,7 +113,8 @@ at once), and past it Claude Code lists the least-used skills by name alone. Aim
   Rewriting 22 descriptions this way at the same length took live routing from 23 to 39 of 53
   cases (sonnet, 2026-12-20).
 - **If it still misses, name the reason Claude skips it** right after the work: "even one narrow
-  check on a short file you just read" (`python-review` in python-dev).
+  check on a short file you just read" (`python-review` in python-dev). If it opens the file and
+  then just edits, say "Load before opening the file" (python-dev's `python-maintenance`).
 - **Then "Use on" two or three phrasings a user actually says.** Pick the ones that
   *don't* contain the obvious keyword, or that separate this skill from a sibling:
   python-dev's `python-review` names "anything wrong with it"; vba-office's
