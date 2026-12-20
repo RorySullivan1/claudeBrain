@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install brand-publishing@claudebrain
 ```
 
-**Always-on context cost:** ~661 tokens per session (`claude plugin details brand-publishing@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~413 tokens per session (`claude plugin details brand-publishing@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
@@ -25,7 +25,7 @@ fail on a broken luminance curve), and CI runs it on every pull request.
 
 ## Agents
 
-- `brand-publishing:presentation-architect` (model: `haiku`) — Objective presentation-flow brain — designs how a communication artifact is structured to land its message: the audience and goal, the narrative arc, the mes…
+- `brand-publishing:presentation-architect` (model: `haiku`) — Designs how a deck, brochure, one-pager or report is structured to land its message: audience and goal, narrative arc, message hierarchy, what each slide or se…
 
 ## Evals
 

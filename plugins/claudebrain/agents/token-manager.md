@@ -1,12 +1,10 @@
 ---
 name: token-manager
 description: >-
-  Delegate verbose or high-volume operations here so the bulk stays out of the main
-  conversation and only a tight summary returns. Use for running test suites, processing
-  logs or large command output, analyzing large or numerous files, and fetching docs or
-  web pages — any task whose raw output you don't need verbatim in the main context. Not
-  for quick edits or anything needing back-and-forth. Returns a distilled, capped result,
-  never raw dumps.
+  Delegate verbose or high-volume work here so only a tight, capped summary returns: running
+  test suites, processing logs or large command output, analyzing large or many files, fetching
+  docs or web pages. Use when the raw output isn't needed verbatim in the main context; not for
+  quick edits or back-and-forth.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 model: haiku
 maxTurns: 20

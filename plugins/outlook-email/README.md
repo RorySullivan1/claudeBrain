@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install outlook-email@claudebrain
 ```
 
-**Always-on context cost:** ~281 tokens per session (`claude plugin details outlook-email@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~140 tokens per session (`claude plugin details outlook-email@claudebrain`). Skills and agents add more only when they fire.
 
 ## Skills
 
@@ -15,7 +15,7 @@ claude plugin install outlook-email@claudebrain
 
 ## Agents
 
-- `outlook-email:outlook-html-designer` (model: `sonnet`) — HTML email designer-builder specialized for Microsoft Outlook — produces complete, Outlook-safe HTML emails (newsletters, notifications, report mailers, OFT-…
+- `outlook-email:outlook-html-designer` (model: `sonnet`) — Designs, builds or repairs complete HTML emails (newsletters, notifications, report mailers, OFT templates) that survive classic Outlook's Word rendering engine
 
 ## Evals
 

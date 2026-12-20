@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install quant-finance@claudebrain
 ```
 
-**Always-on context cost:** ~546 tokens per session (`claude plugin details quant-finance@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~369 tokens per session (`claude plugin details quant-finance@claudebrain`). Skills and agents add more only when they fire.
 
 **Depends on:** `python-dev` (installed automatically).
 
@@ -20,8 +20,8 @@ claude plugin install quant-finance@claudebrain
 
 ## Agents
 
-- `quant-finance:data-analyst` (model: `haiku`) — Objective data-analysis brain — frames a question against a dataset, plans the exploration, specifies what to visualize and why, and reasons from evidence to…
-- `quant-finance:finance-quantitative-developer` (model: `sonnet`) — Senior Python quantitative-finance engineer for this repo's analytics/tooling layer
+- `quant-finance:data-analyst` (model: `haiku`) — Plans and reasons through a data analysis, independent of language or tool: frames the question, picks what to examine and visualize, and states what the evide…
+- `quant-finance:finance-quantitative-developer` (model: `sonnet`) — Senior Python quant engineer: implements or modifies pricing models, risk metrics (VaR, greeks, volatility), portfolio analytics, signal/factor code and financ…
 
 ## Evals
 

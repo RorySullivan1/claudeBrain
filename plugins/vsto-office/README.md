@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install vsto-office@claudebrain
 ```
 
-**Always-on context cost:** ~309 tokens per session (`claude plugin details vsto-office@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~249 tokens per session (`claude plugin details vsto-office@claudebrain`). Skills and agents add more only when they fire.
 
 `references/vsto-project-instructions.md` is the whole-stack VSTO teaching and management
 brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/context/`.
@@ -21,7 +21,7 @@ brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/con
 
 ## Agents
 
-- `vsto-office:vsto-developer` (model: `sonnet`) — Senior C#/.NET VSTO engineer for this repo's Excel add-in (`src/AddIn/`)
+- `vsto-office:vsto-developer` (model: `sonnet`) — Senior C#/.NET engineer for a project's VSTO Excel add-in: Ribbon UI, custom task panes, Office interop, `ThisAddIn` and event handlers
 
 ## References
 

@@ -93,5 +93,13 @@ control passed.
 
 The cap is 400, a house limit rather than a Claude Code one. The dev agents were trimmed under it
 (those four to 316–341 chars, `python-developer` to 264), and a repo-tree case checks that none
-of them is reported. The other 10 still run over it; the real-tree control tolerates that one
-finding until they are trimmed.
+of them is reported. The other 10 still ran over it, and the real-tree control tolerated that one
+finding until they were trimmed.
+
+## Run log — 2026-12-20 (0.8.0 → 0.8.1)
+
+The remaining 10 agents (`presentation-architect`, `spend-auditor`, `token-manager`,
+`outlook-html-designer`, `powerapp-canvas-developer`, `pre-paste-review`, `data-analyst`,
+`finance-quantitative-developer`, `vba-developer`, `vsto-developer`) dropped from 461–1,400 chars
+to 276–375, with boundaries the descriptions shed moved into their bodies. The real-tree control
+no longer tolerates any finding, and the dev-agent case now checks every agent in the repository.

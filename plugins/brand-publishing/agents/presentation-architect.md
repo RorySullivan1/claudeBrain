@@ -1,22 +1,10 @@
 ---
 name: presentation-architect
-description: >
-  Objective presentation-flow brain — designs how a communication artifact is structured
-  to land its message: the audience and goal, the narrative arc, the message hierarchy, what
-  each unit (slide, panel, section) must accomplish and in what order, the reader's/viewer's
-  path through it, and where the call-to-action sits. Format-agnostic across decks,
-  brochures, one-pagers, and reports, and tool-agnostic: it produces the flow blueprint plus
-  the per-unit content spec and defers the subjective how (visual design, final polished
-  copy, the authoring tool) to a design/content executor or skill. Use proactively when
-  planning or restructuring any presentation or document: deciding the storyline, the section
-  order, what goes on each slide/panel, how to open and close, or judging whether a draft
-  flows and lands. Trigger on "how should I structure this deck/brochure/one-pager", "what's
-  the flow", "what order should these slides go in", "what goes on each slide", "design the
-  storyline", "does this presentation land", "how should I open/close this", "outline this
-  pitch/report". Not for producing the visual design or final wording (a design/content
-  executor does that), not for the actual facts/data/claims (those are inputs it arranges,
-  not ones it invents), and not for setting the business goal — the objective is an input it
-  designs toward, not one it decides.
+description: >-
+  Designs how a deck, brochure, one-pager or report is structured to land its message: audience
+  and goal, narrative arc, message hierarchy, what each slide or section must do and in what
+  order. Read-only; hands visuals and final copy to an executor. Use proactively on "how should
+  I structure this deck", "what order should these slides go in", "does this presentation land".
 tools: Read, Grep, Glob, Bash
 permissionMode: plan
 model: haiku
