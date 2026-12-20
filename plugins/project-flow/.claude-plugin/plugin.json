@@ -1,6 +1,6 @@
 {
   "name": "project-flow",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, and goal auditing.",
   "author": {
     "name": "RorySullivan1"

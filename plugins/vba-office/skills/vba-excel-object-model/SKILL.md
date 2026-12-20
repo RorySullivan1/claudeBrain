@@ -1,8 +1,8 @@
 ---
 name: vba-excel-object-model
 description: >-
-  Drive Excel objects from VBA: tables, pivots, charts, .Formula2, .Value2, last row, visible
-  cells. Use on "add a row to the table", "find the last row".
+  Load before answering or coding how VBA drives Excel: tables, pivots, charts, .Formula2,
+  .Value2, last row, visible cells.
 ---
 
 # VBA — the Excel Object Model

@@ -1,8 +1,8 @@
 ---
 name: development-mapping
 description: >-
-  Turn a project objective into a roadmap of stages, versions and milestones in .meta/roadmap/.
-  Use on "plan the project", "roadmap", "what do we build first".
+  Load before planning what to build and in what order: turns an objective into stages, versions
+  and milestones in .meta/roadmap/. Use on "roadmap".
 ---
 
 # Development Mapping Skill

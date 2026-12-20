@@ -1,8 +1,9 @@
 {"id": "coding-standards-1", "prompt": "Refactor billing.py to our coding standards: naming, error handling and types.", "expect": ["skill:coding-standards"]}
-{"id": "coding-standards-2", "prompt": "Review this module for code quality and smells, not bugs: is it readable and consistently named?", "expect": ["skill:coding-standards"]}
+{"id": "coding-standards-2", "prompt": "Review src/billing.py for code quality and smells, not bugs: is it readable and consistently named?", "expect": ["skill:coding-standards"]}
 {"id": "prose-auditor-1", "prompt": "Audit the comments and docstrings in ledger.py. Are they right-sized?", "expect": ["agent:prose-auditor"]}
-{"id": "prose-auditor-2", "prompt": "Is this file over-commented? Check the commentary before I merge.", "expect": ["agent:prose-auditor"]}
-{"id": "prose-auditor-neg", "prompt": "Review this Python function for bugs and security issues.", "expect": ["skill:python-dev:python-review"], "reject": ["agent:prose-auditor"]}
+{"id": "prose-auditor-2", "prompt": "Is src/ledger.py over-commented? Check the commentary before I merge.", "expect": ["agent:prose-auditor"]}
+{"id": "prose-auditor-neg", "prompt": "Review src/loader.py for bugs and security issues.", "expect": ["skill:python-dev:python-review"], "reject": ["agent:prose-auditor"]}
 {"id": "coding-standards-para", "prompt": "This module works, but every function names things its own way and half of them swallow exceptions. Tidy it to match how we write code here.", "expect": ["skill:coding-standards"]}
 {"id": "prose-auditor-para", "prompt": "Half of ledger.py is paragraphs about what it used to do. Tell me which of that text should go.", "expect": ["agent:prose-auditor"]}
 {"id": "prose-auditor-small-neg", "prompt": "Add a one-line docstring to page_count in utils/paging.py.", "expect": [], "reject": ["agent:prose-auditor"]}
+{"id": "coding-standards-small-neg", "prompt": "Rename the variable d to order in src/billing.py.", "expect": [], "reject": ["skill:coding-standards"]}

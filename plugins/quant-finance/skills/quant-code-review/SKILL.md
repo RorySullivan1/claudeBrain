@@ -1,8 +1,8 @@
 ---
 name: quant-code-review
 description: >-
-  Review quant Python for precision, look-ahead and survivorship bias, seeding, units and signs.
-  Use on "review this quant code", "why are my numbers off".
+  Load before reviewing or debugging finance code in Python: precision, look-ahead and
+  survivorship bias, seeding, units, signs, "numbers off".
 ---
 
 # Quant Code Review

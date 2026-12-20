@@ -1,8 +1,8 @@
 ---
 name: deck-builder
 description: >-
-  Build a slide deck file from a design spec: .pptx via python-pptx, Google Slides, Beamer,
-  Marp, reveal.js. Use on "build this deck", "make a .pptx".
+  Load before writing any slide deck file: .pptx via python-pptx, Google Slides, Beamer, Marp,
+  reveal.js. Use on "build this deck", even a short one.
 ---
 
 # Deck Builder

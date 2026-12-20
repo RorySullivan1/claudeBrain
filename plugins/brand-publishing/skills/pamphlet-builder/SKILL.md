@@ -1,8 +1,8 @@
 ---
 name: pamphlet-builder
 description: >-
-  Build a print-ready multi-page booklet or pamphlet, saddle-stitch imposition in multiples of
-  4. Use on "make a booklet", "build this pamphlet".
+  Load before making any booklet or pamphlet: print-ready pages, saddle-stitch imposition in
+  multiples of 4, folding and creep.
 ---
 
 # Pamphlet Builder

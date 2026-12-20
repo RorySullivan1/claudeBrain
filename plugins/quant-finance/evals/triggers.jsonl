@@ -3,10 +3,10 @@
 {"id": "backtesting-validation-1", "prompt": "Backtest this momentum strategy properly with walk-forward splits and transaction costs.", "expect": ["skill:backtesting-validation"]}
 {"id": "backtesting-validation-2", "prompt": "My strategy has a Sharpe of 4 in-sample. Is this overfit?", "expect": ["skill:backtesting-validation"]}
 {"id": "financial-timeseries-1", "prompt": "Compute daily log returns and a 20-day rolling volatility from this pandas price frame without look-ahead.", "expect": ["skill:financial-timeseries-analysis"]}
-{"id": "financial-timeseries-2", "prompt": "Resample these tick prices to business-day bars on the NYSE calendar.", "expect": ["skill:financial-timeseries-analysis"]}
+{"id": "financial-timeseries-2", "prompt": "Resample the tick prices in data/ticks.csv to business-day bars on the NYSE calendar.", "expect": ["skill:financial-timeseries-analysis"]}
 {"id": "quant-code-review-1", "prompt": "Review this quant code; why are my PnL numbers off by a factor of 100?", "expect": ["skill:quant-code-review"]}
-{"id": "quant-code-review-2", "prompt": "Check this factor backtest code for look-ahead and survivorship bias.", "expect": ["skill:quant-code-review"]}
-{"id": "quant-code-review-neg", "prompt": "Review this Flask view for SQL injection.", "expect": ["skill:python-dev:python-review"], "reject": ["skill:quant-code-review"]}
+{"id": "quant-code-review-2", "prompt": "Check src/factor_backtest.py for look-ahead and survivorship bias.", "expect": ["skill:quant-code-review"]}
+{"id": "quant-code-review-neg", "prompt": "Review the Flask view in src/views.py for SQL injection.", "expect": ["skill:python-dev:python-review"], "reject": ["skill:quant-code-review"]}
 {"id": "data-analyst-1", "prompt": "Here's outcomes.csv. What can we conclude about which treatment works better, and is that result supported?", "expect": ["agent:data-analyst"]}
 {"id": "data-analyst-2", "prompt": "Explore this sales dataset and tell me what to visualize and why.", "expect": ["agent:data-analyst"]}
 {"id": "fqd-1", "prompt": "Implement historical VaR and annualized volatility in our risk module with tests.", "expect": ["agent:finance-quantitative-developer"]}
@@ -18,3 +18,4 @@
 {"id": "fqd-para", "prompt": "Go and put expected shortfall into our portfolio analytics package, tested, and send me back the change.", "expect": ["agent:finance-quantitative-developer"]}
 {"id": "data-analyst-small-neg", "prompt": "How many rows are in tickets.csv?", "expect": [], "reject": ["agent:data-analyst"]}
 {"id": "fqd-small-neg", "prompt": "What does the 0.01 in risk.py stand for?", "expect": [], "reject": ["agent:finance-quantitative-developer"]}
+{"id": "financial-timeseries-small-neg", "prompt": "Which symbol is in data/ticks.csv?", "expect": [], "reject": ["skill:financial-timeseries-analysis"]}

@@ -1,8 +1,8 @@
 ---
 name: vba-data-access
 description: >-
-  VBA data access via ADO and DAO: SQL Server, Access, ODBC, closed workbooks, parameterised
-  queries. Use on "query the database from Excel", "ADO recordset".
+  Load before reading outside data from VBA, even a closed workbook: ADO, DAO, SQL Server,
+  Access, ODBC, parameterised queries, recordsets.
 ---
 
 # VBA Data Access — ADO, DAO, and SQL from a macro

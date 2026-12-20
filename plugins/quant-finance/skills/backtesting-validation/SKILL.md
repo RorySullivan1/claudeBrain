@@ -1,8 +1,8 @@
 ---
 name: backtesting-validation
 description: >-
-  Backtest correctness: point-in-time data, walk-forward, costs, Sharpe and drawdown,
-  overfitting. Use on "backtest this", "is this overfit".
+  Load before running or judging any trading backtest: point-in-time data, walk-forward, costs,
+  Sharpe, drawdown, overfitting, "is this overfit".
 ---
 
 # Backtesting & Validation

@@ -1,8 +1,8 @@
 ---
 name: user-guide-drafter
 description: >-
-  Write end-user guides for a tool, app, macro or dashboard. Use on "write a user guide",
-  "README for users", "explain how to use this".
+  Load before writing instructions for the people who use a tool, app, macro or dashboard: user
+  guide, how-to, README for users.
 ---
 
 # User Guide Drafter

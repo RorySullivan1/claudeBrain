@@ -1,8 +1,8 @@
 ---
 name: coding-standards
 description: >-
-  Cross-language coding conventions: naming, readability, error handling, types, code smells.
-  Use on "review for quality", "refactor to our standards".
+  Load before reviewing or refactoring code for quality in any language: naming, readability,
+  error handling, types, code smells, house standards.
 ---
 
 # Coding Standards & Best Practices

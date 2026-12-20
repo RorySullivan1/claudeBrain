@@ -1,8 +1,8 @@
 ---
 name: vba-maintenance
 description: >-
-  Fix and modernize VBA that ran: runtime errors (1004, 91), slow macros, 64-bit PtrSafe, broken
-  after an update. Use on "my macro stopped working".
+  Load before fixing VBA that used to run: runtime errors (1004, 91), slow macros, 64-bit
+  PtrSafe, broken after an update.
 ---
 
 # VBA Maintenance Skill

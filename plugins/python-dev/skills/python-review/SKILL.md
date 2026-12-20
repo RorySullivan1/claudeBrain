@@ -1,8 +1,8 @@
 ---
 name: python-review
 description: >-
-  Review Python for bugs, security, performance and design. Use on "review this code", "what's
-  wrong with this", or pasted Python with a question.
+  Load before reviewing any Python, even one function: bugs, security, performance, design. Use
+  on "review this", "what's wrong with this".
 ---
 
 # Python Code Review

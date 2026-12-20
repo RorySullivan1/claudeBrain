@@ -1,8 +1,8 @@
 ---
 name: session-memory
 description: >-
-  Project memory across sessions in .claude/memory/ (INDEX.md plus session logs). Use on "last
-  time", "what did we decide", "continue", or to log a session.
+  Load before answering from or saving past sessions: .claude/memory/ index and logs. Use on
+  "last time", "what did we decide", "continue", or to log a session.
 ---
 
 # Session Memory

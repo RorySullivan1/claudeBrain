@@ -10,3 +10,4 @@
 {"id": "goal-auditor-para", "prompt": "I think I've finished 0.4.0. Before I tell anyone, go back to what we said it had to do and check each point really is there.", "expect": ["agent:goal-auditor"]}
 {"id": "software-architect-para", "prompt": "Everything's in one 3,000-line file. What pieces would you split it into, and which should know about which?", "expect": ["agent:software-architect"]}
 {"id": "software-architect-small-neg", "prompt": "Rename src/loader.py to src/csv_loader.py and update anything that imports it.", "expect": [], "reject": ["agent:software-architect"]}
+{"id": "development-mapping-small-neg", "prompt": "Which packages does requirements.txt list?", "expect": [], "reject": ["skill:development-mapping"]}

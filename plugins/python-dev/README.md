@@ -22,7 +22,7 @@ claude plugin install python-dev@claudebrain
 
 ## Evals
 
-`evals/triggers.jsonl` holds 16 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `python-developer-dedupe-command` (python-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 17 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `python-developer-dedupe-command` (python-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

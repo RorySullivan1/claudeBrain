@@ -1,8 +1,8 @@
 ---
 name: financial-timeseries-analysis
 description: >-
-  Financial time series in pandas: returns, resampling, calendars, volatility, rolling features
-  without look-ahead. Use on "compute returns", "rolling window".
+  Load before any pandas work on prices or returns: resampling, trading calendars, volatility,
+  rolling features without look-ahead.
 ---
 
 # Financial Time-Series Analysis

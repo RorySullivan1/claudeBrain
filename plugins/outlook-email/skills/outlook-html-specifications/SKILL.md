@@ -1,8 +1,8 @@
 ---
 name: outlook-html-specifications
 description: >-
-  Make HTML email render in classic Outlook: safe CSS, MSO conditionals, VML buttons, spacing,
-  dark mode. Use on "Outlook renders this wrong", "[if mso]".
+  Load before explaining or fixing how an HTML email looks in Outlook: safe CSS, MSO
+  conditionals, VML buttons, spacing, dark mode.
 ---
 
 # Outlook HTML — the rendering contract
