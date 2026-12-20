@@ -80,9 +80,19 @@ check("every plugin is loaded with --plugin-dir", len(flag(argv, "--plugin-dir")
 check("routing runs pass --model, a budget and deny writes",
       flag(argv, "--model") == ["sonnet"] and flag(argv, "--max-budget-usd")
       and "Edit" in "".join(flag(argv, "--disallowedTools")))
+check("routing runs keep the user's MCP servers and saved sessions out",
+      {"--strict-mcp-config", "--no-session-persistence"} <= set(argv))
 one = (100 * 3.0 + 30000 * 0.3 + 50 * 15.0) / 1e6   # fake usage at sonnet ceiling rates
+want = sum(one if routes[c["prompt"]] else 0.001 for c in cases)   # a text answer runs to its result
 check("a decided run is stopped and its spend estimated from token usage",
-      abs(spent - one * len(cases)) < 1e-9, f"${spent:.4f} for {len(cases)} runs")
+      abs(spent - want) < 1e-9, f"${spent:.4f} for {len(cases)} runs, want ${want:.4f}")
+
+text, ok, _ = te.run(ROOT, TMP / "t3", None, ["github-ops"], "sonnet", 1, 1.0, FAKE, "github-releases")
+n = sum("github-releases" in c["id"] for c in cases)
+check("--match runs only the matching cases", ok and f"{n}/{n} cases passed" in text, text.splitlines()[2])
+text, ok, _ = te.run(ROOT, TMP / "t4", None, ["github-ops"], "sonnet", 1, 0.012, FAKE)
+check("a case the cap kept from running is not counted as a misroute",
+      not ok and "1/1 cases passed" in text and "Failed cases" not in text, text.splitlines()[2])
 
 env()
 text, ok, _ = te.run(ROOT, TMP / "t2", None, ["github-ops"], "sonnet", 1, 1.0, FAKE)
@@ -107,6 +117,12 @@ check("agent body is the system prompt", flag(argv, "--system-prompt") == [body.
     "${CLAUDE_PLUGIN_ROOT}", str(ek.plugins(ROOT)["code-quality"]))])
 check("agent's tools: line is the allowlist", flag(argv, "--allowedTools") == ["Read,Grep,Glob,Bash"])
 check("read-only agent is denied writes", "Write" in "".join(flag(argv, "--disallowedTools")))
+os.environ["GH_TOKEN"] = "the-users-own-token"
+ae.run_case(prose, "haiku", 1, 1.0, FAKE, ROOT, res_file)
+del os.environ["GH_TOKEN"]
+call = calls()[0]
+check("an agent run can't reach GitHub as the user", call["gh_token"] == ek.NO_GITHUB["GH_TOKEN"])
+check("an agent run can't install packages", call["pip_offline"] == "1")
 check("agent runs inside its fixture copy", Path(c["cwd"]).name == "project" and (Path(c["cwd"]) / "ledger.py").is_file())
 
 env(FAKE_CLAUDE_REPORT=str(prose["dir"] / "samples/fail/report.md"))
@@ -115,15 +131,26 @@ check("agent fail sample fails", rows and not rows[0]["passed"])
 calls()
 
 quant = acases["quant-finance/quant-developer-risk-metrics"]
+token = acases["claudebrain/token-manager-bulk-triage"]
+ae.run_case(token, "haiku", 1, 1.0, FAKE, ROOT, res_file)
+check("the agent's maxTurns is enforced", flag(calls()[0]["argv"], "--max-turns") == [token["asset"]["fm"]["maxTurns"]])
 env(FAKE_CLAUDE_REPORT=str(quant["dir"] / "samples/pass/report.md"),
     FAKE_CLAUDE_OVERLAY=str(quant["dir"] / "samples/pass/project"))
+available = ae._available
+ae._available = lambda r: r != "numpy" and available(r)
+rows, spent = ae.run_case(quant, "sonnet", 1, 1.0, FAKE, ROOT, res_file)
+check("a case whose packages are missing is not run or scored", not rows and not spent and not calls())
+ae._available = lambda r: True     # plan the run even here; the hidden tests then need the real packages
 rows, _ = ae.run_case(quant, "sonnet", 1, 1.0, FAKE, ROOT, res_file)
+ae._available = available
 argv = calls()[0]["argv"]
-check("writer's edits are judged (hidden tests, scope)", rows and (rows[0]["passed"] or rows[0]["skipped"]),
-      json.dumps(rows[0]["checks"]) if rows else "")
+failed = {k for k, v in rows[0]["checks"].items() if v is False}
+lacking = {"hidden-and-own-tests-pass"} if not all(map(available, ("pytest", "numpy", "pandas"))) else set()
+lacking |= {"ruff-clean"} if not available("ruff") else set()
+check("writer's edits are judged (hidden tests, scope)", failed <= lacking, json.dumps(rows[0]["checks"]))
 check("a dependency plugin is loaded too (quant-finance -> python-dev)",
       any(p.endswith("python-dev") for p in flag(argv, "--plugin-dir")))
-check("summary shows the tier pass rates", "1/1" in ae.summary(res_file, acases))
+check("summary shows the tier pass rates", "2/3" in ae.summary(res_file, acases))
 
 # --------------------------------------------------------------------------- test_local.py
 fake_cmd = f'"{sys.executable}" "{HERE / "fake_claude.py"}"'

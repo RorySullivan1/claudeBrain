@@ -660,7 +660,7 @@ def scan(root: Path, dirs: list[Path]) -> list[str]:
                 if path.name != "README.md" and first_visit(path):
                     text = read(path)
                     if text is not None:
-                        rel = str(path.relative_to(root))
+                        rel = path.relative_to(root).as_posix()
                         check_agent_description(check_frontmatter(text, rel, path.stem, out),
                                                 rel, out)
         if is_plugin_root(cdir) and first_visit(cdir / ".claude-plugin"):

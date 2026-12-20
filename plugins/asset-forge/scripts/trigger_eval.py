@@ -28,9 +28,10 @@ Usage:
   trigger_eval.py lint [--root DIR]                 # case files are well formed (CI)
   trigger_eval.py coverage [--root DIR]             # which assets have no cases yet
   trigger_eval.py listing [--plugins a,b]           # the listing a run would show
-  trigger_eval.py prepare --out DIR [--plugins a,b] [--cases a,b] [--batch 25]
+  trigger_eval.py prepare --out DIR [--plugins a,b] [--cases a,b] [--match RE] [--batch 25]
   trigger_eval.py judge DIR [--model NAME]          # score DIR/batch-*.answers.jsonl
-  trigger_eval.py run --out DIR [--plugins a,b] [--cases a,b] [--model M] [--repeat N] [--cap-usd X]
+  trigger_eval.py run --out DIR [--plugins a,b] [--cases a,b] [--match RE] [--model M] [--repeat N] [--cap-usd X]
+                                                    # --match: case ids, e.g. 'session-memory|github-ops/.*-para'
   trigger_eval.py selfcheck                         # the judge and the stream parser on canned input (CI)
 """
 from __future__ import annotations
@@ -39,6 +40,7 @@ import argparse
 import json
 import random
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -51,7 +53,11 @@ import evalkit as ek  # noqa: E402
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 ASSET_RE = re.compile(r"^(skill|agent|command):([a-z0-9-]+:)?[A-Za-z0-9_.-]+$")
 ROUTING_TOOLS = {"Skill": "skill", "Agent": "agent", "Task": "agent"}
-PASSIVE_TOOLS = {"ToolSearch", "TodoWrite", "TaskCreate"}   # may precede the routing call
+# May precede the routing call: bookkeeping, and a read-only look at the project. Asked to fix a file
+# it can't see, the model globs for it before it picks a skill (12 of the first 32 live runs were misses of that kind).
+PASSIVE_TOOLS = {"ToolSearch", "TodoWrite", "TaskCreate", "Glob", "Grep", "Read", "LS"}
+MAX_TURNS = 4
+THINKING = {"thinking", "redacted_thinking"}
 RUN_TIMEOUT_S = 180
 MIN_RUN_USD = 0.01
 SHUFFLE_SEED = 7
@@ -61,6 +67,7 @@ KILLED_RUN_USD = 0.05        # spend charged to a stopped run that reported no t
 # rates: the highest list price in each family, from claudebrain's token-optimizer pricing.json
 # (checked 2026-10-07), so the estimate errs high and the cap stops early rather than late.
 CEILING_RATES = {   # input, cache_write (5m), cache_read, output
+    # a 1-hour cache write costs 2x input; estimate_usd applies that where usage reports one
     "haiku": (1.0, 1.25, 0.1, 5.0), "sonnet": (3.0, 3.75, 0.3, 15.0),
     "opus": (5.0, 6.25, 0.5, 25.0), "": (10.0, 12.5, 1.0, 50.0),
 }
@@ -189,13 +196,15 @@ Use only your file-writing tool. Do not read any other file, run any command or 
 
 
 def prepare(root: Path, out: Path, plugins: list[str] | None, case_plugins: list[str] | None,
-            batch: int) -> list[Path]:
+            batch: int, match: str | None = None) -> list[Path]:
     cases, problems = load_cases(root, case_plugins)
     if problems:
         raise SystemExit("fix the case files first:\n  " + "\n  ".join(problems))
     text, names = listing(root, plugins)
     reachable = set(names.values())
-    cases = [c for c in cases if set(c["expect"]) <= reachable]
+    cases = [c for c in cases if set(c["expect"]) <= reachable and (not match or re.search(match, c["id"]))]
+    if not cases:
+        raise SystemExit("no case matches --cases / --match")
     random.Random(SHUFFLE_SEED).shuffle(cases)   # mixed batches: no run of one plugin's look-alikes
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("batch-*"):
@@ -240,7 +249,7 @@ def score(cases: list[dict], answers: dict[str, list[list[str]]]) -> tuple[list[
     for case in cases:
         runs = answers.get(case["id"])
         if runs is None:
-            rows.append({"case": case["id"], "passed": False, "why": "no answer", "invoked": []})
+            rows.append({"case": case["id"], "passed": False, "ran": False, "why": "no answer", "invoked": []})
             continue
         verdicts = [judge_case(case, inv) for inv in runs]
         ok = sum(v[0] for v in verdicts)
@@ -284,8 +293,10 @@ def read_answers(out: Path, names: dict[str, str]) -> tuple[dict[str, list[list[
 
 def report(rows: list[dict], tally: dict, notes: list[str], label: str) -> str:
     passed = sum(r["passed"] for r in rows)
-    lines = [f"# Trigger eval: {label}", "", f"{passed}/{len(rows)} cases passed.", ""]
-    fails = [r for r in rows if not r["passed"]]
+    not_run = [r["case"] for r in rows if r.get("ran") is False]
+    lines = [f"# Trigger eval: {label}", "", f"{passed}/{len(rows) - len(not_run)} cases passed." +
+             (f" {len(not_run)} more got no answer (cap reached, or the run failed)." if not_run else ""), ""]
+    fails = [r for r in rows if not r["passed"] and r.get("ran") is not False]
     if fails:
         lines += ["## Failed cases", ""] + [f"- `{r['case']}` ({r.get('rate', '0/0')}): {r['why']}" for r in fails] + [""]
     weak = sorted(((a, t) for a, t in tally.items() if t["hit"] < t["pos"] or t["clean"] < t["neg"]),
@@ -298,6 +309,8 @@ def report(rows: list[dict], tally: dict, notes: list[str], label: str) -> str:
     noisy = sorted(((a, t["extra"]) for a, t in tally.items() if t["extra"] >= 3), key=lambda x: -x[1])
     if noisy:
         lines += ["## Fires often where no case asks for it", ""] + [f"- `{a}`: {n} times" for a, n in noisy] + [""]
+    if not_run:
+        lines += ["## No answer", "", ", ".join(f"`{c}`" for c in not_run), ""]
     if notes:
         lines += ["## Notes", ""] + [f"- {n}" for n in notes] + [""]
     return "\n".join(lines)
@@ -319,18 +332,30 @@ def judge_dir(out: Path, label: str) -> tuple[str, bool]:
 def routed(events: list[dict], names: dict[str, str]) -> tuple[list[str] | None, float]:
     """The assets the first routing step invoked, from `claude -p --output-format stream-json`
     events: every Skill/Agent call up to the first assistant message that calls any other tool
-    or answers in text. None when the stream ended without an assistant message."""
-    invoked: list[str] | None = None
-    cost = 0.0
-    for ev in events:
+    or answers in text. None when the stream ended without an assistant message.
+
+    The CLI streams one content block per `assistant` event, so a message is its events that share
+    `message.id`. A thinking-only message decides nothing: an extended-thinking model opens every
+    reply with one, and reading it as a text answer stops the scan before the Skill call (observed
+    on the 2.1.292 CLI, 2026-12-20, where every case read as "nothing fired")."""
+    cost, seen, messages = 0.0, False, {}
+    for i, ev in enumerate(events):
         if ev.get("type") == "result":
             cost = float(ev.get("total_cost_usd") or 0)
             break
         if ev.get("type") != "assistant":
             continue
-        invoked = invoked or []
-        content = (ev.get("message") or {}).get("content") or []
-        calls = [c for c in content if c.get("type") == "tool_use"]
+        seen = True
+        m = ev.get("message") or {}
+        blocks = [c for c in m.get("content") or [] if c.get("type") not in THINKING]
+        messages.setdefault(m.get("id") or f"#{i}", []).extend(blocks)
+    if not seen:
+        return None, cost
+    invoked: list[str] = []
+    for blocks in messages.values():
+        if not blocks:
+            continue
+        calls = [c for c in blocks if c.get("type") == "tool_use"]
         stop = not calls
         for c in calls:
             kind = ROUTING_TOOLS.get(c.get("name", ""))
@@ -352,9 +377,11 @@ def estimate_usd(events: list[dict]) -> float | None:
     """Cost of the assistant messages seen so far, from their `usage`, at CEILING_RATES."""
     seen, total = set(), 0.0
     for ev in events:
+        if ev.get("type") != "assistant":   # other events carry `message` as plain text
+            continue
         m = ev.get("message") or {}
         u = m.get("usage")
-        if ev.get("type") != "assistant" or not isinstance(u, dict) or m.get("id") in seen:
+        if not isinstance(u, dict) or m.get("id") in seen:
             continue
         seen.add(m.get("id"))
         model = str(m.get("model") or "")
@@ -362,36 +389,53 @@ def estimate_usd(events: list[dict]) -> float | None:
         tokens = (u.get("input_tokens", 0), u.get("cache_creation_input_tokens", 0),
                   u.get("cache_read_input_tokens", 0), u.get("output_tokens", 0))
         total += sum(float(t or 0) * r for t, r in zip(tokens, rates)) / 1e6
+        hour = (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0
+        total += hour * (2 * rates[0] - rates[1]) / 1e6
     return total if seen else None
 
 
+def stub_project() -> Path:
+    """A fresh copy of `trigger_project/`, the small project every run starts in. It holds the files
+    the prompts name: in an empty directory the model looks for them, finds nothing and stops to say
+    so, which reads as a skill that did not fire. It is copied out of the repo so the repo's own
+    CLAUDE.md and settings don't load."""
+    cwd = Path(tempfile.gettempdir()) / "asset-evals" / "trigger-project"
+    shutil.rmtree(cwd, ignore_errors=True)
+    shutil.copytree(Path(__file__).resolve().parent / "trigger_project", cwd, dirs_exist_ok=True)
+    return cwd
+
+
 def run_one(exe: list[str], prompt: str, plugin_dirs: list[Path], model: str, budget: float,
-            names: dict[str, str]) -> tuple[list[str] | None, float, str]:
+            names: dict[str, str], keep: Path | None = None) -> tuple[list[str] | None, float, str]:
+    """One routing decision. `keep` saves the raw events, to see what a misrouted case did instead."""
     cmd = [*exe, "-p", prompt, "--output-format", "stream-json", "--verbose", "--model", model,
-           "--max-turns", "2", "--max-budget-usd", f"{budget:.2f}", "--setting-sources", "project",
+           "--max-turns", str(MAX_TURNS), "--max-budget-usd", f"{budget:.2f}", *ek.ISOLATE,
            "--disallowedTools", "Edit,Write,NotebookEdit,Bash"]
     for d in plugin_dirs:
         cmd += ["--plugin-dir", str(d)]
     events: list[dict] = []
-    with tempfile.TemporaryDirectory(prefix="trigger-") as cwd:
-        proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", env=ek.claude_env())
-        start = time.time()
-        try:
-            for line in proc.stdout:  # type: ignore[union-attr]
-                try:
-                    events.append(json.loads(line))
-                except ValueError:
-                    continue
-                last = events[-1]
-                if last.get("type") == "result" or (last.get("type") == "assistant" and _decided(last)):
-                    break   # routing is settled; stop before a subagent or skill runs up cost
-                if time.time() - start > RUN_TIMEOUT_S:
-                    break
-        finally:
-            if proc.poll() is None:
-                proc.kill()
-            proc.wait()
+    cwd = stub_project()
+    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                            stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", env=ek.claude_env())
+    start = time.time()
+    try:
+        for line in proc.stdout:  # type: ignore[union-attr]
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                continue
+            last = events[-1]
+            if last.get("type") == "result" or (last.get("type") == "assistant" and _decided(last)):
+                break   # routing is settled; stop before a subagent or skill runs up cost
+            if time.time() - start > RUN_TIMEOUT_S:
+                break
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+    if keep:
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        keep.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
     inv, cost = routed(events, names)
     if not any(e.get("type") == "result" for e in events):
         est = estimate_usd(events)   # stopped before the CLI reported spend
@@ -401,17 +445,18 @@ def run_one(exe: list[str], prompt: str, plugin_dirs: list[Path], model: str, bu
 
 
 def _decided(ev: dict) -> bool:
-    """True once an assistant message settles routing (any non-passive tool call, or text only)."""
-    calls = [c for c in (ev.get("message") or {}).get("content") or [] if c.get("type") == "tool_use"]
-    return not calls or any(c.get("name") not in PASSIVE_TOOLS for c in calls)
+    """True once an assistant event settles routing: a non-passive tool call. A text block does
+    not settle it, since a Skill call may follow in the same message; the result ends that run."""
+    return any(c.get("type") == "tool_use" and c.get("name") not in PASSIVE_TOOLS
+               for c in (ev.get("message") or {}).get("content") or [])
 
 
 def run(root: Path, out: Path, plugins: list[str] | None, case_plugins: list[str] | None, model: str,
-        repeat: int, cap: float, exe: list[str]) -> tuple[str, bool, float]:
+        repeat: int, cap: float, exe: list[str], match: str | None = None) -> tuple[str, bool, float]:
     ok, why = ek.signed_in(exe)
     if not ok:
         raise SystemExit(f"`claude -p` cannot run here: {why}\nUse `prepare` + subagents instead.")
-    prepare(root, out, plugins, case_plugins, batch=10 ** 6)
+    prepare(root, out, plugins, case_plugins, 10 ** 6, match)
     for p in out.glob("batch-*.prompt.md"):
         p.unlink()
     data = json.loads((out / "cases.json").read_text(encoding="utf-8"))
@@ -420,14 +465,17 @@ def run(root: Path, out: Path, plugins: list[str] | None, case_plugins: list[str
     dirs = [every[p] for p in chosen]
     spent = 0.0
     answers = out / "batch-01.answers.jsonl"
+    capped = False
     with answers.open("w", encoding="utf-8") as f:
         for case in data["cases"]:
-            for _ in range(repeat):
+            for n in range(1, (0 if capped else repeat) + 1):
                 left = cap - spent
                 if left < MIN_RUN_USD:
                     print(f"cap reached after ${spent:.2f}; stopping", file=sys.stderr)
+                    capped = True
                     break
-                inv, cost, err = run_one(exe, case["prompt"], dirs, model, min(left, 0.25), data["names"])
+                inv, cost, err = run_one(exe, case["prompt"], dirs, model, min(left, 0.25), data["names"],
+                                       out / "streams" / (case["id"].replace("/", "__") + (f"__{n}" if repeat > 1 else "") + ".jsonl"))
                 spent += cost
                 if inv is None:
                     print(f"{case['id']}: no answer {err}", file=sys.stderr)
@@ -435,6 +483,7 @@ def run(root: Path, out: Path, plugins: list[str] | None, case_plugins: list[str
                 skills = [i.split(":", 1)[1] for i in inv if not i.startswith("agent")]
                 agents = [i.split(":", 1)[1] for i in inv if i.startswith("agent")]
                 f.write(json.dumps({"id": case["id"], "skills": skills, "agents": agents}) + "\n")
+                f.flush()   # a run stopped part-way keeps its answers: `judge OUT` scores them
     text, ok = judge_dir(out, f"headless {model}, x{repeat}, ${spent:.2f}")
     return text, ok, spent
 
@@ -453,14 +502,22 @@ def selfcheck(root: Path) -> list[str]:
         fails.append("to_ids does not resolve bare and qualified names")
     tool = lambda name, **inp: {"type": "tool_use", "name": name, "input": inp}  # noqa: E731
     msg = lambda *content: {"type": "assistant", "message": {"content": list(content)}}  # noqa: E731
+    part = lambda mid, block: {"type": "assistant", "message": {"id": mid, "content": [block]}}  # noqa: E731
     streams = [
         ([{"type": "system"}, msg(tool("Skill", skill="a:one")), {"type": "result", "total_cost_usd": 0.01}],
          ["skill:a:one"]),
         ([msg({"type": "text", "text": "hi"}), msg(tool("Skill", skill="a:one"))], []),
         ([msg(tool("ToolSearch", query="x")), msg(tool("Agent", subagent_type="a:helper"))], ["agent:a:helper"]),
-        ([msg(tool("Read", file_path="x")), msg(tool("Skill", skill="a:one"))], []),
+        ([msg(tool("Bash", command="x")), msg(tool("Skill", skill="a:one"))], []),
+        ([msg(tool("Glob", pattern="x")), msg(tool("Skill", skill="a:one"))], ["skill:a:one"]),
         ([msg(tool("Skill", skill="one"), tool("Task", subagent_type="helper"))], ["skill:a:one", "agent:a:helper"]),
         ([{"type": "system"}, {"type": "result", "is_error": True}], None),
+        # the 2.1.292 shape: one block per event, a thinking block first, sharing the message id
+        ([part("m1", {"type": "thinking", "thinking": ""}), part("m1", tool("Skill", skill="a:one"))],
+         ["skill:a:one"]),
+        ([part("m1", {"type": "text", "text": "Let me load it."}), part("m1", tool("Skill", skill="a:one"))],
+         ["skill:a:one"]),
+        ([part("m1", {"type": "text", "text": "Done."}), part("m2", tool("Skill", skill="a:one"))], []),
     ]
     for events, want in streams:
         got, _ = routed(events, names)
@@ -469,12 +526,15 @@ def selfcheck(root: Path) -> list[str]:
     usage = {"input_tokens": 1000, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 1_000_000,
              "output_tokens": 0}
     ev = {"type": "assistant", "message": {"id": "m1", "model": "claude-sonnet-5-5", "usage": usage, "content": []}}
-    est = estimate_usd([ev, ev])
+    est = estimate_usd([{"type": "system", "message": "plain text"}, ev, ev])
     if est is None or abs(est - (1000 * 3.0 + 1_000_000 * 0.3) / 1e6) > 1e-9:
         fails.append(f"estimate_usd() gave {est}; want one sonnet message at ceiling rates")
     rows, tally = score([case], {"a/x": [["skill:a:one"], ["skill:a:two"]]})
     if rows[0]["passed"] or rows[0]["rate"] != "1/2" or tally["skill:a:one"]["hit"] != 1:
         fails.append("score() mishandles repeats")
+    rows, tally = score([case, {**case, "id": "a/y"}], {"a/x": [["skill:a:one"]]})
+    if "1/1 cases passed. 1 more got no answer" not in report(rows, tally, [], "x"):
+        fails.append("report() counts a case that never ran as a failure")
     _, problems = load_cases(root)
     fails += problems
     return fails
@@ -489,6 +549,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--plugins", help="plugins whose assets the listing holds (default: all)")
     ap.add_argument("--cases", help="plugins whose cases run (default: all)")
+    ap.add_argument("--match", help="regex over case ids (`plugin/id`): run only the matching cases")
     ap.add_argument("--batch", type=int, default=25)
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--repeat", type=int, default=1)
@@ -525,7 +586,7 @@ def main() -> int:
         return 0
     if a.cmd == "prepare":
         out = a.out or ek.SCRATCH / "triggers"
-        prompts = prepare(root, out, split(a.plugins), split(a.cases), a.batch)
+        prompts = prepare(root, out, split(a.plugins), split(a.cases), a.batch, a.match)
         print(f"{len(prompts)} batch prompt(s) in {out}. Give each file's whole text to its own subagent on "
               f"the model under test, then run: trigger_eval.py judge {out} --model <model>")
         for p in prompts:
@@ -539,7 +600,7 @@ def main() -> int:
     if a.cmd == "run":
         out = a.out or ek.SCRATCH / "triggers-headless"
         text, ok, _ = run(root, out, split(a.plugins), split(a.cases), a.model, a.repeat, a.cap_usd,
-                          ek.find_claude(a.claude))
+                          ek.find_claude(a.claude), a.match)
         print(text)
         return 0 if ok else 1
     return 2

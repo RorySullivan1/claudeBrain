@@ -92,6 +92,10 @@ not for documentation.
   the way the skills in this repo do.
 - **Use the "proactively" convention** when you want Claude to reach for it without
   being asked.
+- **Say "delegate X here before doing it yourself".** Claude usually misses an agent by
+  doing the work inline, not by picking another one. Moving seven descriptions from "Senior
+  VBA engineer for…" to "Delegate VBA changes here before reading the modules or writing the
+  code yourself…" took live routing from 8 to 28 of 40 runs (sonnet, 2026-12-20).
 - **If it never triggers, the description is too generic** — make the use case
   sharper and more specific before touching anything else.
 - **Keep it near 300 characters.** Every enabled agent's description loads in every

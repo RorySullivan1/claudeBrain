@@ -3,3 +3,5 @@
 {"id": "outlook-designer-1", "prompt": "Build this monthly newsletter as an Outlook-safe HTML email and give me the finished file.", "expect": ["agent:outlook-html-designer"]}
 {"id": "outlook-designer-2", "prompt": "Convert this web landing page into email HTML that survives classic Outlook.", "expect": ["agent:outlook-html-designer"]}
 {"id": "outlook-neg-1", "prompt": "Set up a Gmail filter that labels invoices automatically.", "reject": ["skill:outlook-html-specifications", "agent:outlook-html-designer"]}
+{"id": "outlook-specs-para", "prompt": "On my boss's desktop mail app our newsletter has huge gaps and square buttons. On my phone it's perfect. What's going on?", "expect": ["skill:outlook-html-specifications"]}
+{"id": "outlook-designer-para", "prompt": "Take this announcement and turn it into a mailing that still looks right in the old desktop Office mail client. I want the finished file.", "expect": ["agent:outlook-html-designer"]}

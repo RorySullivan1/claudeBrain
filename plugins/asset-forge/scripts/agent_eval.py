@@ -338,8 +338,10 @@ def run_headless(case: dict, run: Path, model: str, budget: float, exe: list[str
     pdir = every[case["plugin"]]
     body = ek.agent_body(asset["path"]).replace("${CLAUDE_PLUGIN_ROOT}", str(pdir))
     cmd = [*exe, "-p", prompt_for(case, run, "native", root), "--output-format", "json", "--model", model,
-           "--system-prompt", body, "--max-budget-usd", f"{budget:.2f}", "--setting-sources", "project",
+           "--system-prompt", body, "--max-budget-usd", f"{budget:.2f}", *ek.ISOLATE,
            "--plugin-dir", str(pdir)]
+    if asset["fm"].get("maxTurns"):
+        cmd += ["--max-turns", asset["fm"]["maxTurns"]]
     for dep in ek.dependencies(pdir, every):
         cmd += ["--plugin-dir", str(every[dep])]
     if asset["tools"]:
@@ -360,6 +362,10 @@ def run_case(case: dict, model: str, repeat: int, cap: float, exe: list[str], ro
              results: Path) -> tuple[list[dict], float]:
     """`repeat` headless runs of one case on one model, judged and appended to `results`."""
     rows, spent = [], 0.0
+    missing = sorted({r for c in case["checks"] for r in c.get("requires") or [] if not _available(r)})
+    if missing:   # the agent couldn't run its own work either, so the result would say nothing
+        print(f"{case['key']}: not run, this machine has no {', '.join(missing)}", file=sys.stderr)
+        return rows, spent
     for n in range(1, repeat + 1):
         left = cap - spent
         if left < 0.05:

@@ -27,6 +27,7 @@ import importlib.util
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -74,6 +75,7 @@ def main() -> int:
     ap.add_argument("--triggers-model", default="sonnet", help="model that makes the routing decision")
     ap.add_argument("--trigger-repeat", type=int, default=1)
     ap.add_argument("--cases", help="plugins whose trigger cases run (default: all)")
+    ap.add_argument("--match", help="regex over trigger case ids (`plugin/id`), to rerun only some")
     ap.add_argument("--tiers", default="shipped",
                     help="agent tiers: 'shipped' (each agent's own model) or a list such as haiku,sonnet")
     ap.add_argument("--repeat", type=int, default=1, help="runs per agent case per tier (2 to compare tiers)")
@@ -122,7 +124,7 @@ def main() -> int:
         shipped = (case["asset"] or {}).get("model") or "sonnet"
         tiers = [shipped if shipped in ae.TIERS else "sonnet"] if a.tiers == "shipped" else split(a.tiers)
         plan += [(case, t) for t in tiers]
-    n_trig = len(te.load_cases(root, split(a.cases))[0])
+    n_trig = sum(not a.match or bool(re.search(a.match, c["id"])) for c in te.load_cases(root, split(a.cases))[0])
     est_t = 0 if a.skip_triggers else n_trig * a.trigger_repeat * TRIGGER_RUN_USD
     est_a = 0 if a.skip_agents else sum(AGENT_RUN_USD.get(t, 1.0) * a.repeat for _, t in plan)
     report += ["## Plan", "",
@@ -140,7 +142,7 @@ def main() -> int:
     failed, spent = False, 0.0
     if not a.skip_triggers:
         text, ok, cost = te.run(root, out / "triggers", None, split(a.cases), a.triggers_model,
-                                a.trigger_repeat, a.trigger_cap_usd, exe)
+                                a.trigger_repeat, a.trigger_cap_usd, exe, a.match)
         spent += cost
         failed |= not ok
         report += ["## Triggers", ""] + text.split("\n", 2)[2:] + [""]
@@ -155,6 +157,8 @@ def main() -> int:
             rows, cost = ae.run_case(case, tier, a.repeat, left, exe, root, results)
             left -= cost
             spent += cost
+            if not rows:
+                report.append(f"- `{case['key']}` on {tier} not run: a package its checks need is missing")
             for r in rows:
                 bad = [k for k, v in r["checks"].items() if v is False and not k.startswith("_")]
                 print(f"{r['case']} {tier} #{r['n']}: {'pass' if r['passed'] else 'FAIL ' + ', '.join(bad)} (${r['cost_usd']:.2f})")

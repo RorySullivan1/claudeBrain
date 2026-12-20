@@ -69,6 +69,7 @@ python3 plugins/asset-forge/scripts/test_local.py --dry-run     # preflight and 
 python3 plugins/asset-forge/scripts/test_local.py               # triggers on sonnet, agents on their shipped model
 python3 plugins/asset-forge/scripts/test_local.py --skip-triggers --tiers haiku,sonnet --repeat 2
 python3 plugins/asset-forge/scripts/test_local.py --cases github-ops --agents prose-auditor-planted-prose
+python3 plugins/asset-forge/scripts/test_local.py --skip-agents --match 'session-memory|-para'   # rerun some cases
 ```
 
 The script runs four steps:
@@ -87,8 +88,17 @@ The exit code is non-zero when any case failed.
   that skill or subagent runs. So the CLI never reports that run's cost. The runner estimates
   it from the message's token usage at the highest list price in the model's family, so the
   cap triggers early rather than late. Each run also passes `--max-budget-usd` to the CLI.
-- Runs use `--setting-sources project` in an empty scratch directory. Your own user-level
-  skills and plugins stay out of the listing, so results are reproducible across machines.
+- Runs use `--setting-sources project --strict-mcp-config --no-session-persistence` in a
+  scratch directory. Your user-level skills, plugins and MCP servers stay out, so results
+  are reproducible across machines, and no run is saved where the spend audit would count it.
+  The CLI's own built-in skills, agents and auto memory stay in: they are part of the real router.
+- Every run gets a dummy `GH_TOKEN` and `GIT_TERMINAL_PROMPT=0`, so no agent can act on GitHub
+  as you, and the calling session's id and effort are scrubbed from its environment.
+- `pip`, `uv` and `npm` are set offline in every run, so an agent can't install software. A case
+  whose checks need a missing package is reported as not run.
+- Each trigger run's raw events are kept in `OUT/triggers/streams/`. Read one to see what a
+  misrouted case did instead (often a Glob or Read before any Skill call).
+- A case the cap kept from running is reported as "no answer", not as a misroute.
 - An agent run gets its `tools:` allowlist, Bash included, inside a scratch copy of the
   fixture. Only run it on a machine where that is acceptable.
 - On Windows, use `python` or `py` for `python3`, and the native `claude.exe` install. An npm
@@ -120,7 +130,26 @@ cheaper tier passed at least two runs with no failures.
 - **CI cannot run a model.** CI has no signed-in CLI and no API key. It runs the self-checks
   and `probe_local.py` against a stand-in CLI. Model runs happen in a session, or with
   `test_local.py` on a machine where `claude` is signed in.
-- **The stream-json shape is assumed, not observed.** The stand-in CLI emits what
-  skill-creator's parser reads: an `assistant` message whose `tool_use` is `Skill` (`skill`) or
-  `Agent`/`Task` (`subagent_type`). Check the first local report closely. If every case shows
-  "nothing fired", the CLI's event shape has changed.
+- **The stream-json shape was observed on CLI 2.1.292 (2026-12-20).** The CLI streams one
+  content block per `assistant` event, blocks of one reply share `message.id`, and a reply opens
+  with a `thinking` block. The first live run read that block as a text answer, so every case
+  showed "nothing fired". `routed()` now groups blocks by message and skips thinking, and
+  `selfcheck` pins that shape. If every case shows "nothing fired" again, open a file in
+  `streams/` before trusting the result.
+- **Trigger runs start in a stub project.** `scripts/trigger_project/` holds the files the prompts
+  name. The model may look around (Glob, Grep, Read) for up to four turns before it picks; any
+  other tool first is a miss. When a new prompt names a file, add a stub for it: in an empty
+  directory the model stops to say the file is missing, which looks like a skill that didn't fire.
+- **Live routing is far below simulated routing.** On 2026-12-20, sonnet passed 19 of 32 cases live
+  (one run each): 13 of 19 direct prompts, 4 of 10 paraphrases, 2 of 3 near misses. In every miss
+  the model did the work itself; no wrong asset fired. For "remember this" paraphrases it used the
+  CLI's built-in memory. Simulated runs ask "which asset would you use?", and that question
+  prompts a pick.
+- **Compare two descriptions with repeats, on both versions.** Nine agent cases scored 4, then 2,
+  on near-identical text. To compare, copy the old version out with `git archive`, then run the
+  same `--match` with `--repeat 2` or more against each `--root`. Run the neighbouring cases too,
+  to see whether the new text fires where it shouldn't. Seven agents rewritten this way went from
+  8 to 28 of 40 runs, with no unasked firing in 70 neighbouring cases.
+- **Read a failed agent run before blaming the agent.** Two of the first four live failures were
+  checks that rejected a correct answer (the VBA and deck cases). Judge the saved run again after
+  fixing a check: `agent_eval.py judge RUN_DIR`.

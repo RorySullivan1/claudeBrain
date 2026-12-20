@@ -12,3 +12,9 @@
 {"id": "fqd-1", "prompt": "Implement historical VaR and annualized volatility in our risk module with tests.", "expect": ["agent:finance-quantitative-developer"]}
 {"id": "fqd-2", "prompt": "Add a factor-signal pipeline in numpy/pandas to the analytics code and hand back a diff with a verification report.", "expect": ["agent:finance-quantitative-developer"]}
 {"id": "fqd-neg", "prompt": "Write a script that renames image files by their EXIF date.", "reject": ["agent:finance-quantitative-developer", "skill:quantitative-finance"]}
+{"id": "backtesting-validation-para", "prompt": "My trading rule made 40% a year on the data I built it with. How do I find out whether that's real?", "expect": ["skill:backtesting-validation"]}
+{"id": "quant-code-review-para", "prompt": "The risk figures risk.py prints are negative when they should be positive. Look over the finance logic.", "expect": ["skill:quant-code-review"]}
+{"id": "data-analyst-para", "prompt": "Support tickets went up after the redesign. Did the redesign cause it? The export is in tickets.csv.", "expect": ["agent:data-analyst"]}
+{"id": "fqd-para", "prompt": "Go and put expected shortfall into our portfolio analytics package, tested, and send me back the change.", "expect": ["agent:finance-quantitative-developer"]}
+{"id": "data-analyst-small-neg", "prompt": "How many rows are in tickets.csv?", "expect": [], "reject": ["agent:data-analyst"]}
+{"id": "fqd-small-neg", "prompt": "What does the 0.01 in risk.py stand for?", "expect": [], "reject": ["agent:finance-quantitative-developer"]}

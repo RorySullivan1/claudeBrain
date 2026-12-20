@@ -16,3 +16,7 @@
 {"id": "context-vs-skill-1", "prompt": "Should our API conventions live in a skill, a context doc or CLAUDE.md? They're needed in almost every task.", "expect": ["skill:context-vs-skill"]}
 {"id": "context-vs-skill-2", "prompt": "The deployment rules are written in both CLAUDE.md and a skill and they've drifted apart. Which copy should stay?", "expect": ["skill:context-vs-skill"]}
 {"id": "asset-forge-neg-1", "prompt": "Fix the off-by-one error in the pagination helper in utils/paging.py.", "reject": ["skill:skill-authoring", "skill:agent-authoring", "skill:workflow-authoring"]}
+{"id": "skill-authoring-para", "prompt": "Claude ignores the invoice-format folder I put under .claude/skills unless I name it. How should I reword the top of the file?", "expect": ["skill:skill-authoring"]}
+{"id": "agent-authoring-para", "prompt": "Set up a specialist that Claude can hand our database migrations to, with read-only access and its own instructions.", "expect": ["skill:agent-authoring"]}
+{"id": "workflow-authoring-para", "prompt": "Every month-end we do the same chain: pull, reconcile, get Dana's sign-off, then send. Write that down so Claude can drive it and stops for the sign-off.", "expect": ["skill:workflow-authoring"]}
+{"id": "context-vs-skill-para", "prompt": "We have two pages of naming rules. Should Claude see them every time, or only when they matter?", "expect": ["skill:context-vs-skill"]}

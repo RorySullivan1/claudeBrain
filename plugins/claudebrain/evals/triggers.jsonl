@@ -18,3 +18,15 @@
 {"id": "spend-auditor-2", "prompt": "Why was yesterday's session so expensive, and what would cut it?", "expect": ["agent:spend-auditor"]}
 {"id": "claudebrain-neg-1", "prompt": "Rename the variable `tmp` to `buffer` in parser.py.", "reject": ["skill:session-memory", "skill:knowledge-router", "skill:token-optimizer", "skill:agent-finder", "agent:token-manager"]}
 {"id": "claudebrain-neg-2", "prompt": "What's the difference between a list and a tuple in Python?", "reject": ["skill:knowledge-router", "skill:claim-grounding", "skill:session-memory"]}
+{"id": "session-memory-para-1", "prompt": "I've been off for two weeks. Where had we got to with the importer, and what was I meant to do next?", "expect": ["skill:session-memory"]}
+{"id": "session-memory-para-2", "prompt": "I'm shutting my laptop now. Make sure whoever opens this repo tomorrow knows what got finished and what didn't.", "expect": ["skill:session-memory"]}
+{"id": "session-memory-para-3", "prompt": "Why did we go with Postgres over Mongo here? I'm sure we talked it through a while back.", "expect": ["skill:session-memory"]}
+{"id": "session-memory-word-neg", "prompt": "The worker runs out of memory on big uploads, and the login session expires after five minutes. Fix both.", "reject": ["skill:session-memory", "skill:knowledge-router"], "note": "the words of the name, none of the meaning"}
+{"id": "knowledge-router-para", "prompt": "Turns out the vendor's sandbox resets every Sunday night. Future me will trip over that again unless it's put somewhere sensible.", "expect": ["skill:knowledge-router"]}
+{"id": "claim-grounding-para", "prompt": "Our README tells people a Lambda function can run for 30 minutes. That sounds off to me. Where does that number come from?", "expect": ["skill:claim-grounding"]}
+{"id": "token-optimizer-para", "prompt": "This chat has got huge and it's about to be compacted. What should we shed, and what should happen elsewhere from here on?", "expect": ["skill:token-optimizer"]}
+{"id": "token-word-neg", "prompt": "Our API tokens expire after an hour. Refresh them automatically in the client.", "reject": ["skill:token-optimizer", "agent:token-manager"], "note": "the words of the name, none of the meaning"}
+{"id": "skill-distiller-para", "prompt": "That's the third customer we've onboarded with the same eleven steps. Is it worth packaging up so you just know how next time, or is that overkill?", "expect": ["skill:skill-distiller"]}
+{"id": "agent-finder-para", "prompt": "There are four unrelated things to look into here. Farm them out to whoever suits each one while we carry on with the design.", "expect": ["skill:agent-finder"]}
+{"id": "token-manager-para", "prompt": "Go through the 900 build logs in ci-output/ and tell me the handful of reasons things broke. I don't want to see the logs.", "expect": ["agent:token-manager"]}
+{"id": "spend-auditor-para", "prompt": "My Claude bill doubled since Monday and I've no idea which of our chats did it. Find out what I should stop doing.", "expect": ["agent:spend-auditor"]}

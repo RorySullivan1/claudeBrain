@@ -1,6 +1,6 @@
 {
   "name": "outlook-email",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "HTML email that renders in classic Outlook: the rendering contract and an Outlook-safe email designer agent.",
   "author": {
     "name": "RorySullivan1"

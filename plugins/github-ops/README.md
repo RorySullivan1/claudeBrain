@@ -31,7 +31,7 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Evals
 
-`evals/triggers.jsonl` holds 12 trigger cases: prompts that should, or should not, load this plugin's skills and agents. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 18 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `github-operator-release-prep` (github-operator). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

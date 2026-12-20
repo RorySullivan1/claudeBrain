@@ -1,0 +1,5 @@
+routes:
+  - path: /invoices
+    rate_limit: 60/min
+  - path: /orders
+    rate_limit: 120/min

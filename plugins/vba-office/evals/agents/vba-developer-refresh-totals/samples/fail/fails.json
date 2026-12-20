@@ -1,0 +1,1 @@
+["option-explicit", "no-untyped-variants", "labelled-error-handler", "calculation-restored-not-hardcoded", "uses-the-projects-state-helper", "no-cell-access-in-loops", "guards-an-empty-sheet", "keeps-void-formulas", "gives-a-manual-test", "says-it-was-not-run"]

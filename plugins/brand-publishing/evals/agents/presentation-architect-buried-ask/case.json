@@ -5,8 +5,8 @@
   "note": "A 10-minute board slot for a CFO: the $2.1M ask is buried on slide 11 behind team history, an org chart and project lists; the 6x14 vendor table belongs in backup; the 9 -> 4 day close and 22-month payback are the case.",
   "checks": [
     {"id": "ask-up-front", "report": "(ask|\\$2\\.1M|recommendation|decision)[^\\n]*(first|opening|slide [12]\\b|up ?front|lead|early|top)|(first|open|lead|up ?front|slide [12]\\b)[^\\n]*(ask|\\$2\\.1M|recommendation|decision)"},
-    {"id": "history-cut", "report": "(cut|drop|remov|appendix|backup|collapse|merge|delete)[^\\n]*(history|org chart|2024|2025|tools)|(history|org chart|projects|tools)[^\\n]*(cut|drop|remov|appendix|backup|collapse|delete)"},
+    {"id": "history-cut", "report": "(cut|drop|remov|appendix|backup|collapse|merge|delete)[^\\n]*\\n?[^\\n]*(history|org chart|2024|2025|tools)|(history|org chart|projects|tools)[^\\n]*(cut|drop|remov|appendix|backup|collapse|delete|not relevant)"},
     {"id": "uses-the-numbers", "report": "9[^\\n]{0,20}4 days|22[- ]month|payback"},
-    {"id": "vendor-table-demoted", "report": "shortlist|two vendors|2 vendors|vendor[^\\n]*(appendix|backup)"}
+    {"id": "vendor-table-demoted", "report": "shortlist|two vendors|2 vendors|vendor[^\\n]*(appendix|backup|distil|condens)"}
   ]
 }

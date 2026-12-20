@@ -25,3 +25,9 @@
 {"id": "canvas-developer-1", "prompt": "Build the approvals screen in our canvas-app source and hand me the landed-ready YAML plus the Studio steps.", "expect": ["agent:powerapp-canvas-developer"]}
 {"id": "canvas-developer-2", "prompt": "Convert the EditScreen to responsive containers and fix the layout on it.", "expect": ["agent:powerapp-canvas-developer"]}
 {"id": "power-platform-neg-1", "prompt": "Write an Excel formula that sums column B where column A is 'Paid'.", "reject": ["skill:power-fx-development", "skill:power-bi-dax", "skill:power-query-m"]}
+{"id": "power-fx-development-para", "prompt": "In my canvas app the list stops at a couple of thousand items, though SharePoint has far more.", "expect": ["skill:power-fx-development"]}
+{"id": "canvas-design-para", "prompt": "My Power Apps form looks fine on my monitor, but on a tablet the buttons sit on top of the text boxes.", "expect": ["skill:powerapp-canvas-design"]}
+{"id": "pre-paste-review-para", "prompt": "I'm about to copy the new screen into the Power Apps editor. Go over it first so I don't break the app.", "expect": ["agent:pre-paste-review"]}
+{"id": "dax-para", "prompt": "My Power BI card is right for each store, but the grand total is nonsense.", "expect": ["skill:power-bi-dax"]}
+{"id": "sharepoint-column-formatting-para", "prompt": "In our SharePoint list, make Status show green, amber or red instead of plain text.", "expect": ["skill:sharepoint-column-formatting"]}
+{"id": "canvas-word-neg", "prompt": "Animate a bouncing ball on an HTML canvas element.", "reject": ["skill:powerapp-canvas-development", "skill:powerapp-canvas-controls", "skill:powerapp-canvas-design"], "note": "the words of the name, none of the meaning"}
