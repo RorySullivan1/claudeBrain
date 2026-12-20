@@ -159,10 +159,11 @@ cheaper tier passed at least two runs with no failures.
   neighbouring runs. Reruns of the same text later that day got 1 of 8 on `python-review-1`, so
   treat even a clean score as a sample.
 - **If it reads the file first, put the load before the read.** Once the model has read the file it
-  edits it and never goes back for a skill. `python-maintenance` still scored 0 of 6 on two crash
+  answers or edits and never goes back for a skill. `python-maintenance` still scored 0 of 6 on two crash
   prompts with "even a one-line fix you can already see", then 6 of 6 with "Load before opening the
   file when Python crashes". `python-development` needed "before checking the project layout or
-  writing the file": 0 of 6 runs became 9 of 9 (sonnet, 2026-12-20).
+  writing the file": 0 of 6 runs became 9 of 9. `python-review` went from 7 of 14 runs on its two
+  weakest cases to 6 of 6 (sonnet, 2026-12-20).
 - **Give every prompt what it refers to.** Half the skill misses in one run were prompts like "the
   spec below" with nothing below. Name a file that is in the stub project.
 - **Read a failed agent run before blaming the agent.** Two of the first four live failures were
