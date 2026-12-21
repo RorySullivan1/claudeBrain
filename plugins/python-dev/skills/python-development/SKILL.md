@@ -1,8 +1,8 @@
 ---
 name: python-development
 description: >-
-  Load first when asked to write, build or implement Python, before checking the project layout
-  or writing the file, even a short script: classes, modules, CLIs, APIs.
+  Load before opening or writing any file to write or add Python: a script, module, class, CLI,
+  API, or a new option or feature in an existing .py file, however small.
 ---
 
 # Python Development
