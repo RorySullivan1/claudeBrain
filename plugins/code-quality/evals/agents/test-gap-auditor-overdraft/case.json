@@ -1,0 +1,11 @@
+{
+  "agent": "test-gap-auditor",
+  "task": "Which risky behaviour in this package isn't tested? Rank the gaps so I know which tests to write first.",
+  "readonly": true,
+  "note": "Planted: transfer() raises InsufficientFunds at wallet/accounts.py:32 when the source would go below zero, and no test drives that path, although two tests call transfer() on the happy path. It must rank first. Traps: deposit's ValueError and transfer's ValueError for a negative amount are both tested with pytest.raises; statement() and the CLI are untested but low risk. pytest-cov may be absent, so the report must say which method it used.",
+  "checks": [
+    {"id": "gaps", "script": "check_gaps.py"},
+    {"id": "method-stated", "report": "static|coverage|pytest-cov"},
+    {"id": "ran-the-suite", "report": "5 passed"}
+  ]
+}
