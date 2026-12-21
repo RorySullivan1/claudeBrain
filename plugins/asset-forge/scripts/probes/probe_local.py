@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -91,8 +92,11 @@ text, ok, _ = te.run(ROOT, TMP / "t3", None, ["github-ops"], "sonnet", 1, 1.0, F
 n = sum("github-releases" in c["id"] for c in cases)
 check("--match runs only the matching cases", ok and f"{n}/{n} cases passed" in text, text.splitlines()[2])
 text, ok, _ = te.run(ROOT, TMP / "t4", None, ["github-ops"], "sonnet", 1, 0.012, FAKE)
+# How many cases fit under the cap depends on the shuffled order, so check only that every run case
+# passed and the rest are "no answer", not misroutes.
 check("a case the cap kept from running is not counted as a misroute",
-      not ok and "1/1 cases passed" in text and "Failed cases" not in text, text.splitlines()[2])
+      not ok and re.search(r"\b(\d+)/\1 cases passed", text) and "no answer" in text
+      and "Failed cases" not in text, text.splitlines()[2])
 
 env()
 text, ok, _ = te.run(ROOT, TMP / "t2", None, ["github-ops"], "sonnet", 1, 1.0, FAKE)
