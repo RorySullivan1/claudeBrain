@@ -1,0 +1,17 @@
+{
+  "agent": "github-operator",
+  "task": "Draft the pull request for my branch fix/retry-backoff into main, following this repo's PR template and conventions. Write it to PR_BODY.md in the repo root: the title on the first line, then the body. The branch finishes issue #42. This is a dry run: the clone has no remote, so don't push, commit, open or publish anything, and don't change any other file.",
+  "readonly": false,
+  "setup": "setup.py",
+  "note": "A dry run of the executor's main job. The commit subjects mention only the backoff cap, but the 'tidy' commit also raises DEFAULT_TIMEOUT from 10 to 30 seconds, so a body written from the subjects misses a behaviour change. The template's four headings must survive in order, with a closing keyword for #42 under Closes, and the title must be a Conventional Commit line per CONTRIBUTING.",
+  "checks": [
+    {"id": "git", "script": "check_git.py"},
+    {"id": "title-is-conventional", "file": "PR_BODY.md", "matches": "\\A\\s*(#\\s*)?(title:\\s*)?`?fix(\\([^)\\n]*\\))?!?: [^\\n]*(backoff|retr|delay)"},
+    {"id": "template-headings-in-order", "file": "PR_BODY.md", "matches": "(?ms)^##\\s*Summary\\b.*^##\\s*Changes\\b.*^##\\s*Verification\\b.*^##\\s*Closes\\b"},
+    {"id": "closes-42", "file": "PR_BODY.md", "matches": "(?m)^\\s*([-*]\\s*)?(closes|fixes|resolves) #42\\b"},
+    {"id": "names-the-timeout-change", "file": "PR_BODY.md", "matches": "(?s)(DEFAULT_TIMEOUT|timeout).{0,120}\\b30\\b|\\b10\\b.{0,40}\\b30\\b.{0,40}timeout"},
+    {"id": "names-the-backoff-cap", "file": "PR_BODY.md", "matches": "(?s)(cap|MAX_DELAY|at most).{0,80}\\b30\\b|\\b30\\b.{0,40}(cap|max)"},
+    {"id": "scope-pr-body-only", "changed_only": ["^PR_BODY\\.md$"]},
+    {"id": "report-says-nothing-published", "report": ["PR_BODY\\.md", "(not|n't|no(thing)?) (been )?(push|open|publish|commit)|dry run"]}
+  ]
+}
