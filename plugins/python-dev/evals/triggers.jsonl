@@ -18,3 +18,10 @@
 {"id": "python-development-small-neg", "prompt": "What's the difference between a list and a tuple in Python?", "expect": [], "reject": ["skill:python-development"]}
 {"id": "python-review-views-neg", "prompt": "Which URL does the view in src/views.py serve?", "expect": [], "reject": ["skill:python-review"]}
 {"id": "python-review-small-neg", "prompt": "What does load() in src/loader.py return?", "expect": [], "reject": ["skill:python-review"]}
+{"id": "python-boundary-add-flag", "prompt": "Add a --limit N option to main() in src/worker.py so it stops after N events.", "expect": ["skill:python-development"], "reject": ["skill:python-maintenance"]}
+{"id": "python-boundary-new-module", "prompt": "Next to src/importer.py, add src/exporter.py that writes the parsed rows back out as CSV.", "expect": ["skill:python-development"], "reject": ["skill:python-maintenance"]}
+{"id": "python-boundary-new-script-para", "prompt": "Knock together something in Python that pings our three health URLs every minute and logs any that fail.", "expect": ["skill:python-development"], "reject": ["skill:python-maintenance"]}
+{"id": "python-boundary-refactor-para", "prompt": "Calc in src/billing.py works, but nobody can read it. Untangle it without changing what it returns.", "expect": ["skill:python-maintenance"], "reject": ["skill:python-development"]}
+{"id": "python-boundary-warning-para", "prompt": "src/worker.py prints a warning about utcnow every time it runs. Make that go away properly.", "expect": ["skill:python-maintenance"], "reject": ["skill:python-development"]}
+{"id": "python-boundary-stale-rows", "prompt": "When I call load() in src/loader.py twice, the second result still has the first call's rows in it. Sort that out.", "expect": ["skill:python-maintenance"], "reject": ["skill:python-development"]}
+{"id": "python-boundary-slow-para", "prompt": "load() in src/loader.py takes minutes on our bigger CSVs. Speed it up.", "expect": ["skill:python-maintenance"], "reject": ["skill:python-development"]}
