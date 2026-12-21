@@ -16,4 +16,5 @@
 {"id": "python-developer-para", "prompt": "Our .py build helper should also zip the docs, tests included. Don't do it in this chat. Hand it off and send me back what changed.", "expect": ["agent:python-developer"]}
 {"id": "python-maintenance-small-neg", "prompt": "Rename the variable tmp to fields in src/parser.py.", "expect": [], "reject": ["skill:python-maintenance"]}
 {"id": "python-development-small-neg", "prompt": "What's the difference between a list and a tuple in Python?", "expect": [], "reject": ["skill:python-development"]}
+{"id": "python-review-views-neg", "prompt": "Which URL does the view in src/views.py serve?", "expect": [], "reject": ["skill:python-review"]}
 {"id": "python-review-small-neg", "prompt": "What does load() in src/loader.py return?", "expect": [], "reject": ["skill:python-review"]}

@@ -163,7 +163,9 @@ cheaper tier passed at least two runs with no failures.
   prompts with "even a one-line fix you can already see", then 6 of 6 with "Load before opening the
   file when Python crashes". `python-development` needed "before checking the project layout or
   writing the file": 0 of 6 runs became 9 of 9. `python-review` went from 7 of 14 runs on its two
-  weakest cases to 6 of 6 (sonnet, 2026-12-20).
+  weakest cases to 6 of 6 (sonnet, 2026-12-20). "Review the Flask view for SQL injection" still
+  missed in 0 of 4 runs until the description said "review" and "security holes such as
+  injection": then 3 of 3. Use the user's verb, and name the risk a narrow request asks about.
 - **Give every prompt what it refers to.** Half the skill misses in one run were prompts like "the
   spec below" with nothing below. Name a file that is in the stub project.
 - **Read a failed agent run before blaming the agent.** Two of the first four live failures were
