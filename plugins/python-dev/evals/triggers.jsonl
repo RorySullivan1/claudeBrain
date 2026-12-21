@@ -25,3 +25,6 @@
 {"id": "python-boundary-warning-para", "prompt": "src/worker.py prints a warning about utcnow every time it runs. Make that go away properly.", "expect": ["skill:python-maintenance"], "reject": ["skill:python-development"]}
 {"id": "python-boundary-stale-rows", "prompt": "When I call load() in src/loader.py twice, the second result still has the first call's rows in it. Sort that out.", "expect": ["skill:python-maintenance"], "reject": ["skill:python-development"]}
 {"id": "python-boundary-slow-para", "prompt": "load() in src/loader.py takes minutes on our bigger CSVs. Speed it up.", "expect": ["skill:python-maintenance"], "reject": ["skill:python-development"]}
+{"id": "dependency-health-1", "prompt": "Are our Python dependencies healthy? Look for unpinned, unused and vulnerable packages.", "expect": ["agent:dependency-health"]}
+{"id": "dependency-health-para", "prompt": "requirements.txt has grown for three years. Is everything in it still used, and is anything in there going to bite us?", "expect": ["agent:dependency-health"]}
+{"id": "dependency-health-neg", "prompt": "Write a Dockerfile for this Flask app and set up the CI pipeline.", "expect": ["skill:python-deployment"], "reject": ["agent:dependency-health"]}

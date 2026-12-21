@@ -1,6 +1,6 @@
 # python-dev
 
-Python development, review, maintenance and deployment skills plus a senior Python developer agent.
+Python development, review, maintenance and deployment skills plus a senior Python developer agent and a dependency-health auditor.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
@@ -18,11 +18,12 @@ claude plugin install python-dev@claudebrain
 
 ## Agents
 
+- `python-dev:dependency-health` (model: `haiku`) — Read-only dependency check: runtime packages with no version bound, declared packages never imported (import names mapped), outdated pins and known vulnerabilities via pip-audit when installed; works offline
 - `python-dev:python-developer` (model: `sonnet`) — Senior Python engineer for a project's general-purpose Python: scripts, CLI helpers, build utilities, modules and their tests
 
 ## Evals
 
-`evals/triggers.jsonl` holds 27 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `python-developer-dedupe-command` (python-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 30 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `dependency-health-unbounded-and-unused` (dependency-health), `python-developer-dedupe-command` (python-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

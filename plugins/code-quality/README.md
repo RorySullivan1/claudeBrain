@@ -1,6 +1,6 @@
 # code-quality
 
-Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook.
+Cross-language coding standards and comment/docstring scope discipline, with prose, tech-debt and test-gap auditors and an opt-in prose budget hook.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
@@ -29,6 +29,8 @@ entry is skipped rather than guessed at.
 ## Agents
 
 - `code-quality:prose-auditor` (model: `haiku`) — Audits comments and docstrings against coding-standards' budgets by scope: runs the prose_budget measurer, then judges contract vs history, misplaced reasoning and missing docs
+- `code-quality:tech-debt-auditor` (model: `haiku`) — Read-only debt register for a whole repo: ranks hotspots (git churn × size), year-old TODO and FIXME markers from git blame, duplicate blocks and dead modules, each row ready for `/issue`
+- `code-quality:test-gap-auditor` (model: `haiku`) — Read-only test-gap ranking: coverage where it is set up, else a static map of public functions and CLI entry points to their tests, with untested error paths and branches ranked first
 
 ## Commands
 
@@ -46,7 +48,7 @@ is missing. `python3 plugins/code-quality/hooks/probes/probe_fixes.py` runs the 
 
 ## Evals
 
-`evals/triggers.jsonl` holds 9 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `prose-auditor-planted-prose` (prose-auditor). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 15 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 3 planted-defect case(s): `prose-auditor-planted-prose` (prose-auditor), `tech-debt-auditor-hotspot-and-old-todo` (tech-debt-auditor), `test-gap-auditor-overdraft` (test-gap-auditor). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

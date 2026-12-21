@@ -7,3 +7,9 @@
 {"id": "prose-auditor-para", "prompt": "Half of ledger.py is paragraphs about what it used to do. Tell me which of that text should go.", "expect": ["agent:prose-auditor"]}
 {"id": "prose-auditor-small-neg", "prompt": "Add a one-line docstring to page_count in utils/paging.py.", "expect": [], "reject": ["agent:prose-auditor"]}
 {"id": "coding-standards-small-neg", "prompt": "Rename the variable d to order in src/billing.py.", "expect": [], "reject": ["skill:coding-standards"]}
+{"id": "tech-debt-auditor-1", "prompt": "Where's our tech debt? Rank what we should pay down first across the repo.", "expect": ["agent:tech-debt-auditor"]}
+{"id": "tech-debt-auditor-para", "prompt": "We get one week next quarter for clean-up. Which parts of this codebase keep slowing us down the most?", "expect": ["agent:tech-debt-auditor"]}
+{"id": "tech-debt-auditor-neg", "prompt": "Refactor src/billing.py to our coding standards.", "expect": ["skill:coding-standards"], "reject": ["agent:tech-debt-auditor"]}
+{"id": "test-gap-auditor-1", "prompt": "Which risky behaviour isn't tested? Rank the test gaps in this package.", "expect": ["agent:test-gap-auditor"]}
+{"id": "test-gap-auditor-para", "prompt": "If someone broke the balance calculation in src/ledger.py tomorrow, would any test notice? Find everything else like that too.", "expect": ["agent:test-gap-auditor"]}
+{"id": "test-gap-auditor-neg", "prompt": "Review src/loader.py for bugs and security issues.", "expect": ["skill:python-dev:python-review"], "reject": ["agent:test-gap-auditor"]}

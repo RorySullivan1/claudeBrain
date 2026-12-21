@@ -17,4 +17,10 @@
 {"id": "github-operator-para", "prompt": "The triage is settled: label #12 and #14 as bugs, and close #15 and #16 as duplicates of #9. Go and do it on GitHub, keep the API chatter out of this chat, and send me the links.", "expect": ["agent:github-operator"]}
 {"id": "github-releases-word-neg", "prompt": "Release the COM object in this C# method when it's done.", "reject": ["skill:github-releases"], "note": "the words of the name, none of the meaning"}
 {"id": "github-operator-review-neg", "prompt": "Review this PR and tell me what's risky before I merge it.", "expect": [], "reject": ["agent:github-operator"]}
-{"id": "github-operator-triage-neg", "prompt": "Triage the backlog: which of the 30 open issues matter most, and which are duplicates?", "expect": [], "reject": ["agent:github-operator"]}
+{"id": "github-operator-triage-neg", "prompt": "Triage the backlog: which of the 30 open issues matter most, and which are duplicates?", "expect": ["agent:backlog-triager"], "reject": ["agent:github-operator"]}
+{"id": "backlog-triager-1", "prompt": "Triage the backlog: propose labels, find the duplicates and flag the stale issues.", "expect": ["agent:backlog-triager"]}
+{"id": "backlog-triager-para", "prompt": "Nobody has looked at our open issues since the summer. Which ones say the same thing twice, and which have gone quiet for months?", "expect": ["agent:backlog-triager"]}
+{"id": "backlog-triager-neg", "prompt": "File a bug: the CSV export crashes on customer names with accents.", "expect": ["skill:github-issues"], "accept": ["command:issue"], "reject": ["agent:backlog-triager"]}
+{"id": "release-readiness-1", "prompt": "Are we ready to cut v2.0? Check the changelog, the versions and CI before I tag it.", "expect": ["agent:release-readiness"]}
+{"id": "release-readiness-para", "prompt": "I want to tag the release tonight. Is anything going to bite us: something merged that nobody wrote up, a version number left behind, a red build?", "expect": ["agent:release-readiness"]}
+{"id": "release-readiness-neg", "prompt": "Write the release notes for v2.0 from what merged since v1.9.", "expect": ["skill:github-releases"], "reject": ["agent:release-readiness"]}

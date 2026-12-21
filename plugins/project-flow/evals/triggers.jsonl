@@ -11,3 +11,9 @@
 {"id": "software-architect-para", "prompt": "Everything's in one 3,000-line file. What pieces would you split it into, and which should know about which?", "expect": ["agent:software-architect"]}
 {"id": "software-architect-small-neg", "prompt": "Rename src/loader.py to src/csv_loader.py and update anything that imports it.", "expect": [], "reject": ["agent:software-architect"]}
 {"id": "development-mapping-small-neg", "prompt": "Which packages does requirements.txt list?", "expect": [], "reject": ["skill:development-mapping"]}
+{"id": "status-reporter-1", "prompt": "Where does the project stand? Give me what shipped, what's in flight and what's blocked across the epics, PRs and CI.", "expect": ["agent:status-reporter"]}
+{"id": "status-reporter-para", "prompt": "I've been away for two weeks. Catch me up: what got finished, what's stuck, and what's coming up?", "expect": ["agent:status-reporter"]}
+{"id": "status-reporter-neg", "prompt": "Open a PR for this branch with a proper description.", "expect": ["skill:github-ops:github-pull-requests"], "reject": ["agent:status-reporter"]}
+{"id": "scope-reviewer-1", "prompt": "Does the proposal in docs/proposal-draft.md belong in this project, or is it out of scope?", "expect": ["agent:scope-reviewer"]}
+{"id": "scope-reviewer-para", "prompt": "Before I file docs/proposal-draft.md as an epic: does it fit what we said this project is for, or should parts of it wait or go?", "expect": ["agent:scope-reviewer"]}
+{"id": "scope-reviewer-neg", "prompt": "Where should this currency-formatting helper live in the package layout?", "expect": ["agent:software-architect"], "reject": ["agent:scope-reviewer"]}

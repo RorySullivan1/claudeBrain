@@ -1,7 +1,7 @@
 {
   "name": "python-dev",
-  "version": "0.2.12",
-  "description": "Python development, review, maintenance and deployment skills plus a senior Python developer agent.",
+  "version": "0.3.0",
+  "description": "Python development, review, maintenance and deployment skills plus a senior Python developer agent and a dependency-health auditor.",
   "author": {
     "name": "RorySullivan1"
   },

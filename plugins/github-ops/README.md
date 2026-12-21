@@ -1,6 +1,6 @@
 # github-ops
 
-GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent.
+GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic, /issue and /triage, an operator agent, and read-only triage and release-readiness agents.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
@@ -22,16 +22,19 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Agents
 
-- `github-ops:github-operator` (model: `sonnet`) — Publishes GitHub work the user has already decided on, in its own context: opens PRs, files or updates issues, applies agreed labels and closures, cuts releases, posts replies. Works through the GitHub MCP tools or `gh api`. Review and triage judgement stay with the skills
+- `github-ops:backlog-triager` (model: `haiku`) — Read-only backlog triage: proposes labels from the repo's own taxonomy, duplicates with their canonical issue, stale issues, priority, and one unblocking question per vague issue, as a table for `github-operator` to apply
+- `github-ops:github-operator` (model: `sonnet`) — Publishes GitHub work the user has already decided on, in its own context: opens PRs, files or updates issues, applies agreed labels and closures, cuts releases, posts replies. Works through the GitHub MCP tools or `gh api`. Review and triage judgement stay with the skills and `backlog-triager`
+- `github-ops:release-readiness` (model: `haiku`) — Read-only release gate: changelog covers every PR merged since the last tag, the version agrees across its files, breaking changes are noted, no open milestone blocker, CI green on the release commit; returns GO or NO-GO
 
 ## Commands
 
 - `/epic` — Plan a body of work WITHOUT writing code and file it on the git remote as an epic with ordered, templated sub-issues that auto-close from their PRs
 - `/issue` — File one templated GitHub issue (task, bug, or feature) on the git remote, optionally as a sub-issue of an epic, with a ready-to-paste closing line
+- `/triage` — Triage the open backlog: `backlog-triager` proposes, you approve rows, `github-operator` applies them. User-invoked only (`disable-model-invocation`)
 
 ## Evals
 
-`evals/triggers.jsonl` holds 20 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `github-operator-release-prep` and `github-operator-pr-body-dry-run` (github-operator). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 26 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 4 planted-defect case(s): `github-operator-release-prep` and `github-operator-pr-body-dry-run` (github-operator), `backlog-triager-planted-backlog` (backlog-triager), `release-readiness-v2` (release-readiness). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 
