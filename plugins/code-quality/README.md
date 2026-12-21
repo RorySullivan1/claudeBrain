@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install code-quality@claudebrain
 ```
 
-**Always-on context cost:** ~168 tokens per session (`claude plugin details code-quality@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~349 tokens per session (`claude plugin details code-quality@claudebrain`). Skills and agents add more only when they fire.
 
 ## The prose budget
 
