@@ -19,7 +19,8 @@ Checks, each with an `id` (regexes are case-insensitive unless the check sets "c
   "report_not": RE               the report does not match
   "line": [RE, ...]              some single line of the report matches every pattern
   "line_not": [RE, ...]          no single line matches every pattern
-  "cites": N, "near": RE         a line cites line N (`L14`, `line 14`, `lines 12-16`, `file.py:14`)
+  "cites": N, "near": RE         a line cites line N (`L14`, `line 14`, `lines 12-16`, `file.py:14`,
+                                 or a bare `14` alone in a table cell)
                                  and matches RE
   "count": RE, "max": N          RE matches at most N times in the report (multi-line mode)
   "max_lines": N / "max_words": N   the report is no longer (non-blank lines / words)
@@ -231,11 +232,14 @@ def _available(req: str) -> bool:
     return shutil.which(req) is not None or importlib.util.find_spec(req) is not None
 
 
-CITE_RE = re.compile(r"(?:\b[\w./-]+\.\w+:|\blines? |\bL)(\d+)(?:\s*[-\u2013]\s*L?(\d+))?")
+CITE_RE = re.compile(r"(?:\b[\w./-]+\.\w+:|\blines? |\bL)(\d+)(?:\s*[-\u2013]\s*L?(\d+))?", re.I)
+# A bare line number or range alone in a markdown table cell: `| 14 | Inline | ...`. Haiku writes
+# most of its findings as a table, and the first live runs missed every finding written that way.
+CELL_RE = re.compile(r"(?:^|\|)\s*L?(\d+)(?:\s*[-\u2013]\s*L?(\d+))?\s*(?=\|)", re.I)
 
 
 def cites(line: str, n: int) -> bool:
-    for m in CITE_RE.finditer(line):
+    for m in [*CITE_RE.finditer(line), *CELL_RE.finditer(line)]:
         a = int(m.group(1))
         b = int(m.group(2) or a)
         if a <= n <= b:
@@ -440,7 +444,11 @@ def selfcheck(root: Path) -> tuple[list[str], list[str]]:
                 if not want and res["passed"]:
                     fails.append(f"{key}: fail sample passes every check")
     for line, n, want in (("ledger.py:14 restates", 14, True), ("lines 12-16: x", 14, True),
-                          ("L19 history", 19, True), ("see line 140", 14, False), ("L13-L15", 14, True)):
+                          ("L19 history", 19, True), ("see line 140", 14, False), ("L13-L15", 14, True),
+                          ("**Line 14 (increment comment):** Remove", 14, True),
+                          ("| 14 | Inline | What-restating comment |", 14, True),
+                          ("| ledger.py | 18\u201319 | balance() | history |", 19, True),
+                          ("| 3 findings | 140 |", 14, False), ("| ledger.py | 3 |", 14, False)):
         if cites(line, n) is not want:
             fails.append(f"cites({line!r}, {n}) != {want}")
     return fails, skipped

@@ -11,7 +11,7 @@ claude plugin install python-dev@claudebrain
 
 ## Skills
 
-- `python-deployment` — Ship Python to production: pyproject, Docker, pinning, config, logging, CI/CD, Lambda or Kubernetes
+- `python-deployment` — Ship Python to production: pyproject, Docker, pinning, config, logging, CI/CD, Lambda or Kubernetes. The core loads on trigger; containers, config and observability, CI/CD and each platform are in `skills/python-deployment/references/`, read only when the task needs them
 - `python-development` — Write new Python: functions, classes, modules, scripts, CLIs, APIs, features
 - `python-maintenance` — Change Python that runs: debug, fix bugs, refactor, upgrade versions, fix slowness or deprecations
 - `python-review` — Review Python for bugs, security, performance and design
@@ -22,7 +22,7 @@ claude plugin install python-dev@claudebrain
 
 ## Evals
 
-`evals/triggers.jsonl` holds 17 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `python-developer-dedupe-command` (python-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 27 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `python-developer-dedupe-command` (python-developer). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

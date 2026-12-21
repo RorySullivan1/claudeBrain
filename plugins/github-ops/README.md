@@ -22,7 +22,7 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Agents
 
-- `github-ops:github-operator` (model: `sonnet`) — Does GitHub collaboration work in its own context and returns a summary with links: opens PRs, files and triages issues, cuts releases, writes reviews and replies
+- `github-ops:github-operator` (model: `sonnet`) — Publishes GitHub work the user has already decided on, in its own context: opens PRs, files or updates issues, applies agreed labels and closures, cuts releases, posts replies. Works through the GitHub MCP tools or `gh api`. Review and triage judgement stay with the skills
 
 ## Commands
 
@@ -31,7 +31,7 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Evals
 
-`evals/triggers.jsonl` holds 18 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 1 planted-defect case(s): `github-operator-release-prep` (github-operator). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 20 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `github-operator-release-prep` and `github-operator-pr-body-dry-run` (github-operator). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

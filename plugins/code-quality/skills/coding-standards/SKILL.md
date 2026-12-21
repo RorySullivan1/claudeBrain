@@ -7,17 +7,18 @@ description: >-
 
 # Coding Standards & Best Practices
 
-Baseline coding conventions applicable across projects and languages. This skill is
-the **shared floor, not the detailed framework playbook** — it covers the conventions
-that hold regardless of stack, with examples in C# and Python (this project's two
-languages).
+The conventions that hold in any stack. This skill is the **shared floor, not a language
+playbook**: each rule is stated once, with a short per-language note only where the rule
+takes a different form in that language. For a stack with no skill of its own, apply this
+floor together with that language's official style guide.
 
 For stack-specific depth, use the dedicated skills instead, where their plugin is enabled:
 
-- **`python-development`** (python-dev) — writing new Python (idioms, packaging, project layout).
-- **`python-review`** (python-dev) — reviewing Python for bugs, security, and design.
-- **`python-maintenance`** (python-dev) — debugging, refactoring, modernizing existing Python.
-- **`vsto-development`** (vsto-office) — C#/VB.NET Office add-in patterns and the Office object model.
+- python-dev's **`python-development`** (new Python), **`python-review`** (bugs, security
+  and the Python traps such as mutable defaults and bare `except:`) and
+  **`python-maintenance`** (debugging, refactoring, modernizing).
+- vsto-office's **`vsto-development`**: C#/VB.NET Office add-ins and the Office object model.
+- vba-office's **`vba-development`**: VBA, which has its own comment and error-handling rules.
 
 ## Scope Boundaries
 
@@ -26,354 +27,103 @@ restated here. What that field cannot carry is the negative half:
 
 Do **not** use this skill as the primary source for:
 
-- deep framework architecture (ASP.NET request pipelines, WinForms/WPF, Office interop)
+- deep framework architecture (web request pipelines, UI frameworks, Office interop)
 - backend service/repository layering or database design
-- domain-specific guidance when a narrower skill already exists (defer to python-dev's
-  `python-development` or `python-review`, or vsto-office's `vsto-development`)
+- language traps and idioms that a language skill covers (defer to it by name)
 
 ## Code Quality Principles
 
-### 1. Readability First
-
-- Code is read far more often than it is written
-- Clear variable and member names
-- Self-documenting code preferred over comments
-- Consistent formatting (let the formatter own it: `dotnet format` + an `.editorconfig`,
-  `ruff format`/`black`)
-
-### 2. KISS (Keep It Simple)
-
-- Simplest solution that works
-- Avoid over-engineering and premature optimization
-- Easy to understand beats clever
-
-### 3. DRY (Don't Repeat Yourself)
-
-- Extract common logic into well-named methods
-- Share utilities across modules
-- Avoid copy-paste programming — but don't abstract before the duplication is real
-
-### 4. YAGNI (You Aren't Gonna Need It)
-
-- Don't build features before they're needed
-- Avoid speculative generality
-- Start simple; refactor when the requirement actually arrives
+1. **Readability first.** Code is read far more often than it is written. Prefer clear
+   names and self-documenting code over comments. Let the stack's standard formatter own
+   formatting, with its config committed (`.editorconfig` + `dotnet format`, `ruff format`,
+   Prettier).
+2. **KISS.** The simplest solution that works. Easy to understand beats clever.
+3. **DRY.** Extract common logic into well-named functions, but don't abstract before the
+   duplication is real.
+4. **YAGNI.** Don't build for requirements that haven't arrived. Avoid speculative
+   generality; refactor when the need is real.
 
 ## Naming
 
-Descriptive names in both languages; follow each language's case convention.
+- Names say what a thing is or does: `market_search_query`, not `q`.
+- Booleans read as a question: `is_authenticated`, `has_items`.
+- Functions and methods start with a verb: `fetch_market_data`, `IsValidEmail`.
+- Follow the language's case convention exactly; mixed conventions in one codebase are a
+  finding.
 
-```csharp
-// PASS — descriptive
-string marketSearchQuery = "election";
-bool isUserAuthenticated = true;
-double CalculateSimilarity(double[] a, double[] b) { /* ... */ }
-bool IsValidEmail(string email) { /* ... */ }
-
-// FAIL — unclear / wrong case
-string q = "election";
-double similarity(double[] a, double[] b) { /* ... */ }   // method should be PascalCase
-```
-
-```python
-# PASS — descriptive, snake_case for vars/functions, PascalCase for classes
-market_search_query = "election"
-is_user_authenticated = True
-
-def calculate_similarity(a: list[float], b: list[float]) -> float: ...
-
-class MarketRepository: ...
-
-# FAIL — unclear / wrong case
-q = "election"
-def similarity(a, b): ...
-class market_repository: ...
-```
-
-Conventions: C# → `PascalCase` for types, methods, properties, and public members;
-`camelCase` for locals/parameters; `_camelCase` for private and internal instance fields
-(`s_camelCase` when static); `PascalCase` for constants, private ones too; `I`-prefix for interfaces. Python → `snake_case` for
-functions/variables/modules, `PascalCase` for classes, `UPPER_SNAKE` for constants.
-Use verb-first method names (`FetchMarketData` / `fetch_market_data`, `IsValidEmail`).
+| Language | Convention |
+|---|---|
+| C# | `PascalCase` for types, methods, properties and public members; `camelCase` for locals and parameters; `_camelCase` for private and internal instance fields (`s_camelCase` when static); `PascalCase` for constants, private ones too; `I` prefix for interfaces |
+| Python | `snake_case` for functions, variables and modules; `PascalCase` for classes; `UPPER_SNAKE` for constants |
+| TypeScript / JavaScript | `camelCase` for variables and functions; `PascalCase` for classes, types, interfaces and components |
 
 ## Immutability (CRITICAL)
 
-Prefer new values over in-place mutation; it makes change-tracking and concurrency
-far safer.
+Prefer new values over in-place mutation, which makes change-tracking and concurrency far
+safer. Never mutate a collection or object that other code holds; build a new one.
 
-```csharp
-// PASS — records + `with` produce new values; init-only/readonly lock the rest
-public record User(string Id, string Name);
-var updatedUser = user with { Name = "New Name" };
-
-// immutable collections (System.Collections.Immutable)
-ImmutableList<Item> updatedItems = items.Add(newItem);
-
-// FAIL — mutating shared state
-user.Name = "New Name";        // requires a mutable setter; avoid
-sharedList.Add(newItem);       // mutates a list other code holds
-```
-
-```python
-# PASS — build new values
-updated_user = {**user, "name": "New Name"}
-updated_items = [*items, new_item]
-
-from dataclasses import dataclass, replace
-
-@dataclass(frozen=True)        # frozen = immutable instances
-class User:
-    id: str
-    name: str
-
-updated = replace(user, name="New Name")
-
-# FAIL — mutate shared state
-user.name = "New Name"
-items.append(new_item)
-
-# FAIL — the classic mutable-default-argument trap
-def add_item(item, bucket=[]):     # `bucket` is shared across all calls!
-    bucket.append(item)
-    return bucket
-
-# PASS — use None as the sentinel
-def add_item(item, bucket=None):
-    bucket = [*(bucket or []), item]
-    return bucket
-```
+- **C#:** `record` types with `with` expressions, `init`-only and `readonly` members,
+  `System.Collections.Immutable`.
+- **Python:** `@dataclass(frozen=True)` with `dataclasses.replace`, and new collections
+  (`[*items, new_item]`) over `append` on shared state.
+- **TypeScript:** `readonly` and `Readonly<T>`, spread copies (`{ ...user, name }`).
 
 ## Error Handling
 
 Handle failures explicitly; never swallow errors silently.
 
-```csharp
-public sealed class DataFetchException : Exception
-{
-    public DataFetchException(string message, Exception inner) : base(message, inner) { }
-}
-
-// PASS — catch the specific exception, preserve the inner cause, log don't Console.Write
-public async Task<JsonDocument> FetchDataAsync(string url)
-{
-    try
-    {
-        using var response = await _httpClient.GetAsync(url);
-        response.EnsureSuccessStatusCode();
-        await using var stream = await response.Content.ReadAsStreamAsync();
-        return await JsonDocument.ParseAsync(stream);
-    }
-    catch (HttpRequestException ex)
-    {
-        _logger.LogError(ex, "Fetch failed for {Url}", url);
-        throw new DataFetchException("Failed to fetch data", ex);
-    }
-}
-
-// FAIL — swallow everything, lose the cause
-catch (Exception) { return null; }
-```
-
-```python
-import logging
-
-logger = logging.getLogger(__name__)
-
-class DataFetchError(Exception):
-    """Raised when upstream data cannot be retrieved."""
-
-# PASS — specific exceptions, preserve the cause, log don't print
-def fetch_data(url: str) -> dict:
-    try:
-        response = httpx.get(url, timeout=10)
-        response.raise_for_status()
-        return response.json()
-    except httpx.HTTPError as error:
-        logger.error("Fetch failed for %s: %s", url, error)
-        raise DataFetchError("Failed to fetch data") from error
-
-# FAIL — bare except hides bugs and swallows KeyboardInterrupt/SystemExit
-def fetch_data(url):
-    try:
-        return httpx.get(url).json()
-    except:           # never do this
-        return None
-```
-
-Rules: catch the **narrowest** exception that fits; preserve the cause (C# inner
-exception / Python `raise … from`); use the logging framework, not `Console.Write` /
-`print`; define domain exceptions instead of throwing/raising bare `Exception`.
+- Catch the **narrowest** exception that fits, and only where you can act on it.
+- Preserve the cause when you wrap: C# passes the inner exception, Python uses
+  `raise … from`, JavaScript passes `new Error(message, { cause })`.
+- Log through the logging framework, not `Console.Write`, `print` or `console.log`.
+- Define domain exceptions instead of throwing a bare `Exception` or `Error`.
+- A catch-all that returns `null` or a default hides the bug that caused it.
 
 ## Async / Concurrency
 
-Run independent work in parallel; await sequentially only when there's a real
-dependency.
-
-```csharp
-// PASS — start the tasks, then await them together
-var usersTask = FetchUsersAsync();
-var marketsTask = FetchMarketsAsync();
-var statsTask = FetchStatsAsync();
-await Task.WhenAll(usersTask, marketsTask, statsTask);
-var users = await usersTask;
-
-// FAIL — needlessly sequential (each await blocks the next call)
-var users = await FetchUsersAsync();
-var markets = await FetchMarketsAsync();
-```
-
-```python
-import asyncio
-
-# PASS — parallel
-users, markets, stats = await asyncio.gather(
-    fetch_users(), fetch_markets(), fetch_stats()
-)
-
-# FAIL — needlessly sequential
-users = await fetch_users()
-markets = await fetch_markets()
-```
-
-Also: don't `async void` (C#) or fire-and-forget coroutines (Python) — you lose errors.
+Run independent work in parallel; await in sequence only when there is a real dependency
+(C# `Task.WhenAll`, Python `asyncio.gather`, JavaScript `Promise.all`). Never start async
+work whose errors nobody observes: no C# `async void` outside event handlers, no
+fire-and-forget Python coroutine or task, no unawaited JavaScript promise.
 
 ## Type Safety
 
-Make types explicit; avoid escape hatches (`dynamic`/`object` in C#, `Any` in Python).
-
-```csharp
-// PASS — enable nullable reference types; an enum models a closed set
-public enum MarketStatus { Active, Resolved, Closed }
-
-public record Market(string Id, string Name, MarketStatus Status, DateTime CreatedAt);
-
-public Task<Market> GetMarketAsync(string id);
-
-// FAIL — dynamic/object defeat the compiler's checks
-public Task<object> GetMarketAsync(dynamic id);
-```
-
-```python
-from dataclasses import dataclass
-from datetime import datetime
-from typing import Literal
-
-# PASS — annotate; check with mypy/pyright; Literal models a closed set
-@dataclass(frozen=True)
-class Market:
-    id: str
-    name: str
-    status: Literal["active", "resolved", "closed"]
-    created_at: datetime
-
-async def get_market(market_id: str) -> Market: ...
-
-# FAIL — untyped / Any everywhere defeats the checker
-async def get_market(market_id):  # no hints
-    ...
-```
-
-Turn on `<Nullable>enable</Nullable>` (C#) and run `mypy`/`pyright` (Python); reach for
-`dynamic`/`object`/`Any` only at true boundaries, and comment why.
+Make types explicit and turn the checker on: C# `<Nullable>enable</Nullable>`, Python
+type hints checked by `mypy` or `pyright`, TypeScript `strict`. Model a closed set with an
+enum or a literal union. Reach for the escape hatches (`dynamic`/`object`, `Any`, `any`)
+only at true boundaries, and comment why.
 
 ## Input Validation
 
-Validate at the boundary with a schema/attributes; don't trust raw input.
+Validate untrusted input once, at the boundary, against a declared schema, and pass only
+validated values inward (C# DataAnnotations, Python pydantic, a schema library in
+TypeScript).
 
-```csharp
-using System.ComponentModel.DataAnnotations;
+Per-language traps:
 
-// NOTE the `property:` targets — they are load-bearing, not decoration.
-// An un-targeted attribute on a positional record parameter lands on the constructor
-// PARAMETER, not the compiler-generated PROPERTY, and Validator.ValidateObject evaluates the
-// attributes attached to the object's *properties*. Without the target you can get validation
-// that silently passes everything. (ASP.NET Core model binding special-cases record parameters,
-// which is why this often "works" there and not in plain console/library code.)
-// Checked 2026-12-18; if you'd rather not think about it, declare a non-positional record.
-public record CreateMarket(
-    [property: Required, StringLength(200, MinimumLength = 1)] string Name,
-    [property: Required] DateTime EndDate,
-    [property: MinLength(1)] IReadOnlyList<string> Categories);
-
-// throws ValidationException on invalid input
-Validator.ValidateObject(model, new ValidationContext(model), validateAllProperties: true);
-```
-On **.NET Framework** (this project's add-in stack) `MinLengthAttribute` historically only
-handled arrays and strings; the reflection-based `Count` path for other collections is
-modern-.NET behaviour. Verify `[MinLength]` on an `IReadOnlyList<T>` against your actual
-target framework rather than assuming it validates.
-
-```python
-from datetime import datetime
-from pydantic import BaseModel, Field
-
-class CreateMarket(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
-    end_date: datetime
-    categories: list[str] = Field(min_length=1)
-
-validated = CreateMarket.model_validate(raw_body)   # raises ValidationError on bad input
-```
+- **C# positional records:** an attribute on a positional record parameter lands on the
+  constructor parameter unless it carries a `property:` target, and
+  `Validator.ValidateObject` reads the attributes on the properties. Without the target,
+  validation can silently pass everything. Write `[property: Required]`, or declare a
+  non-positional record.
+- **C# on .NET Framework:** `MinLengthAttribute` historically handled only arrays and
+  strings; counting other collections is modern-.NET behaviour. Verify `[MinLength]` on an
+  `IReadOnlyList<T>` against your target framework.
+- **pydantic v2:** `Field(min_length=1)` bounds any iterable, so it also enforces a
+  non-empty list.
 
 ## File Organization
 
-Keep a predictable layout; group by role. A typical Python package:
-
-```
-src/
-└── taskmaster/
-    ├── __init__.py
-    ├── api/                # entry points / handlers
-    ├── services/          # business logic
-    ├── repositories/      # data access
-    ├── models/            # dataclasses / pydantic schemas
-    └── utils/             # helpers
-tests/                     # mirrors src/ layout
-pyproject.toml             # deps, tool config (ruff, mypy, pytest)
-```
-
-A typical C#/.NET solution groups by project and folder, one public type per file:
-
-```
-src/
-├── TaskMaster.AddIn/      # VSTO add-in entry points (ThisAddIn, Ribbon)
-├── TaskMaster.Core/       # domain models + business logic
-│   ├── Models/
-│   ├── Services/
-│   └── Repositories/
-└── TaskMaster.Tests/      # xUnit tests, mirrors Core
-```
-
-File naming by language:
-
-```
-# C# — PascalCase, one public type per file, interfaces prefixed I
-MarketRepository.cs
-IMarketRepository.cs
-
-# Python — snake_case modules, tests prefixed test_
-market_repository.py
-test_market_repository.py
-```
+- Group by role (entry points, business logic, data access, models, helpers) and keep the
+  layout predictable from one module to the next.
+- Tests mirror the source layout.
+- Follow the language's file convention: C# uses one public type per file named for it
+  (`MarketRepository.cs`, `IMarketRepository.cs`); Python uses `snake_case` modules with
+  tests prefixed `test_` (`market_repository.py`, `test_market_repository.py`).
 
 ## Comments & Documentation
 
-Explain **why**, not **what** — the code already says what.
-
-```csharp
-// PASS: why — exponential backoff avoids hammering the API during outages
-var delay = Math.Min(1000 * Math.Pow(2, retryCount), 30_000);
-
-/// <summary>Searches markets by semantic similarity.</summary>
-/// <param name="query">Natural-language search query.</param>
-/// <param name="limit">Maximum number of results.</param>
-/// <returns>Markets sorted by similarity score, highest first.</returns>
-/// <exception cref="DataFetchException">If the embedding service is unavailable.</exception>
-public Task<IReadOnlyList<Market>> SearchMarketsAsync(string query, int limit = 10) { /* ... */ }
-
-// FAIL: noise
-count++; // increment counter
-```
+Explain **why**, not **what**: the code already says what.
 
 ```python
 # PASS: why
@@ -399,7 +149,9 @@ def search_markets(query: str, limit: int = 10) -> list[Market]:
 count += 1  # increment counter
 ```
 
-Document public APIs (XML doc comments / docstrings); skip comments that restate code.
+Document public APIs in the language's doc form (docstrings, C# `///` XML doc comments,
+TSDoc `/** */`); skip comments that restate code. VBA has no doc-comment form; see
+vba-office's `vba-development` § Comments.
 
 ### How much, by scope
 
@@ -435,140 +187,30 @@ cutting it by losing the content is a regression that looks like progress.
 
 Optimize where it's measured, not speculatively.
 
-```csharp
-// PASS — compute an expensive result once; Lazy<T> defers and caches single init
-private readonly Lazy<IReadOnlyList<Market>> _sortedMarkets;
-
-public MarketCache(IReadOnlyList<Market> markets) =>
-    // the factory closes over the ctor parameter — a field initializer can't see it
-    _sortedMarkets = new(() => markets.OrderByDescending(m => m.Volume).ToList());
-
-// PASS — stream large data with yield instead of building a huge list
-IEnumerable<Row> ReadRows(string path)
-{
-    foreach (var line in File.ReadLines(path))
-        yield return Parse(line);
-}
-
-// PASS — project only the columns you need (EF Core)
-var rows = await db.Markets
-    .Select(m => new { m.Id, m.Name, m.Status })
-    .Take(10)
-    .ToListAsync();
-```
-
-```python
-from functools import lru_cache
-
-# PASS — cache pure, repeated computations
-@lru_cache(maxsize=512)
-def cosine_similarity_key(vector_id: str) -> float: ...
-
-# PASS — stream large data with a generator instead of building a huge list
-def read_rows(path: str):
-    with open(path, encoding="utf-8") as handle:
-        for line in handle:
-            yield parse(line)
-
-# PASS — fetch only the columns you need (any ORM / query builder)
-rows = session.query(Market.id, Market.name, Market.status).limit(10).all()
-```
-
-Don't materialize large sequences you can stream; enumerate a query once; select only
-the columns/fields you use.
+- Compute an expensive result once and cache it when it is pure and repeated.
+- Stream large data (generators, `IEnumerable` with `yield`, async iterators) instead of
+  materializing it.
+- Enumerate a query once, and select only the columns or fields you use.
 
 ## Testing
 
-### AAA pattern (Arrange / Act / Assert)
-
-```csharp
-[Fact]
-public void CalculatesSimilarityCorrectly()
-{
-    // Arrange
-    double[] a = [1, 0, 0];
-    double[] b = [0, 1, 0];
-
-    // Act
-    var similarity = CalculateCosineSimilarity(a, b);
-
-    // Assert
-    Assert.Equal(0, similarity);
-}
-```
-
-```python
-def test_calculates_similarity_correctly():
-    a, b = [1, 0, 0], [0, 1, 0]                 # Arrange
-    similarity = calculate_cosine_similarity(a, b)  # Act
-    assert similarity == 0                      # Assert
-```
-
-### Descriptive test names
-
-```csharp
-// PASS
-[Fact] public void ReturnsEmptyListWhenNoMarketsMatchQuery() { }
-[Fact] public void ThrowsWhenApiKeyIsMissing() { }
-
-// FAIL
-[Fact] public void Works() { }
-[Fact] public void TestSearch() { }
-```
-
-Cover input variations without copy-paste: `[Theory]` + `[InlineData]` (xUnit) or
-`pytest.mark.parametrize` (Python).
+- **Arrange / Act / Assert:** one setup, one action, the assertions, in that order.
+- **Names state behaviour:** `returns_empty_list_when_no_markets_match`, not `test_search`
+  or `Works`.
+- **Parameterize input variations** instead of copying tests: xUnit `[Theory]` +
+  `[InlineData]`, `pytest.mark.parametrize`, Jest or Vitest `test.each`.
 
 ## Code Smell Detection
 
-### 1. Long functions — split by responsibility
-
-```python
-# FAIL: one function doing everything
-def process_market_data(): ...   # 100 lines
-
-# PASS: compose small, named steps
-def process_market_data(raw):
-    validated = validate(raw)
-    transformed = transform(validated)
-    return save(transformed)
-```
-
-### 2. Deep nesting — use guard clauses / early returns
-
-```csharp
-// FAIL: arrow code
-if (user != null)
-    if (user.IsAdmin)
-        if (market is { IsActive: true })
-            DoSomething();
-
-// PASS: guard clauses
-if (user is null || !user.IsAdmin) return;
-if (market is not { IsActive: true }) return;
-DoSomething();
-```
-
-### 3. Magic numbers — name them
-
-```python
-# FAIL
-if retry_count > 3: ...
-sleep(0.5)
-
-# PASS
-MAX_RETRIES = 3
-DEBOUNCE_DELAY_SECONDS = 0.5
-if retry_count > MAX_RETRIES: ...
-sleep(DEBOUNCE_DELAY_SECONDS)
-```
-
-Other smells to watch: duplicated logic (DRY violation), boolean/positional flag
-parameters, mutable global state, and `dynamic`/`object`/`Any` spreading through a
-module.
+- **Long functions:** split by responsibility into small, named steps.
+- **Deep nesting:** replace arrow code with guard clauses and early returns.
+- **Magic numbers:** name them (`MAX_RETRIES = 3`).
+- **Duplicated logic:** extract it once it is real duplication.
+- **Boolean or positional flag parameters:** split the function or pass a named option.
+- **Mutable global state.**
+- **Escape-hatch types** (`dynamic`/`object`, `Any`, `any`) spreading through a module.
 
 ---
 
-**Remember:** code quality is not negotiable. Clear, maintainable code enables rapid
-development and confident refactoring — the baseline here is what every stack-specific
-skill builds on top of.
+**Remember:** clear, maintainable code is what makes rapid development and confident
+refactoring possible. Every stack-specific skill builds on this floor.
