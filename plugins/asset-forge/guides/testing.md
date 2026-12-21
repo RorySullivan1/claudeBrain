@@ -22,6 +22,10 @@ One JSON object per line:
 
 - `expect` must all fire and `reject` must all stay quiet. Anything else that fires is reported
   as "fired unasked", not failed.
+- `accept` (optional) lists assets that may stand in for `expect`: the case also passes when one
+  of them fires instead. Use it where the plugin offers two right answers, such as its /issue
+  command for a bug the `github-issues` skill was asked to file. It is not for a wrong asset
+  that happens to fire.
 - An asset is `skill:<name>`, `agent:<name>` or `command:<name>` in the file's own plugin, or
   `skill:<plugin>:<name>` for another plugin's.
 - For each skill and agent, write two should-fire prompts: one in the words of its description,

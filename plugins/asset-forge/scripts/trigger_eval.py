@@ -9,7 +9,9 @@ Cases live with their plugin, one JSON object per line in `plugins/<p>/evals/tri
 `expect` lists the assets that must fire, `reject` those that must not; a negative case has an
 empty `expect`. An asset is `skill:<name>`, `agent:<name>` or `command:<name>` in the file's own
 plugin, or `skill:<plugin>:<name>` for another plugin's. A case passes when every `expect` asset
-fired and no `reject` asset did. Anything else that fired is reported, not failed.
+fired and no `reject` asset did. Anything else that fired is reported, not failed. An optional
+`accept` lists assets that may stand in for the `expect` ones: the case also passes when one of
+them fired instead (the plugin's /issue command filing the bug `github-issues` was asked for).
 
 Two ways to run, both judged the same way:
 
@@ -97,11 +99,11 @@ def load_cases(root: Path, only: list[str] | None = None) -> tuple[list[dict], l
             prompt = row.get("prompt")
             if not isinstance(prompt, str) or len(prompt.strip()) < 8:
                 problems.append(f"{where}: `prompt` must be a real request")
-            extra = set(row) - {"id", "prompt", "expect", "reject", "note"}
+            extra = set(row) - {"id", "prompt", "expect", "reject", "accept", "note"}
             if extra:
                 problems.append(f"{where}: unknown keys {sorted(extra)}")
             res = {}
-            for field in ("expect", "reject"):
+            for field in ("expect", "reject", "accept"):
                 refs = row.get(field, [])
                 if not isinstance(refs, list):
                     problems.append(f"{where}: `{field}` must be a list")
@@ -114,13 +116,17 @@ def load_cases(root: Path, only: list[str] | None = None) -> tuple[list[dict], l
                     aid = ek.resolve(ref, plugin)
                     if aid not in known:
                         problems.append(f"{where}: {field} names {aid}, which does not exist")
-                    elif field == "expect" and not known[aid]["listed"]:
+                    elif field in ("expect", "accept") and not known[aid]["listed"]:
                         problems.append(f"{where}: {aid} has disable-model-invocation, so it can never fire")
                     res[field].append(aid)
             if not res["expect"] and not res["reject"]:
                 problems.append(f"{where}: give `expect`, `reject` or both")
             if set(res["expect"]) & set(res["reject"]):
                 problems.append(f"{where}: an asset is both expected and rejected")
+            if res["accept"] and not res["expect"]:
+                problems.append(f"{where}: `accept` stands in for `expect`, which is empty")
+            if set(res["accept"]) & (set(res["expect"]) | set(res["reject"])):
+                problems.append(f"{where}: an `accept` asset is also expected or rejected")
             cases.append({"id": key, "plugin": plugin, "prompt": prompt, **res})
     return cases, problems
 
@@ -225,7 +231,10 @@ def prepare(root: Path, out: Path, plugins: list[str] | None, case_plugins: list
 
 # --------------------------------------------------------------------------- judging
 def judge_case(case: dict, invoked: list[str]) -> tuple[bool, str]:
+    accept = case.get("accept") or []
     missing = [a for a in case["expect"] if a not in invoked]
+    if missing and any(a in invoked for a in accept):
+        missing = []
     wrong = [a for a in case["reject"] if a in invoked]
     if missing or wrong:
         parts = []
@@ -234,6 +243,8 @@ def judge_case(case: dict, invoked: list[str]) -> tuple[bool, str]:
         if wrong:
             parts.append("fired " + ", ".join(wrong))
         others = [a for a in invoked if a not in case["expect"]]
+        if missing and accept:
+            parts[0] += " (or " + ", ".join(accept) + ")"
         if missing and others:
             parts.append("fired instead " + ", ".join(others))
         if not invoked:
@@ -266,7 +277,7 @@ def score(cases: list[dict], answers: dict[str, list[list[str]]]) -> tuple[list[
             t["clean"] += sum(aid not in inv for inv in runs)
         for inv in runs:
             for aid in inv:
-                if aid not in case["expect"] and aid not in case["reject"]:
+                if aid not in case["expect"] and aid not in case["reject"] and aid not in (case.get("accept") or []):
                     tally.setdefault(aid, {"hit": 0, "pos": 0, "clean": 0, "neg": 0, "extra": 0})["extra"] += 1
     return rows, tally
 
@@ -548,6 +559,11 @@ def selfcheck(root: Path) -> list[str]:
                       (["agent:a:helper"], False), (["skill:a:one", "agent:a:helper"], True)):
         if judge_case(case, inv)[0] is not want:
             fails.append(f"judge_case({inv}) != {want}")
+    alt = {**case, "accept": ["agent:a:helper"]}
+    for inv, want in ((["agent:a:helper"], True), (["skill:a:one"], True), ([], False),
+                      (["agent:a:helper", "skill:a:two"], False)):
+        if judge_case(alt, inv)[0] is not want:
+            fails.append(f"judge_case(accept, {inv}) != {want}")
     if to_ids({"skills": ["one", "a:two"], "agents": ["helper"]}, names) != (
             ["skill:a:one", "skill:a:two", "agent:a:helper"], []):
         fails.append("to_ids does not resolve bare and qualified names")
