@@ -9,6 +9,7 @@ import json
 import os
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,19 @@ ISOLATE = ["--setting-sources", "project", "--strict-mcp-config", "--no-session-
 for _stream in (sys.stdout, sys.stderr):   # Windows pipes default to cp1252, which mangles or rejects non-ASCII
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
+
+
+def rmtree(path: Path) -> None:
+    """Remove a directory that may hold a git repository. On Windows git's object files are
+    read-only, and `shutil.rmtree` stops at the first one, leaving the old repository behind."""
+    def unlock(func, p, _exc):
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    if Path(path).exists():
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=unlock)
+        else:
+            shutil.rmtree(path, onerror=unlock)
 
 
 def repo_root(start: Path | None = None) -> Path:

@@ -9,7 +9,9 @@ Cases live with their plugin, one JSON object per line in `plugins/<p>/evals/tri
 `expect` lists the assets that must fire, `reject` those that must not; a negative case has an
 empty `expect`. An asset is `skill:<name>`, `agent:<name>` or `command:<name>` in the file's own
 plugin, or `skill:<plugin>:<name>` for another plugin's. A case passes when every `expect` asset
-fired and no `reject` asset did. Anything else that fired is reported, not failed.
+fired and no `reject` asset did. Anything else that fired is reported, not failed. An optional
+`accept` lists assets that may stand in for the `expect` ones: the case also passes when one of
+them fired instead (the plugin's /issue command filing the bug `github-issues` was asked for).
 
 Two ways to run, both judged the same way:
 
@@ -97,11 +99,11 @@ def load_cases(root: Path, only: list[str] | None = None) -> tuple[list[dict], l
             prompt = row.get("prompt")
             if not isinstance(prompt, str) or len(prompt.strip()) < 8:
                 problems.append(f"{where}: `prompt` must be a real request")
-            extra = set(row) - {"id", "prompt", "expect", "reject", "note"}
+            extra = set(row) - {"id", "prompt", "expect", "reject", "accept", "note"}
             if extra:
                 problems.append(f"{where}: unknown keys {sorted(extra)}")
             res = {}
-            for field in ("expect", "reject"):
+            for field in ("expect", "reject", "accept"):
                 refs = row.get(field, [])
                 if not isinstance(refs, list):
                     problems.append(f"{where}: `{field}` must be a list")
@@ -114,13 +116,17 @@ def load_cases(root: Path, only: list[str] | None = None) -> tuple[list[dict], l
                     aid = ek.resolve(ref, plugin)
                     if aid not in known:
                         problems.append(f"{where}: {field} names {aid}, which does not exist")
-                    elif field == "expect" and not known[aid]["listed"]:
+                    elif field in ("expect", "accept") and not known[aid]["listed"]:
                         problems.append(f"{where}: {aid} has disable-model-invocation, so it can never fire")
                     res[field].append(aid)
             if not res["expect"] and not res["reject"]:
                 problems.append(f"{where}: give `expect`, `reject` or both")
             if set(res["expect"]) & set(res["reject"]):
                 problems.append(f"{where}: an asset is both expected and rejected")
+            if res["accept"] and not res["expect"]:
+                problems.append(f"{where}: `accept` stands in for `expect`, which is empty")
+            if set(res["accept"]) & (set(res["expect"]) | set(res["reject"])):
+                problems.append(f"{where}: an `accept` asset is also expected or rejected")
             cases.append({"id": key, "plugin": plugin, "prompt": prompt, **res})
     return cases, problems
 
@@ -225,7 +231,10 @@ def prepare(root: Path, out: Path, plugins: list[str] | None, case_plugins: list
 
 # --------------------------------------------------------------------------- judging
 def judge_case(case: dict, invoked: list[str]) -> tuple[bool, str]:
+    accept = case.get("accept") or []
     missing = [a for a in case["expect"] if a not in invoked]
+    if missing and any(a in invoked for a in accept):
+        missing = []
     wrong = [a for a in case["reject"] if a in invoked]
     if missing or wrong:
         parts = []
@@ -234,6 +243,8 @@ def judge_case(case: dict, invoked: list[str]) -> tuple[bool, str]:
         if wrong:
             parts.append("fired " + ", ".join(wrong))
         others = [a for a in invoked if a not in case["expect"]]
+        if missing and accept:
+            parts[0] += " (or " + ", ".join(accept) + ")"
         if missing and others:
             parts.append("fired instead " + ", ".join(others))
         if not invoked:
@@ -266,7 +277,7 @@ def score(cases: list[dict], answers: dict[str, list[list[str]]]) -> tuple[list[
             t["clean"] += sum(aid not in inv for inv in runs)
         for inv in runs:
             for aid in inv:
-                if aid not in case["expect"] and aid not in case["reject"]:
+                if aid not in case["expect"] and aid not in case["reject"] and aid not in (case.get("accept") or []):
                     tally.setdefault(aid, {"hit": 0, "pos": 0, "clean": 0, "neg": 0, "extra": 0})["extra"] += 1
     return rows, tally
 
@@ -362,7 +373,9 @@ def routed(events: list[dict], names: dict[str, str]) -> tuple[list[str] | None,
             inp = c.get("input") or {}
             if kind:
                 name = inp.get("skill") if kind == "skill" else inp.get("subagent_type")
-                aid = match_name(kind, str(name or ""), names) or f"{kind} {name}"
+                # An unlisted name (the built-in general-purpose agent) keeps the `kind:name` shape
+                # run() splits on; "kind name" crashed a github-ops run (2026-12-21).
+                aid = match_name(kind, str(name or ""), names) or f"{kind}:{name}"
                 if aid not in invoked:
                     invoked.append(aid)
                 stop = True
@@ -394,14 +407,63 @@ def estimate_usd(events: list[dict]) -> float | None:
     return total if seen else None
 
 
+# The stub's git history: released as v1.9, two changes merged since, and a branch with work on
+# it. Without a repository, PR, review and release prompts stop to say there is no branch or
+# history (4 of 20 github-ops cases on 2026-12-21), which reads as a skill that did not fire.
+STUB_MERGED = [("tests/test_paging.py", "from utils.paging import *  # noqa: F403\n",
+                "test: cover the last page in utils.paging (#38)"),
+               ("tests/test_importer.py", "from src.importer import *  # noqa: F403\n",
+                "feat: skip blank rows in the invoice import (#40)")]
+STUB_BRANCH = ("feature/retry-worker", "src/retry.py",
+               "def retry(fn):\n    while True:\n        try:\n            return fn()\n"
+               "        except OSError:\n            continue\n",
+               "feat: retry worker events that fail on a network error")
+
+
+def _git_history(cwd: Path) -> bool:
+    """Make `cwd` a repository on STUB_BRANCH, with a GitHub remote it can't reach. Your own git
+    config stays out of it: no signing, no hooks, fixed identity and dates. False without git."""
+    if shutil.which("git") is None:
+        return False
+
+    def git(*args: str, date: str = "2026-11-02T10:00:00Z") -> None:
+        env = {**ek.claude_env(), "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
+        subprocess.run(["git", "-c", "user.name=Northwind Dev", "-c", "user.email=dev@example.invalid",
+                        "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.autocrlf=false",
+                        "-c", "core.hooksPath=.git/hooks", *args], cwd=cwd, env=env, check=True,
+                       capture_output=True, stdin=subprocess.DEVNULL)
+
+    def commit(path: str, text: str, message: str, date: str) -> None:
+        (cwd / path).parent.mkdir(parents=True, exist_ok=True)
+        (cwd / path).write_text(text, encoding="utf-8")
+        git("add", "-A", date=date)
+        git("commit", "-q", "--no-verify", "-m", message, date=date)
+
+    try:
+        git("init", "-q", "-b", "main")
+        git("add", "-A")
+        git("commit", "-q", "--no-verify", "-m", "chore: release 1.9.0")
+        git("tag", "-a", "v1.9", "-m", "v1.9")
+        for day, (path, text, message) in enumerate(STUB_MERGED, start=5):
+            commit(path, text, message, f"2026-11-{day:02d}T10:00:00Z")
+        branch, path, text, message = STUB_BRANCH
+        git("checkout", "-q", "-b", branch)
+        commit(path, text, message, "2026-11-12T10:00:00Z")
+        git("remote", "add", "origin", "https://github.com/northwind-dev/backoffice.git")
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    return True
+
+
 def stub_project() -> Path:
     """A fresh copy of `trigger_project/`, the small project every run starts in. It holds the files
     the prompts name: in an empty directory the model looks for them, finds nothing and stops to say
     so, which reads as a skill that did not fire. It is copied out of the repo so the repo's own
-    CLAUDE.md and settings don't load."""
+    CLAUDE.md and settings don't load, then given a git history (`_git_history`)."""
     cwd = Path(tempfile.gettempdir()) / "asset-evals" / "trigger-project"
-    shutil.rmtree(cwd, ignore_errors=True)
+    ek.rmtree(cwd)
     shutil.copytree(Path(__file__).resolve().parent / "trigger_project", cwd, dirs_exist_ok=True)
+    _git_history(cwd)
     return cwd
 
 
@@ -497,6 +559,11 @@ def selfcheck(root: Path) -> list[str]:
                       (["agent:a:helper"], False), (["skill:a:one", "agent:a:helper"], True)):
         if judge_case(case, inv)[0] is not want:
             fails.append(f"judge_case({inv}) != {want}")
+    alt = {**case, "accept": ["agent:a:helper"]}
+    for inv, want in ((["agent:a:helper"], True), (["skill:a:one"], True), ([], False),
+                      (["agent:a:helper", "skill:a:two"], False)):
+        if judge_case(alt, inv)[0] is not want:
+            fails.append(f"judge_case(accept, {inv}) != {want}")
     if to_ids({"skills": ["one", "a:two"], "agents": ["helper"]}, names) != (
             ["skill:a:one", "skill:a:two", "agent:a:helper"], []):
         fails.append("to_ids does not resolve bare and qualified names")

@@ -179,8 +179,7 @@ def changed(project: Path, before: dict[str, str]) -> list[str]:
 
 def materialize(case: dict, run: Path) -> None:
     """A fresh run directory: the fixture copied, set up, and its state recorded."""
-    if run.exists():
-        shutil.rmtree(run)
+    ek.rmtree(run)
     run.mkdir(parents=True)
     proj = run / "project"
     shutil.copytree(case["dir"] / "project", proj)

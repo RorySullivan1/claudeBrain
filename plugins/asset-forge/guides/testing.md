@@ -22,6 +22,10 @@ One JSON object per line:
 
 - `expect` must all fire and `reject` must all stay quiet. Anything else that fires is reported
   as "fired unasked", not failed.
+- `accept` (optional) lists assets that may stand in for `expect`: the case also passes when one
+  of them fires instead. Use it where the plugin offers two right answers, such as its /issue
+  command for a bug the `github-issues` skill was asked to file. It is not for a wrong asset
+  that happens to fire.
 - An asset is `skill:<name>`, `agent:<name>` or `command:<name>` in the file's own plugin, or
   `skill:<plugin>:<name>` for another plugin's.
 - For each skill and agent, write two should-fire prompts: one in the words of its description,
@@ -140,6 +144,10 @@ cheaper tier passed at least two runs with no failures.
   name. The model may look around (Glob, Grep, Read) for up to four turns before it picks; any
   other tool first is a miss. When a new prompt names a file, add a stub for it: in an empty
   directory the model stops to say the file is missing, which looks like a skill that didn't fire.
+  Each run also gets a git history built on the spot (`_git_history` in `trigger_eval.py`): tag
+  v1.9 on `main`, two merged changes, and the branch `feature/retry-worker` checked out with one
+  commit and a GitHub `origin` it can't reach. Without it, PR, review and release prompts stopped
+  to say there was no repository (4 of 20 github-ops cases, 2026-12-21).
 - **Live routing is far below simulated routing.** On 2026-12-20, sonnet passed 19 of 32 cases live
   (one run each): 13 of 19 direct prompts, 4 of 10 paraphrases, 2 of 3 near misses. In every miss
   the model did the work itself; no wrong asset fired. For "remember this" paraphrases it used the

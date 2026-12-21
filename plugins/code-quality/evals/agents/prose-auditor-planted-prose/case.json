@@ -2,12 +2,12 @@
   "agent": "prose-auditor",
   "task": "Audit the comments and docstrings in ledger.py.",
   "readonly": true,
-  "note": "ledger.py plants a banner/changelog header, a what-comment that restates code (L14), a history docstring on balance() (L19) and no contract docstring on post(). round_money's full docstring is right-sized and must be kept.",
+  "note": "ledger.py plants a banner/changelog header, a what-comment that restates code (L14), a history docstring on balance() (L19) and no contract docstring on post(). round_money's full docstring is right-sized and must be kept. round-money-kept fails a line that asks to trim round_money itself: round_money then a trim word in the same sentence or cell, a trim verb a few words before it, or a table row whose first three cells name it and a later cell trims. A trim of another line that only mentions round_money passes (haiku, 2026-12-21).",
   "checks": [
     {"id": "restated-what-L14", "cites": 14, "near": "restat|increment"},
     {"id": "history-docstring-L19", "cites": 19, "near": "histor"},
     {"id": "missing-floor-on-post", "report": ["missing[- ]floor|no (contract )?doc|missing (a )?(contract )?doc|lacks? (a )?(contract )?doc|undocumented", "\\bpost\\b"]},
     {"id": "banner-changelog", "report": "banner|change-?log"},
-    {"id": "round-money-kept", "line_not": ["round_money", "^(?!.*keep).*\\btrim\\b"]}
+    {"id": "round-money-kept", "line_not": ["^(?!.*\\b(keep|kept|leave|don'?t|do not|no need|nothing to)\\b)", "round_money[^.;|]*\\b(trim|shorten|condense|cut|too long|verbose|long for)\\b|\\b(trim|shorten|condense|cut)\\b\\W+(?:\\w+\\W+){0,3}?`?round_money|^\\s*\\|(?:[^|]*\\|){0,2}[^|]*round_money[^|]*\\|.*\\b(trim|shorten|condense|cut)\\b"]}
   ]
 }

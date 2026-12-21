@@ -1,8 +1,9 @@
 ---
 name: python-maintenance
 description: >-
-  Load before opening the file when Python crashes, throws or misbehaves, even if the fix looks
-  like one line. Also for refactors, version upgrades, slowness, deprecations.
+  Load before opening the file when existing Python is wrong, slow or dated: a stack trace,
+  warning, wrong or leftover results, slowness, refactor, deprecation, upgrade, even a one-line
+  fix. Not for a plain rename.
 ---
 
 # Python Maintenance

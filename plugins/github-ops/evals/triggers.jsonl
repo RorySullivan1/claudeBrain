@@ -1,5 +1,5 @@
-{"id": "github-issues-1", "prompt": "File a bug for the login crash on Safari, with repro steps and labels.", "expect": ["skill:github-issues"]}
-{"id": "github-issues-2", "prompt": "Plan the search rewrite as an epic with sub-issues for each milestone.", "expect": ["skill:github-issues"]}
+{"id": "github-issues-1", "prompt": "File a bug for the login crash on Safari, with repro steps and labels.", "expect": ["skill:github-issues"], "accept": ["command:issue"]}
+{"id": "github-issues-2", "prompt": "Plan the search rewrite as an epic with sub-issues for each milestone.", "expect": ["skill:github-issues"], "accept": ["command:epic"]}
 {"id": "github-issues-neg", "prompt": "Open a PR for this branch with a proper description.", "expect": ["skill:github-pull-requests"], "reject": ["skill:github-issues"]}
 {"id": "github-pull-requests-1", "prompt": "Open a PR for my branch and fill the body from the repo's template, closing #41.", "expect": ["skill:github-pull-requests"]}
 {"id": "github-pull-requests-2", "prompt": "Write the PR description for these changes and mark it as a draft.", "expect": ["skill:github-pull-requests"]}
@@ -10,7 +10,7 @@
 {"id": "github-releases-2", "prompt": "What should the next semver be given these merged PRs, and can you cut that release?", "expect": ["skill:github-releases"]}
 {"id": "github-operator-1", "prompt": "Open PRs for my three finished branches and file the follow-up issues we listed. Do it in its own context and just hand me the links.", "expect": ["agent:github-operator"]}
 {"id": "github-ops-neg-1", "prompt": "Explain what git rebase does compared with merge.", "reject": ["skill:github-pull-requests", "skill:github-issues", "agent:github-operator"]}
-{"id": "github-issues-para", "prompt": "The export button does nothing on Firefox. I can't fix it today, so write it up properly on GitHub for whoever picks it up.", "expect": ["skill:github-issues"]}
+{"id": "github-issues-para", "prompt": "The export button does nothing on Firefox. I can't fix it today, so write it up properly on GitHub for whoever picks it up.", "expect": ["skill:github-issues"], "accept": ["command:issue"]}
 {"id": "github-pull-requests-para", "prompt": "This branch is ready for the team to look at. Put it up for them on GitHub with a clear write-up of what changed.", "expect": ["skill:github-pull-requests"]}
 {"id": "github-comments-para", "prompt": "Priya says my retry loop can spin forever. Answer them on GitHub, under the line they mean. I think they're right.", "expect": ["skill:github-comments"], "reject": ["skill:github-issues"]}
 {"id": "github-releases-para", "prompt": "Nine things have landed since we last shipped to users. Work out what number this one gets and tell people what's new.", "expect": ["skill:github-releases"]}

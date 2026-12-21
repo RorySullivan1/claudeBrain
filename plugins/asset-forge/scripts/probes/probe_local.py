@@ -52,6 +52,17 @@ def env(**kw: str) -> None:
     os.environ.update(kw)
 
 
+# --------------------------------------------------------------------------- stub project
+if __import__("shutil").which("git"):
+    for attempt in (1, 2):   # the second copy replaces the first, read-only git objects included
+        stub = te.stub_project()
+        git = lambda *a: subprocess.run(["git", *a], cwd=stub, capture_output=True, text=True).stdout.strip()  # noqa: E731
+        head, tags, log = git("branch", "--show-current"), git("tag"), git("log", "--format=%s", "main")
+        check(f"stub project is a git repository on a branch ahead of main (copy {attempt})",
+              head == te.STUB_BRANCH[0] and tags == "v1.9" and len(log.splitlines()) == 1 + len(te.STUB_MERGED)
+              and not git("status", "--porcelain") and (stub / ".github" / "pull_request_template.md").is_file(),
+              f"branch {head!r}, tags {tags!r}, main log {log.splitlines()}")
+
 # --------------------------------------------------------------------------- sign-in
 env(FAKE_CLAUDE_SIGNED_OUT="1")
 ok, why = ek.signed_in(FAKE)
@@ -97,6 +108,17 @@ text, ok, _ = te.run(ROOT, TMP / "t4", None, ["github-ops"], "sonnet", 1, 0.012,
 check("a case the cap kept from running is not counted as a misroute",
       not ok and re.search(r"\b(\d+)/\1 cases passed", text) and "no answer" in text
       and "Failed cases" not in text, text.splitlines()[2])
+
+neg = next(c for c in cases if not c["expect"])
+(TMP / "routes-builtin.json").write_text(json.dumps({**routes, neg["prompt"]: ["agent general-purpose"]}))
+env(FAKE_CLAUDE_ROUTES=str(TMP / "routes-builtin.json"))
+try:
+    text, ok, _ = te.run(ROOT, TMP / "t5", None, ["github-ops"], "sonnet", 1, 1.0, FAKE)
+    check("a built-in agent outside the listing is reported, not a crash",
+          ok and "general-purpose" in text, text.splitlines()[2])
+except Exception as e:  # noqa: BLE001
+    check("a built-in agent outside the listing is reported, not a crash", False, repr(e))
+calls()
 
 env()
 text, ok, _ = te.run(ROOT, TMP / "t2", None, ["github-ops"], "sonnet", 1, 1.0, FAKE)
