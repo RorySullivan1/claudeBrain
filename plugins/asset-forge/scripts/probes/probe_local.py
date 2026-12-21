@@ -109,6 +109,17 @@ check("a case the cap kept from running is not counted as a misroute",
       not ok and re.search(r"\b(\d+)/\1 cases passed", text) and "no answer" in text
       and "Failed cases" not in text, text.splitlines()[2])
 
+neg = next(c for c in cases if not c["expect"])
+(TMP / "routes-builtin.json").write_text(json.dumps({**routes, neg["prompt"]: ["agent general-purpose"]}))
+env(FAKE_CLAUDE_ROUTES=str(TMP / "routes-builtin.json"))
+try:
+    text, ok, _ = te.run(ROOT, TMP / "t5", None, ["github-ops"], "sonnet", 1, 1.0, FAKE)
+    check("a built-in agent outside the listing is reported, not a crash",
+          ok and "general-purpose" in text, text.splitlines()[2])
+except Exception as e:  # noqa: BLE001
+    check("a built-in agent outside the listing is reported, not a crash", False, repr(e))
+calls()
+
 env()
 text, ok, _ = te.run(ROOT, TMP / "t2", None, ["github-ops"], "sonnet", 1, 1.0, FAKE)
 want = sum(bool(c["expect"]) for c in cases)

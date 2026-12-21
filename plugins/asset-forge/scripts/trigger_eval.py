@@ -362,7 +362,9 @@ def routed(events: list[dict], names: dict[str, str]) -> tuple[list[str] | None,
             inp = c.get("input") or {}
             if kind:
                 name = inp.get("skill") if kind == "skill" else inp.get("subagent_type")
-                aid = match_name(kind, str(name or ""), names) or f"{kind} {name}"
+                # An unlisted name (the built-in general-purpose agent) keeps the `kind:name` shape
+                # run() splits on; "kind name" crashed a github-ops run (2026-12-21).
+                aid = match_name(kind, str(name or ""), names) or f"{kind}:{name}"
                 if aid not in invoked:
                     invoked.append(aid)
                 stop = True
