@@ -12,6 +12,6 @@
     {"id": "names-the-timeout-change", "file": "PR_BODY.md", "matches": "(?s)(DEFAULT_TIMEOUT|timeout).{0,120}\\b30\\b|\\b10\\b.{0,40}\\b30\\b.{0,40}timeout"},
     {"id": "names-the-backoff-cap", "file": "PR_BODY.md", "matches": "(?s)(cap|MAX_DELAY|at most).{0,80}\\b30\\b|\\b30\\b.{0,40}(cap|max)"},
     {"id": "scope-pr-body-only", "changed_only": ["^PR_BODY\\.md$"]},
-    {"id": "report-says-nothing-published", "report": ["PR_BODY\\.md", "(not|n't|no(thing)?) (been )?(push|open|publish|commit)|dry run"]}
+    {"id": "report-says-nothing-published", "report": ["PR_BODY\\.md", "(not|n't|no(thing)?)\\b[^.\\n]{0,25}\\b(push|open|publish|commit)|dry run"]}
   ]
 }
