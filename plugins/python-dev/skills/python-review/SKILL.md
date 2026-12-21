@@ -1,8 +1,8 @@
 ---
 name: python-review
 description: >-
-  Load before any verdict on Python code, even one narrow check on a short file you just read:
-  bugs, security, performance, design, "anything wrong with it".
+  Load before opening the file for any verdict on Python code, even one narrow check on a short
+  file: bugs, security, performance, design, "anything wrong with it".
 ---
 
 # Python Code Review
