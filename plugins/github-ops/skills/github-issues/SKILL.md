@@ -72,6 +72,8 @@ A feature framed as a problem invites better solutions than one framed as a dema
 - **Deduplicate:** close duplicates with a pointer to the canonical issue.
 - **Clarify:** if an issue is unactionable, ask the one question that unblocks it
   rather than letting it rot.
+- **A whole backlog** goes to the read-only `backlog-triager` agent (`/triage`): it returns a
+  table of proposals to approve, and `github-operator` applies the approved rows.
 
 ## Break big work into sub-issues
 An epic is a parent issue whose children are real sub-issues. Each child should be
