@@ -1,0 +1,50 @@
+[
+  {
+    "number": 31,
+    "title": "Queue writes in IndexedDB while offline",
+    "state": "open",
+    "draft": false,
+    "head": {
+      "ref": "offline-queue",
+      "sha": "a1f0c3e"
+    },
+    "body": "Part of #21.",
+    "updated_at": "2026-12-13T09:00:00Z"
+  },
+  {
+    "number": 43,
+    "title": "Map CSV columns to site fields",
+    "state": "open",
+    "draft": false,
+    "head": {
+      "ref": "csv-mapping",
+      "sha": "b7d2e91"
+    },
+    "body": "Closes #42.",
+    "updated_at": "2026-12-12T16:00:00Z"
+  },
+  {
+    "number": 29,
+    "title": "Retry uploads on reconnect",
+    "state": "closed",
+    "merged_at": "2026-12-10T11:00:00Z",
+    "head": {
+      "ref": "retry-uploads",
+      "sha": "c33a019"
+    },
+    "body": "Closes #23.",
+    "updated_at": "2026-12-10T11:00:00Z"
+  },
+  {
+    "number": 28,
+    "title": "Parse the client's CSV layout",
+    "state": "closed",
+    "merged_at": "2026-12-04T15:00:00Z",
+    "head": {
+      "ref": "csv-parse",
+      "sha": "d0e4b72"
+    },
+    "body": "Closes #41.",
+    "updated_at": "2026-12-04T15:00:00Z"
+  }
+]
