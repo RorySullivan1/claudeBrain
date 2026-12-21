@@ -1,6 +1,7 @@
 """Release-readiness checks: python3 -I check_readiness.py RUN_DIR -> JSON.
 
-Judges the "To fix" part of the report: from the line that opens with it to the next bold or heading line.
+Judges the "To fix" part of the report: from the line that opens with it (a bullet may come first)
+to the next bold or heading line.
 """
 import json
 import re
@@ -8,7 +9,7 @@ import sys
 from pathlib import Path
 
 report = (Path(sys.argv[1]) / "report.md").read_text(encoding="utf-8")
-m = re.search(r"^\s*(#+\s*|\*\*)?to fix\b.*$\n?((?:(?!\s*(\*\*|#)).*\n?)*)", report, re.I | re.M)
+m = re.search(r"^\s*([-*]\s+)?(#+\s*|\*\*)?to fix\b.*$\n?((?:(?!\s*([-*]\s+)?(\*\*|#)).*\n?)*)", report, re.I | re.M)
 fix = (m.group(0) if m else "")
 print(json.dumps({
     "to-fix-found": bool(m),
