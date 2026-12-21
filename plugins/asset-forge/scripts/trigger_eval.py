@@ -394,14 +394,63 @@ def estimate_usd(events: list[dict]) -> float | None:
     return total if seen else None
 
 
+# The stub's git history: released as v1.9, two changes merged since, and a branch with work on
+# it. Without a repository, PR, review and release prompts stop to say there is no branch or
+# history (4 of 20 github-ops cases on 2026-12-21), which reads as a skill that did not fire.
+STUB_MERGED = [("tests/test_paging.py", "from utils.paging import *  # noqa: F403\n",
+                "test: cover the last page in utils.paging (#38)"),
+               ("tests/test_importer.py", "from src.importer import *  # noqa: F403\n",
+                "feat: skip blank rows in the invoice import (#40)")]
+STUB_BRANCH = ("feature/retry-worker", "src/retry.py",
+               "def retry(fn):\n    while True:\n        try:\n            return fn()\n"
+               "        except OSError:\n            continue\n",
+               "feat: retry worker events that fail on a network error")
+
+
+def _git_history(cwd: Path) -> bool:
+    """Make `cwd` a repository on STUB_BRANCH, with a GitHub remote it can't reach. Your own git
+    config stays out of it: no signing, no hooks, fixed identity and dates. False without git."""
+    if shutil.which("git") is None:
+        return False
+
+    def git(*args: str, date: str = "2026-11-02T10:00:00Z") -> None:
+        env = {**ek.claude_env(), "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
+        subprocess.run(["git", "-c", "user.name=Northwind Dev", "-c", "user.email=dev@example.invalid",
+                        "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.autocrlf=false",
+                        "-c", "core.hooksPath=.git/hooks", *args], cwd=cwd, env=env, check=True,
+                       capture_output=True, stdin=subprocess.DEVNULL)
+
+    def commit(path: str, text: str, message: str, date: str) -> None:
+        (cwd / path).parent.mkdir(parents=True, exist_ok=True)
+        (cwd / path).write_text(text, encoding="utf-8")
+        git("add", "-A", date=date)
+        git("commit", "-q", "--no-verify", "-m", message, date=date)
+
+    try:
+        git("init", "-q", "-b", "main")
+        git("add", "-A")
+        git("commit", "-q", "--no-verify", "-m", "chore: release 1.9.0")
+        git("tag", "-a", "v1.9", "-m", "v1.9")
+        for day, (path, text, message) in enumerate(STUB_MERGED, start=5):
+            commit(path, text, message, f"2026-11-{day:02d}T10:00:00Z")
+        branch, path, text, message = STUB_BRANCH
+        git("checkout", "-q", "-b", branch)
+        commit(path, text, message, "2026-11-12T10:00:00Z")
+        git("remote", "add", "origin", "https://github.com/northwind-dev/backoffice.git")
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    return True
+
+
 def stub_project() -> Path:
     """A fresh copy of `trigger_project/`, the small project every run starts in. It holds the files
     the prompts name: in an empty directory the model looks for them, finds nothing and stops to say
     so, which reads as a skill that did not fire. It is copied out of the repo so the repo's own
-    CLAUDE.md and settings don't load."""
+    CLAUDE.md and settings don't load, then given a git history (`_git_history`)."""
     cwd = Path(tempfile.gettempdir()) / "asset-evals" / "trigger-project"
-    shutil.rmtree(cwd, ignore_errors=True)
+    ek.rmtree(cwd)
     shutil.copytree(Path(__file__).resolve().parent / "trigger_project", cwd, dirs_exist_ok=True)
+    _git_history(cwd)
     return cwd
 
 

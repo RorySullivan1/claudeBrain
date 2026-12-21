@@ -52,6 +52,17 @@ def env(**kw: str) -> None:
     os.environ.update(kw)
 
 
+# --------------------------------------------------------------------------- stub project
+if __import__("shutil").which("git"):
+    for attempt in (1, 2):   # the second copy replaces the first, read-only git objects included
+        stub = te.stub_project()
+        git = lambda *a: subprocess.run(["git", *a], cwd=stub, capture_output=True, text=True).stdout.strip()  # noqa: E731
+        head, tags, log = git("branch", "--show-current"), git("tag"), git("log", "--format=%s", "main")
+        check(f"stub project is a git repository on a branch ahead of main (copy {attempt})",
+              head == te.STUB_BRANCH[0] and tags == "v1.9" and len(log.splitlines()) == 1 + len(te.STUB_MERGED)
+              and not git("status", "--porcelain") and (stub / ".github" / "pull_request_template.md").is_file(),
+              f"branch {head!r}, tags {tags!r}, main log {log.splitlines()}")
+
 # --------------------------------------------------------------------------- sign-in
 env(FAKE_CLAUDE_SIGNED_OUT="1")
 ok, why = ek.signed_in(FAKE)
