@@ -158,6 +158,18 @@
         "technical-writing",
         "user-guides"
       ]
+    },
+    {
+      "name": "ui-quality",
+      "source": "./plugins/ui-quality",
+      "description": "Accessibility audits to WCAG 2.2 AA and UX reviews for web, Power Apps, HTML email, PDF and deck surfaces, plus front-end component design and a React developer agent.",
+      "keywords": [
+        "accessibility",
+        "wcag",
+        "ux",
+        "frontend",
+        "react"
+      ]
     }
   ]
 }

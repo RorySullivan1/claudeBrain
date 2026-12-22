@@ -73,7 +73,7 @@ import evalkit as ek  # noqa: E402
 RUNS = ek.SCRATCH / "agents"
 RESULTS = RUNS / "results.jsonl"
 TIERS = ["haiku", "sonnet", "opus"]           # cheapest first
-IGNORE = {"__pycache__", ".pytest_cache", ".ruff_cache", ".git", ".mypy_cache"}
+IGNORE = {"__pycache__", ".pytest_cache", ".ruff_cache", ".git", ".mypy_cache", "node_modules"}
 CHECK_KEYS = {"report", "report_not", "line", "line_not", "cites", "count", "max_lines", "max_words",
               "file", "cmd", "changed_only", "changed_any", "script"}
 CMD_TIMEOUT_S = 300

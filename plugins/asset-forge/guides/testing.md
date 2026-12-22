@@ -41,6 +41,7 @@ evals/agents/<case>/
   project/         the fixture, copied fresh for every run
   setup.py         optional: builds what can't be committed (a git history, a 1.4 MB log)
   hidden/          optional: tests a `cmd` check injects; the agent never sees them
+  (node_modules/ is left out of the changed-file snapshot, so a JS fixture can install packages in setup.py)
   samples/pass/    report.md (+ project/ overlay) that every check passes
   samples/fail/    a plausible weak answer, and fails.json naming the checks it must fail
 ```

@@ -1,0 +1,60 @@
+body {
+  font-family: system-ui, sans-serif;
+  color: #1f2933;
+  background-color: #ffffff;
+  margin: 0;
+}
+
+.site-header {
+  background-color: #0b3d5c;
+  color: #ffffff;
+  padding: 16px 24px;
+}
+
+.site-header a {
+  color: #ffffff;
+}
+
+.hero {
+  font-size: 32px;
+  font-weight: 700;
+  color: #8a8a8a;
+}
+
+.hint {
+  font-size: 14px;
+  color: #a3a3a3;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+button.primary {
+  background-color: #0b3d5c;
+  color: #ffffff;
+  padding: 12px 20px;
+  border: 0;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f5a623;
+  outline-offset: 2px;
+}
+
+.newsletter {
+  background-color: #f3f6f8;
+  padding: 24px;
+}
+
+.site-footer {
+  background-color: #0b3d5c;
+  color: #e6eef3;
+  padding: 16px 24px;
+}
