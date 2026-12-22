@@ -1,0 +1,16 @@
+{
+  "name": "ui-quality",
+  "version": "0.1.0",
+  "description": "Accessibility audits to WCAG 2.2 AA and UX reviews for web, Power Apps, HTML email, PDF and deck surfaces, plus front-end component design and a React developer agent.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "accessibility",
+    "wcag",
+    "ux",
+    "frontend",
+    "react"
+  ]
+}
