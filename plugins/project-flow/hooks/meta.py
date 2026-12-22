@@ -1,7 +1,7 @@
-"""Shared parsing for project-flow's hooks: the `.meta/version` cursor, the roadmap INDEX,
-and the git subcommands in a Bash command.
+"""Shared parsing for project-flow's hooks: the `.meta/version` cursor, the
+`.meta/planned-features.md` table, and the git subcommands in a Bash command.
 
-One parser for all three hooks, so the SessionStart status line and the push-time guards
+One parser for every hook, so the SessionStart status line and the push-time guards
 agree on what a label, a status and a goal are. Stdlib only; every function is pure or reads
 one file and returns an empty value on any error.
 """
@@ -16,9 +16,8 @@ STATUS_RE = re.compile(r"^status:\s*(.+?)\s*$", re.IGNORECASE)
 PLACEHOLDERS = {"<label>", "vX.Y.Z", "<version>"}
 # A goal bullet: "- x", "* x", "+ x" or "1. x".
 BULLET_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+\S")
-# The Version cell of an INDEX row may carry markdown: **v0.2.0**, `v0.2.0`, [v0.2.0](…).
-CELL_LABEL_RE = re.compile(r"^[\s*`\[]*(v\d+(?:\.[\w\-]+)*|\d+\.\d+(?:\.[\w\-]+)*)",
-                           re.IGNORECASE)
+ISSUE_RE = re.compile(r"^issue:\s*((?:[\w.-]+/[\w.-]+)?#\d+)", re.IGNORECASE)
+PLANNED_HEADER = ("feature", "why", "horizon", "status")
 # Option flags of `git` itself that take the next token as their value.
 GIT_OPTS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
                        "--super-prefix", "--exec-path", "--config-env"}
@@ -35,11 +34,6 @@ def read(path: Path) -> str:
         return path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
-
-
-def norm(label: str) -> str:
-    """Compare labels without their `v`: `.meta/version` may say 0.2.0 where the INDEX says v0.2.0."""
-    return label.strip().lower().lstrip("v")
 
 
 def version_label(text: str) -> str:
@@ -73,25 +67,34 @@ def goals_present(text: str) -> bool:
     return False
 
 
-def parse_index(text: str) -> dict:
-    """{normalized label: (label as written, status cell)} from the INDEX Versions table.
+def version_issue(text: str) -> str:
+    """The `issue:` line of `.meta/version` (`#94`, `owner/repo#94`), or '' if absent or empty."""
+    for line in text.splitlines():
+        m = ISSUE_RE.match(line.strip())
+        if m:
+            return m.group(1)
+    return ""
 
-    Keyed off each row's own label, never a cursor: the drift check looks up *this*
-    worktree's `.meta/version` label, so it stays correct with a second version in flight in
-    another worktree (probed 2026-09-10, `probes/PROBES.md`). The status is the last cell.
+
+def planned_rows(text: str) -> list[dict]:
+    """Rows of the `.meta/planned-features.md` table, found by its exact header.
+
+    The header is `| Feature | Why | Horizon | Status |` (project-flow's
+    `references/planned-features.md`); a file without it yields no rows rather than a guess.
     """
-    rows: dict[str, tuple[str, str]] = {}
+    rows: list[dict] = []
+    inside = False
     for line in text.splitlines():
         s = line.strip()
-        if not s.startswith("|"):
+        cells = [c.strip() for c in s.strip("|").split("|")] if s.startswith("|") else []
+        if not inside:
+            inside = [c.lower() for c in cells] == list(PLANNED_HEADER)
             continue
-        cells = [c.strip() for c in s.strip("|").split("|")]
-        if len(cells) < 2:
-            continue
-        m = CELL_LABEL_RE.match(cells[0])
-        if not m:
-            continue  # header, separator or a non-version row
-        rows[norm(m.group(1))] = (m.group(1), cells[-1])
+        if not cells:
+            break  # the table ended
+        if len(cells) != 4 or set("".join(cells)) <= set("-: "):
+            continue  # the separator row, or a malformed row
+        rows.append(dict(zip(PLANNED_HEADER, cells)))
     return rows
 
 
@@ -141,39 +144,3 @@ def _subcommand(tokens: list[str]) -> str:
 
 def is_push(command: str) -> bool:
     return "push" in git_subcommands(command)
-
-
-def drift(root: Path) -> str:
-    """One unambiguous disagreement between `.meta/version` and the roadmap INDEX, or ''.
-
-    Silent unless the project has both files and a real label. Keyed off the version's own
-    status, so the normal between-versions state (last version shipped, the next one planned)
-    says nothing.
-    """
-    index_text = read(root / ".meta" / "roadmap" / "INDEX.md")
-    version_text = read(root / ".meta" / "version")
-    current = version_label(version_text)
-    if not index_text or not current:
-        return ""
-    rows = parse_index(index_text)
-    if not rows:
-        return ""  # couldn't parse the table: say nothing rather than guess
-    status = version_status(version_text)
-    entry = rows.get(norm(current))
-    if entry is None:
-        return (f"`.meta/version` is {current}, but that version isn't listed on the roadmap "
-                f"INDEX (`.meta/roadmap/INDEX.md`). Add it to the map or re-slice with "
-                f"`/roadmap-set`.")
-    listed, index_status = entry[0], entry[1].lower()
-    if status == "shipped" and "shipped" not in index_status:
-        return (f"`.meta/version` marks {current} as shipped, but the roadmap INDEX still lists "
-                f"it as `{entry[1]}`. Flip its row to `shipped` so the map tracks reality "
-                f"(`/roadmap-status` to reconcile).")
-    if status == "in-progress" and "planned" in index_status:
-        return (f"{current} is in progress, but the roadmap INDEX still lists it as `planned`. "
-                f"Mark its row `in-progress`.")
-    if status == "in-progress" and "shipped" in index_status:
-        return (f"The roadmap INDEX lists {listed} as shipped, but `.meta/version` still says "
-                f"in-progress. If it merged, set `status: shipped` and start the next version "
-                f"with `/version-set`.")
-    return ""

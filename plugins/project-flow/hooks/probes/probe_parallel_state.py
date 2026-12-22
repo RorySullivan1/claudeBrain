@@ -2,39 +2,34 @@
 """Controls-first probe: what actually breaks when two units of work are in flight?
 
 The factory's state files are written as if exactly one unit of work exists at a time:
-`.meta/version` is one file, `memory/INDEX.md` § State says "rewrite in place", and
-`roadmap_guard.py` reads a cursor. Before anything is reshaped to allow parallel worktrees,
-the collision has to be REPRODUCED — otherwise the fix is aimed at a guess.
+`.meta/version` is one file and `memory/INDEX.md` § State says "rewrite in place". Before
+anything is reshaped to allow parallel worktrees, the collision has to be REPRODUCED —
+otherwise the fix is aimed at a guess.
 
 Claims under test (RorySullivan1/claudebrain#51, as filed):
-  C1  roadmap_guard.py "extracts a single cursor" and cannot see a second in-flight version.
+  C1  (retired) the roadmap guard could see only one cursor. REFUTED 2026-09-10; the guard
+      was removed with the roadmap (RorySullivan1/claudebrain#96), so it is no longer run.
   C2  `.meta/version` collides: two worktrees read/write the same cursor and the guard
       validates the wrong one.
   C3  memory/INDEX.md § State is lost on merge, while the append-only sections merge cleanly.
 
 Run:  python3 plugins/project-flow/hooks/probes/probe_parallel_state.py
 
-Reading the result: the two control blocks gate the run. A control FAIL prints
+Reading the result: the merge controls gate the run. A control FAIL prints
 STOP-THE-LINE and the probe lines below it are NOT evidence — fix the harness first.
 Findings are recorded in PROBES.md next to this file.
 """
-import json
 import os
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve()
-HOOKS = HERE.parent.parent
-GUARD = HOOKS / "roadmap_guard.py"
 # The real INDEX is the fixture on purpose: section distance is one of the variables.
 # Resolve it from the running project, falling back to the working directory (the plugin
 # ships outside any project, so its own location says nothing about which project to read).
 PROJECT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
 REAL_INDEX = PROJECT / ".claude" / "memory" / "INDEX.md"
-
-INDEX_TMPL = "# ROADMAP\n\n| Version | Stage | Goal | Status |\n|---|---|---|---|\n{rows}\n"
 
 
 def git(cwd, *args):
@@ -43,26 +38,6 @@ def git(cwd, *args):
 
 def version_file(label, status):
     return f"# version: {label}\nstatus: {status}\nbranch: claude/{label}\n\n## Goals\n- g\n"
-
-
-def run_guard(root):
-    """Invoke roadmap_guard as the harness does and return its advisory text ('' = silent)."""
-    proc = subprocess.run(
-        [sys.executable, str(GUARD)],
-        input=json.dumps({"tool_input": {"command": "git push -u origin x"}}),
-        capture_output=True, text=True,
-        env={**os.environ, "CLAUDE_PROJECT_DIR": str(root)},
-    )
-    out = proc.stdout.strip()
-    return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
-
-
-def make_root(tmp, name, label, status, rows):
-    root = Path(tmp) / name
-    (root / ".meta" / "roadmap").mkdir(parents=True)
-    (root / ".meta" / "version").write_text(version_file(label, status))
-    (root / ".meta" / "roadmap" / "INDEX.md").write_text(INDEX_TMPL.format(rows="\n".join(rows)))
-    return root
 
 
 def merge_two(seed, variant_a, variant_b, filename="INDEX.md"):
@@ -105,22 +80,7 @@ def main() -> int:
     seed = REAL_INDEX.read_text(encoding="utf-8")
     failures = []
 
-    # ---- Controls, block 1: the guard discriminates at all -------------------
-    with tempfile.TemporaryDirectory() as tmp:
-        pos = make_root(tmp, "pos", "v1.0.0", "in-progress", ["| v1.0.0 | s1 | g | in-progress |"])
-        neg = make_root(tmp, "neg", "v1.0.0", "shipped", ["| v1.0.0 | s1 | g | planned |"])
-        c1_pos, c1_neg = run_guard(pos), run_guard(neg)
-        ok_pos, ok_neg = c1_pos == "", "shipped" in c1_neg
-        print(f"CONTROL guard/agreement -> silent : {'PASS' if ok_pos else 'FAIL ' + repr(c1_pos)}")
-        print(f"CONTROL guard/drift     -> warns  : {'PASS' if ok_neg else 'FAIL ' + repr(c1_neg)}")
-        failures += [] if (ok_pos and ok_neg) else ["guard controls"]
-
-        # ---- C1: two in-flight versions against one shared roadmap ----------
-        rows = ["| v1.0.0 | s1 | g | in-progress |", "| v2.0.0 | s2 | g | planned |"]
-        a = run_guard(make_root(tmp, "wtA", "v1.0.0", "in-progress", rows))
-        b = run_guard(make_root(tmp, "wtB", "v2.0.0", "in-progress", rows))
-
-    # ---- Controls, block 2: the merge harness can tell clean from conflicted -
+    # ---- Controls: the merge harness can tell clean from conflicted -
     rc_clean, _ = merge_two(seed, index_variant(seed, state_line=A_STATE),
                             index_variant(seed, log_line=B_LOG))
     rc_dirty, _ = merge_two(seed, index_variant(seed, state_line=A_STATE),
@@ -136,12 +96,6 @@ def main() -> int:
         return 1
 
     # ---- Probes --------------------------------------------------------------
-    print("\nC1  two in-flight versions, one shared roadmap INDEX")
-    print(f"    worktree A (v1.0.0, row in-progress): {a or 'SILENT'}")
-    print(f"    worktree B (v2.0.0, row planned)    : {b or 'SILENT'}")
-    c1_refuted = a == "" and "v2.0.0" in b and "planned" in b
-    print(f"    -> guard is per-version, not per-cursor: {'REFUTES C1' if c1_refuted else 'C1 stands'}")
-
     print("\nC2  .meta/version under two branches")
     rc_v, text_v = merge_two(version_file("v1.0.0", "planned"),
                              version_file("v1.0.0", "in-progress"),

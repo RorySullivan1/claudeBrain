@@ -49,12 +49,13 @@ Every hook is advisory, fails safe (exit 0, no output, on any error) and is opt-
 presence. Each runs through `hooks/py`, a small `sh` launcher that picks `python3` (macOS,
 Linux) or `python` (Windows, skipping the Microsoft Store `python3` stub) and exits 0 if Python
 or the script is missing, so a moved script never blocks a Bash call. `hooks/meta.py` is
-the one parser the hooks share for `.meta/version`, the INDEX table and git commands.
+the one parser the hooks share for `.meta/version`, the planned-features table and git commands.
+No hook makes a network call: epics and PRs are `/status`'s job.
 
 | Event (matcher) | Script | Effect | Opt-in marker |
 |---|---|---|---|
-| `SessionStart` | `hooks/roadmap_status.py` | Prints the INDEX (cut at 80 lines or 6,000 chars, with a pointer to the file), the `.meta/version` cursor, and any drift between them. | `.meta/roadmap/INDEX.md` |
-| `PreToolUse` (Bash) | `hooks/git_guards.py` → `version_guard`, `roadmap_guard` | On a real `git push` (also `git -C dir push`, `FOO=1 git push`; not `echo "git push"`), nudges when `.meta/version` lacks a label or goals, or disagrees with its INDEX row. Labels match with or without the `v`. | `.meta/version` |
+| `SessionStart` | `hooks/planning_status.py` | Prints `.meta/planned-features.md` without its comments (cut at 40 lines or 3,000 chars, with a pointer to the file), the `.meta/version` cursor with its `issue:`, and a drift line for a `now` row still at `idea`. | `.meta/planned-features.md` or `.meta/version` |
+| `PreToolUse` (Bash) | `hooks/git_guards.py` → `version_guard` | On a real `git push` (also `git -C dir push`, `FOO=1 git push`; not `echo "git push"`), nudges when `.meta/version` lacks a label or goals. | `.meta/version` |
 
 `hooks/probes/probe_fixes.py` runs both hooks as `hooks.json` wires them and checks each of
 these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROBES.md`).

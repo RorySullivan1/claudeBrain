@@ -23,7 +23,8 @@ REPO = "https://api.github.com/repos/acme/app"
 
 
 def issue(n: int, state: str = "open", depends: str = "None", repo: str = REPO) -> dict:
-    body = f"Part of #1\n\n## Goal\n\nThing {n}.\n\n## Depends on\n\n{depends}\n\n## Done when\n\nCloses #{n}\n"
+    body = (f"Part of #1\n\n## Goal\n\nThing {n}.\n\n## Depends on\n\n{depends}\n\n"
+            f"## Done when\n\nCloses #{n}\n")
     return {"number": n, "title": f"Child {n}", "state": state, "body": body,
             "repository_url": repo, "html_url": f"https://github.com/acme/app/issues/{n}"}
 

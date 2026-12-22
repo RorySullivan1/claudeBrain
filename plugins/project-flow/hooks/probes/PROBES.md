@@ -1,9 +1,14 @@
 # Probe kits
 
 `probe_fixes.py` runs both hooks the way `hooks.json` wires them (launcher, payload on stdin,
-`CLAUDE_PROJECT_DIR` set) and checks push detection, label matching, goal bullets, drift,
-the SessionStart output bound and the launcher (wiring, and a missing script exits 0). Every
-case not marked (control) failed on the 0.1.0 hooks, the missing-script case on 0.2.0. CI runs it and `probe_parallel_state.py`.
+`CLAUDE_PROJECT_DIR` set) and checks push detection, goal bullets, the SessionStart summary
+of `.meta/planned-features.md` and the cursor, its output bound, and the launcher (wiring, and
+a missing script exits 0). The push and goal cases failed on the 0.1.0 hooks, the
+missing-script case on 0.2.0; 7 of the 12 SessionStart cases fail on 0.6.0's
+`roadmap_status.py`, which read only the roadmap INDEX. CI runs it and `probe_parallel_state.py`.
+
+0.7.0 (RorySullivan1/claudebrain#96) removed `roadmap_guard.py`, the INDEX parser and the
+label-matching and drift cases with them: there is no roadmap INDEX left to drift from.
 
 # Probe kit — parallel state (RorySullivan1/claudebrain#51)
 
@@ -15,10 +20,10 @@ Run: `python3 plugins/project-flow/hooks/probes/probe_parallel_state.py`
 
 ## How to read a run
 
-Four controls gate the run: the guard must stay **silent** when cursor and map agree and **warn**
-when they drift (otherwise a silent result proves nothing), and the merge harness must produce a
-**clean** merge on disjoint regions and a **conflict** on the same line (otherwise a "clean"
-result proves nothing). A control FAIL prints STOP-THE-LINE and everything below it is discarded.
+Two controls gate the run: the merge harness must produce a **clean** merge on disjoint regions
+and a **conflict** on the same line (otherwise a "clean" result proves nothing). A control FAIL
+prints STOP-THE-LINE and everything below it is discarded. (The 2026-09-10 run had two more,
+for the roadmap guard; they and claim C1 went with the guard in 0.7.0.)
 
 ## Run log — 2026-09-10
 
