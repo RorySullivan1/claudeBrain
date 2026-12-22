@@ -38,8 +38,9 @@ see [Skill listing budget](#skill-listing-budget) before picking a set.
 | `brand-publishing` | ~661 | 1,282 | Brand identity to finished communication: branding, presentation design, and deck, one-pager, brochure, pamphlet and report builders. |
 | `print-pdf` | ~87 | 356 | Print-first HTML/CSS rendered to PDF with WeasyPrint, and a branded product factsheet template built on it. |
 | `tech-docs` | ~90 | 367 | Developer-facing technical documentation and end-user guides. |
+| `ui-quality` | ~290 | 159 | Accessibility audits to WCAG 2.2 AA and UX reviews for web, Power Apps, HTML email, PDF and deck surfaces, plus front-end component design and a React developer agent. |
 
-All fourteen together come to about 6,444 always-on tokens (13,498 before descriptions were cut
+All fifteen together come to about 6,734 always-on tokens (13,498 before descriptions were cut
 to about 150 characters to fit the shared listing, 20,906 before the first trim), the same
 descriptions a project loaded every session when it took the whole asset set as one `.claude/`
 folder, as the old example project did. The core alone is about 615. That difference is the
@@ -55,10 +56,10 @@ fit one by one can overflow together. Measured with claudebrain's `hooks/listing
 |---|---|---|---|
 | This repo's `.claude/settings.json` (4 plugins) | 32 | 4,897 | 61% |
 | `examples/consumer` (9 plugins) | 42 | 7,171 | 90% |
-| All 14 plugins | 82 | 14,147 | 177% |
+| All 15 plugins | 83 | 14,306 | 179% |
 
 Both shipped sets fit; they did not before descriptions were cut to about 150 characters (they
-listed 12,571 and 22,647). All 14 at once still overflows a 200k model, so enable the plugins a
+listed 12,571 and 22,647). All 15 at once still overflow a 200k model, so enable the plugins a
 project uses, not the marketplace. Claude Code's bundled skills share the same budget, so the
 consumer's 10% headroom is about all a nine-plugin set has; on a 1M-token model the budget is
 40,000 characters and every set fits. Keep new descriptions to identity plus two or three

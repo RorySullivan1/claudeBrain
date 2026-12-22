@@ -1,8 +1,8 @@
 ---
 name: frontend-component-design
 description: >-
-  Load before writing or refactoring a UI component (React, Vue, Svelte): its props API, where
-  state lives, composition, design tokens, accessible defaults.
+  Load before writing or refactoring a React, Vue or Svelte component: props API, where state
+  lives, composition, tokens.
 ---
 
 # Front-end component design

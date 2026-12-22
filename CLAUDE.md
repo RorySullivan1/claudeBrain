@@ -33,6 +33,7 @@ examples/consumer/                ← a project that has adopted plugins (settin
 | `vba-office`, `vsto-office`, `outlook-email` | Office automation: VBA, VSTO add-ins, Outlook-safe HTML email. |
 | `power-platform` | Canvas apps, Power Fx, SharePoint, Power BI, Power Query, Graph. |
 | `brand-publishing`, `print-pdf`, `tech-docs` | Branding → decks/documents; WeasyPrint PDF + factsheet; technical docs. |
+| `ui-quality` | Accessibility audits (WCAG 2.2 AA), UX reviews, front-end component design, a React developer agent. |
 
 Each plugin's `README.md` lists its assets and its measured always-on context cost.
 

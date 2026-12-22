@@ -7,5 +7,6 @@ Small internal toolkit: an invoice importer, a ledger, a fund risk report, an Ex
 - `vba/` macros from the orders workbook
 - `addin/` the C# Excel add-in
 - `app/` the canvas app's source
+- `web/` the customer web shop (React, TypeScript)
 - `data/` exports
 - `docs/` guides

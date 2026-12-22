@@ -59,6 +59,7 @@ jobs:
           python3 plugins/print-pdf/skills/weasyprint-print-html/probes/probe_lint.py
           python3 plugins/print-pdf/skills/factsheet-template/probes/probe_validate.py
           python3 plugins/brand-publishing/skills/branding/probes/probe_contrast.py
+          python3 plugins/ui-quality/scripts/probes/probe_a11y.py
       - name: Skill and agent eval self-checks (offline, no model)
         run: |
           set -e
