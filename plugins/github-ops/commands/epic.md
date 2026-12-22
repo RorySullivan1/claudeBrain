@@ -6,7 +6,8 @@ argument-hint: <goal, problem statement, or pasted plan>
 
 You are turning a body of work into a **GitHub epic**: one parent issue plus ordered
 sub-issues, filed on this repo's remote. **This is planning only. Write no code and edit
-no source files.** The only outputs are issues. Use the `github-issues` skill as the
+no source files.** The only outputs are issues, plus one cell of `.meta/planned-features.md`
+when the epic graduates a row of it (step 6). Use the `github-issues` skill as the
 standard. Its `references/mechanics.md` gives the exact calls and traps, and its
 `references/templates/` hold the bodies.
 
@@ -19,7 +20,13 @@ The request: $ARGUMENTS
   anything a claim in the epic will rest on. **Verify every factual claim in the Problem
   section against the tree or the docs**, and say in the body that you did. An epic built on
   a wrong premise files a whole tree of wrong work.
-- Don't touch `.meta/roadmap/` or `.meta/version`. Epics are kept separate from the roadmap.
+- Don't touch `.meta/version`: it names the unit of work being built, not the plan.
+- **Planned features.** If `.meta/planned-features.md` exists and the request names one of
+  its rows (by feature name, or "the next `now` row"), this epic graduates that row: seed the
+  title from its Feature and the Problem from its Why, then verify them like any other claim.
+  The format is project-flow's planned-features reference (`references/planned-features.md`
+  in that plugin). A row already at `epic #N` has graduated: stop and propose extending
+  `#N` instead. Without the file, or when the request names no row, skip this.
 
 ## 2. Dedupe and taxonomy
 - Search open **and** closed issues on the key terms (`search_issues`). If an open epic
@@ -60,6 +67,8 @@ Show, in one message:
 - the epic's title, marker, labels, and full body;
 - a table of the children in order: title, kind, labels, and depends-on;
 - one child body in full, as a sample;
+- the planned-features row this epic graduates, if any, and its Status change (`idea` →
+  `epic #E`);
 - whether `.github/workflows/epic-autoclose.yml` is **live**: it must be on the default
   branch, because GitHub runs `issues`-event workflows only from there. Check that branch,
   not the checkout (`git fetch origin <default>` then
@@ -78,6 +87,10 @@ approves.** Apply requested edits and re-preview.
    `1. #n — <title> (depends on #m)`, then update the epic.
 5. Read back: the epic's `sub_issues_summary.total` must equal the number of children
    filed, and one child's parent must be E.
+6. If the epic graduates a planned-features row (step 1), set that row's Status cell to
+   `epic #E` and change nothing else: not its Horizon, not its name, not any other row (the
+   reference's graduation rule). Show the one-line diff and leave it uncommitted for the
+   user's next commit.
 
 If any write fails, **stop and report exactly what was filed**, with numbers. Don't retry
 blind, because a retried create makes a duplicate.
@@ -91,6 +104,6 @@ branch/PR flow. It goes live only after it merges into the default branch. Remin
 line and **never the epic's number**.
 
 ## Report
-Give the epic URL, the children as `#n title` in order, what was verified, and whether
-auto-close is live on the default branch. Children closed by a PR into a non-default
+Give the epic URL, the children as `#n title` in order, what was verified, whether
+auto-close is live on the default branch, and the planned-features row updated, if any. Children closed by a PR into a non-default
 branch must be closed by hand; the epic cascade starts from that manual close.

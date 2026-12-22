@@ -76,8 +76,9 @@ commit that deletes the row, or close its epic as "not planned" with a comment.
 A row graduates when someone is about to start work on it, not before.
 
 1. File an epic from the row with github-ops' `/epic`, seeded with the row's Feature and Why.
-2. Write the epic's number into Status (`idea` becomes `epic #N`) and set Horizon to `now`, in
-   the same change that starts the work.
+2. `/epic` writes the epic's number into Status (`idea` becomes `epic #N`) and changes nothing
+   else in the file. Set Horizon to `now` in the change that starts the work, if it isn't
+   already.
 3. When the epic closes, set Status to `shipped #N`.
 
 After step 1 the epic is the source of truth. Do not edit scope or acceptance into the row, and
@@ -142,6 +143,7 @@ list 7,340 characters (92% of 8,000), of which `project-flow:development-mapping
 the draft skill took it to 7,525 (94%); adding a user-invoked command instead left it at 7,340.
 Retiring `development-mapping` with the rest of the roadmap frees its 193.
 
-The assets that name this file are the session-start summary hook and `/epic`'s graduation step,
-each added under the same epic (RorySullivan1/claudebrain#92). If a project later wants a
+The assets that name this file are the session-start summary hook (`hooks/planning_status.py`),
+`/epic`'s graduation step, the `status-reporter` and `scope-reviewer` agents, and `init-project`,
+which seeds it; the first two were added under the same epic (RorySullivan1/claudebrain#92). If a project later wants a
 command that adds or graduates rows, make it user-invoked so it stays at zero listing cost.
