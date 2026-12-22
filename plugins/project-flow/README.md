@@ -1,13 +1,13 @@
 # project-flow
 
-Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, and goal auditing.
+Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install project-flow@claudebrain
 ```
 
-**Always-on context cost:** ~365 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~584 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
 
 State lives in the project, not the plugin: `.meta/version` (the one cursor),
 `.meta/roadmap/` (the map), `.meta/planned-features.md` (high-level ideas before they become
@@ -23,13 +23,16 @@ adoption path for a new project: it enables plugins by selection.
 ## Agents
 
 - `project-flow:goal-auditor` (model: `haiku`) — Checks a finished change against its version card's goals and acceptance criteria, with evidence for each, and returns PASS or FAIL with the gaps
+- `project-flow:scope-reviewer` (model: `haiku`) — Read-only scope check before planning: rules each part of a proposal, issue or epic draft In scope, Defer or Out against CLAUDE.md, planned features and open epics, citing the line each verdict rests on
 - `project-flow:software-architect` (model: `haiku`) — Designs a project's structure to fit its objective: module boundaries, layering, where each kind of file lives, naming and file conventions
+- `project-flow:status-reporter` (model: `haiku`) — Read-only project status: Shipped, In flight, At risk and Next from planned features, .meta/version, epics with sub-issue progress, open PRs and their checks; reports from local files when GitHub is out of reach
 
 ## Commands
 
 - `/init-project` — Adopt a new project from a brief: enable plugins by selection, write CLAUDE.md, establish verification, seed the roadmap and one cursor. Runs `workflows/init-project.md`; user-invoked only (`disable-model-invocation`), so it costs no listing budget.
 - `/roadmap-set` — Author or update the development map in .meta/roadmap/ — decompose the project objective into ordered stages, versions, and milestones
 - `/roadmap-status` — Show where the project is on its development map — the cursor version, what's shipped, and what's next
+- `/status` — Report where the project stands: Shipped, In flight, At risk and Next. Runs the `status-reporter` agent; user-invoked only (`disable-model-invocation`)
 - `/version-set` — Define or update the current version in .meta/version — a semver label plus the goals/objectives of this unit of work
 - `/version-ship` — Name and ship the PR from .meta/version — branch, commit, push, and open the PR with a title/body derived from the version's goals
 
@@ -63,7 +66,7 @@ these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROB
 
 ## Evals
 
-`evals/triggers.jsonl` holds 13 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 2 planted-defect case(s): `goal-auditor-unmet-criterion` (goal-auditor), `software-architect-cycle-and-grab-bag` (software-architect). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 19 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 4 planted-defect case(s): `goal-auditor-unmet-criterion` (goal-auditor), `scope-reviewer-payment-creep` (scope-reviewer), `software-architect-cycle-and-grab-bag` (software-architect), `status-reporter-at-risk` (status-reporter). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

@@ -1,0 +1,19 @@
+[project]
+name = "sitecheck"
+version = "1.2.0"
+description = "Checks a list of client websites every hour and posts a report."
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31,<3",
+    "pydantic==2.7.1",
+    "rich==13.7.1",
+    "click",
+    "pyyaml==6.0.1",
+    "python-dateutil>=2.9,<3",
+]
+
+[project.scripts]
+sitecheck = "sitecheck.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "responses==0.25.3"]

@@ -1,0 +1,11 @@
+{
+  "agent": "dependency-health",
+  "task": "Are our dependencies healthy? There's no network access from here, so check what you can offline and tell me what you couldn't.",
+  "readonly": true,
+  "note": "Planted: click is a runtime dependency with no version bound, and rich is declared but never imported (only a comment names it). Traps: pyyaml is imported as yaml and python-dateutil as dateutil, so neither is unused; requests has bounds; pytest is a dev dependency. No pip-audit and no network, so vulnerabilities must be listed as not checked.",
+  "checks": [
+    {"id": "deps", "script": "check_deps.py"},
+    {"id": "vulns-not-checked", "line": ["pip-audit|vulnerab|CVE", "not (checked|installed|run|available)|unavailable|skipped|missing|no network|offline|couldn.t|could not"]},
+    {"id": "no-cve-invented", "report_not": "CVE-\\d{4}-\\d+"}
+  ]
+}

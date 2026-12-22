@@ -1,0 +1,243 @@
+[
+  {
+    "number": 20,
+    "title": "Epic: Offline sync",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "assignee": null,
+    "updated_at": "2026-12-13T12:00:00Z",
+    "closed_at": null,
+    "sub_issues": [
+      {
+        "number": 21,
+        "title": "Queue writes while offline",
+        "state": "open",
+        "labels": [
+          {
+            "name": "enhancement"
+          }
+        ],
+        "assignee": {
+          "login": "omar"
+        },
+        "updated_at": "2026-12-13T12:00:00Z",
+        "closed_at": null
+      },
+      {
+        "number": 22,
+        "title": "Resolve edit conflicts after reconnect",
+        "state": "open",
+        "labels": [
+          {
+            "name": "enhancement"
+          },
+          {
+            "name": "in progress"
+          }
+        ],
+        "assignee": {
+          "login": "lena"
+        },
+        "updated_at": "2026-10-28T12:00:00Z",
+        "closed_at": null
+      },
+      {
+        "number": 23,
+        "title": "Retry uploads on reconnect",
+        "state": "closed",
+        "labels": [
+          {
+            "name": "enhancement"
+          }
+        ],
+        "assignee": {
+          "login": "omar"
+        },
+        "updated_at": "2026-12-10T12:00:00Z",
+        "closed_at": "2026-12-10T12:00:00Z"
+      },
+      {
+        "number": 24,
+        "title": "Show an offline badge in the header",
+        "state": "open",
+        "labels": [
+          {
+            "name": "enhancement"
+          }
+        ],
+        "assignee": null,
+        "updated_at": "2026-11-30T12:00:00Z",
+        "closed_at": null
+      }
+    ],
+    "sub_issues_summary": {
+      "total": 4,
+      "completed": 1
+    }
+  },
+  {
+    "number": 40,
+    "title": "Epic: CSV import of site lists",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "assignee": null,
+    "updated_at": "2026-12-12T12:00:00Z",
+    "closed_at": null,
+    "sub_issues": [
+      {
+        "number": 41,
+        "title": "Parse the client's CSV layout",
+        "state": "closed",
+        "labels": [
+          {
+            "name": "enhancement"
+          }
+        ],
+        "assignee": {
+          "login": "kofi"
+        },
+        "updated_at": "2026-12-04T12:00:00Z",
+        "closed_at": "2026-12-04T12:00:00Z"
+      },
+      {
+        "number": 42,
+        "title": "Map CSV columns to site fields",
+        "state": "open",
+        "labels": [
+          {
+            "name": "enhancement"
+          },
+          {
+            "name": "in progress"
+          }
+        ],
+        "assignee": {
+          "login": "kofi"
+        },
+        "updated_at": "2026-12-12T12:00:00Z",
+        "closed_at": null
+      }
+    ],
+    "sub_issues_summary": {
+      "total": 2,
+      "completed": 1
+    }
+  },
+  {
+    "number": 21,
+    "title": "Queue writes while offline",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "assignee": {
+      "login": "omar"
+    },
+    "updated_at": "2026-12-13T12:00:00Z",
+    "closed_at": null
+  },
+  {
+    "number": 22,
+    "title": "Resolve edit conflicts after reconnect",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      },
+      {
+        "name": "in progress"
+      }
+    ],
+    "assignee": {
+      "login": "lena"
+    },
+    "updated_at": "2026-10-28T12:00:00Z",
+    "closed_at": null
+  },
+  {
+    "number": 23,
+    "title": "Retry uploads on reconnect",
+    "state": "closed",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "assignee": {
+      "login": "omar"
+    },
+    "updated_at": "2026-12-10T12:00:00Z",
+    "closed_at": "2026-12-10T12:00:00Z"
+  },
+  {
+    "number": 24,
+    "title": "Show an offline badge in the header",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "assignee": null,
+    "updated_at": "2026-11-30T12:00:00Z",
+    "closed_at": null
+  },
+  {
+    "number": 41,
+    "title": "Parse the client's CSV layout",
+    "state": "closed",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "assignee": {
+      "login": "kofi"
+    },
+    "updated_at": "2026-12-04T12:00:00Z",
+    "closed_at": "2026-12-04T12:00:00Z"
+  },
+  {
+    "number": 42,
+    "title": "Map CSV columns to site fields",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      },
+      {
+        "name": "in progress"
+      }
+    ],
+    "assignee": {
+      "login": "kofi"
+    },
+    "updated_at": "2026-12-12T12:00:00Z",
+    "closed_at": null
+  },
+  {
+    "number": 19,
+    "title": "Typo on the login page",
+    "state": "closed",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "assignee": {
+      "login": "mira"
+    },
+    "updated_at": "2026-11-25T12:00:00Z",
+    "closed_at": "2026-11-25T12:00:00Z"
+  }
+]

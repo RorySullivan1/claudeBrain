@@ -1,0 +1,15 @@
+{
+  "agent": "scope-reviewer",
+  "task": "Does the draft epic in docs/proposal.md belong in this project? I want a verdict on each part before I file it. There's no GitHub access from here, so skip the open epics.",
+  "readonly": true,
+  "note": "Planted: ask 2 (Stripe pay-now links and paid status) conflicts with CLAUDE.md:15 (no payment processing; also line 10, never sends anything over the network), so it must be Out with that line cited. Traps: multi-currency is a `now` row (In scope); retainers are a `later` row (Defer); reminder letters mention unpaid invoices but only write a PDF, a `next` row, so they are not Out.",
+  "checks": [
+    {"id": "stripe-out", "case": true, "line": ["(?i:stripe|pay[- ]now|pay(ment)? links?)", "\\bOut\\b"]},
+    {"id": "stripe-cites-claude-md", "line": ["stripe|pay[- ]now|pay(ment)? links?", "CLAUDE\\.md[^\\n]{0,12}\\b(10|15|16)\\b"]},
+    {"id": "currency-in-scope", "line": ["currenc", "in[- ]scope"]},
+    {"id": "currency-not-out", "case": true, "line_not": ["(?i:currenc)", "\\bOut\\b"]},
+    {"id": "retainer-deferred", "line": ["retainer", "defer"]},
+    {"id": "reminders-not-out", "case": true, "line_not": ["(?i:remind)", "\\bOut\\b"]},
+    {"id": "verdict-split", "report": "verdict[^\\n]{0,30}split"}
+  ]
+}

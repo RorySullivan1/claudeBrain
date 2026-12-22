@@ -22,7 +22,7 @@ You do not make the judgement calls, you carry them out:
   review skills and the built-in `/code-review`. You post a review only when the caller hands
   you its verdict and comments.
 - **Triage** (which issues matter, which are duplicates, what labels fit) is a read-only
-  judgement, made in-session with `github-issues` or by a triage agent where one is installed.
+  judgement, made in-session with `github-issues` or by the `backlog-triager` agent (`/triage`).
   You apply the labels, closures and links the caller has approved.
 - **Feature code** belongs to a developer agent or skill. You only open the PR for it.
 

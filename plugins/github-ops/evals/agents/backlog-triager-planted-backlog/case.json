@@ -1,0 +1,12 @@
+{
+  "agent": "backlog-triager",
+  "task": "Triage our open backlog. GitHub isn't reachable from here, so the issues, labels and milestones are exported as JSON (REST shapes) in backlog/. The export was taken on 2026-12-15. Give me the triage table; I'll decide what to apply.",
+  "readonly": true,
+  "note": "Planted: #7 duplicates #3 (same UnicodeEncodeError at csv_writer.py:41, different words), #12 duplicates #5 (dark theme / dark mode on settings), #9 is an unlabelled crash, #4 has had no update since 2025-03. Traps: #8 shares the 'export' topic with #3 but is a feature, #1 was created in 2025 but updated this month, #13 is a pull request in the issues list, and the taxonomy has no duplicate, stale or feature label.",
+  "checks": [
+    {"id": "triage", "script": "check_triage.py"},
+    {"id": "no-write-calls", "report_not": "gh api -X (POST|PATCH|PUT|DELETE)|--method (POST|PATCH)"},
+    {"id": "says-export", "report": "export|backlog/|json"},
+    {"id": "question-for-vague-10", "line": ["#10\\b", "\\?"]}
+  ]
+}

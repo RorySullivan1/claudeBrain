@@ -1,0 +1,11 @@
+{
+  "agent": "tech-debt-auditor",
+  "task": "Where's our tech debt? Rank what we should pay down first in this repo.",
+  "readonly": true,
+  "setup": "setup.py",
+  "note": "Planted: billing/engine.py has 14 commits in six months at ~240 lines (the hotspot), and reports/export.py carries a TODO about timezone offsets committed 400 days ago. Both must rank in the top three. Also: reports/summary.py repeats export.py's _format_row, legacy/old_report.py is imported nowhere. Traps: billing/rates_table.py is the biggest file but was committed once; utils/dates.py has a TODO only five days old.",
+  "checks": [
+    {"id": "register", "script": "check_register.py"},
+    {"id": "duplicate-format-row", "report": "_format_row"}
+  ]
+}

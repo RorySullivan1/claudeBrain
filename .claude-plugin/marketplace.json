@@ -33,7 +33,7 @@
     {
       "name": "project-flow",
       "source": "./plugins/project-flow",
-      "description": "Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, and goal auditing.",
+      "description": "Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews.",
       "keywords": [
         "roadmap",
         "versioning",
@@ -44,7 +44,7 @@
     {
       "name": "github-ops",
       "source": "./plugins/github-ops",
-      "description": "GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent.",
+      "description": "GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic, /issue and /triage, an operator agent, and read-only triage and release-readiness agents.",
       "keywords": [
         "github",
         "issues",
@@ -55,7 +55,7 @@
     {
       "name": "code-quality",
       "source": "./plugins/code-quality",
-      "description": "Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook.",
+      "description": "Cross-language coding standards and comment/docstring scope discipline, with prose, tech-debt and test-gap auditors and an opt-in prose budget hook.",
       "keywords": [
         "standards",
         "review",
@@ -65,7 +65,7 @@
     {
       "name": "python-dev",
       "source": "./plugins/python-dev",
-      "description": "Python development, review, maintenance and deployment skills plus a senior Python developer agent.",
+      "description": "Python development, review, maintenance and deployment skills plus a senior Python developer agent and a dependency-health auditor.",
       "keywords": [
         "python",
         "development",

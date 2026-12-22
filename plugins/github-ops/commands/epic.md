@@ -32,6 +32,11 @@ The request: $ARGUMENTS
   neither exists, title it `Epic: …` and ask once whether to create the label. Never invent
   labels silently.
 
+- **Optional scope check.** If project-flow's `scope-reviewer` agent is available, offer to run
+  it on the draft before planning: it rules each part In scope, Defer or Out against
+  `CLAUDE.md`, `.meta/planned-features.md` and the open epics. Drop or defer what it rules Out
+  only with the user's say-so. Without project-flow, skip this step.
+
 ## 3. Plan the breakdown
 - Slice the work into **independently shippable** children (usually 3–8; GitHub caps a
   parent at 100). Each one is a PR-sized unit someone can pick up cold.
