@@ -89,7 +89,7 @@ If the workflow should auto-load, the `description` is what makes Claude reach f
 it — same discipline as a skill or agent.
 
 - **Lead with the use case, then name concrete triggers** ("ship this version",
-  "run the release pipeline", "advance the roadmap step").
+  "run the release pipeline", "build the next issue of the epic").
 - **Distinguish it from the one-shot command** it may wrap — say *orchestrate /
   pipeline / end to end*, so it isn't confused with the single command inside it.
 - If a workflow is only ever run by hand (`/<name>` or by name), a purpose line may

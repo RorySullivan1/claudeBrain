@@ -1,0 +1,105 @@
+# advance-issue
+
+Drive **one sub-issue** of an epic from open to a ready-to-ship PR: the reiterative build
+engine. Picks the next open sub-issue whose dependencies have landed, implements it, reviews
+and re-works until it's clean, audits it against the issue's Acceptance, then **stops for the
+user's approval before opening the PR**. The PR closes that sub-issue and never the epic.
+
+**Inputs:** an epic number (or one sub-issue's number, to build that one), a GitHub remote the
+session can read, the repo's developer agents and review skills, and `goal-auditor`.
+**Output:** committed, reviewed, acceptance-passed work on the issue's branch, paused at an
+approval gate; on approval, an open PR (via `ship-version`) whose body carries `Closes #n` for
+the sub-issue.
+
+## Steps
+
+1. **Pick the issue.** If `.meta/version` is `in-progress` and names an `issue:` that is still
+   open, resume that one: one unit of work in flight at a time. If the caller named a
+   sub-issue, take it, but check its `## Depends on` first and say which dependency is still
+   open rather than building on it. Otherwise pick from the epic:
+
+   ```bash
+   gh api repos/O/R/issues/E > epic.json
+   gh api "repos/O/R/issues/E/sub_issues?per_page=100" > subs.json
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pick_next.py --epic epic.json --subs subs.json
+   ```
+
+   The rule: the epic's `## Sub-issues` list gives the order (GitHub's panel keeps none); the
+   pick is the first open child whose dependencies are all closed, where its dependencies are
+   the `#N`s in its own `## Depends on` section and in the `(depends on #M)` note on its line in
+   the epic. A child with an open dependency is skipped and named. A dependency outside the
+   epic counts as open until it is fetched and passed with `--also` (the script prints the
+   call). Without a shell, apply the same rule by hand to the two responses.
+
+   Read the picked issue whole. Its **Goal**, **Scope** (In and Out) and **Acceptance** are the
+   contract for this step. No pick means the epic is done, or every open child is blocked:
+   **stop** and report which.
+
+2. **Set the cursor.** Run **`/version-set`** with the issue (`/version-set vX.Y.Z #n`), so
+   `.meta/version` takes its goals and acceptance from the issue, records `issue: #n`, and gets
+   status `in-progress` and a branch `claude/<version>-<slug>`.
+
+3. **Implement.** Delegate to the right executor for the work. Pick it via claudebrain's
+   `agent-finder` (for example python-dev's `python-developer`, vba-office's `vba-developer`,
+   or a `*-development` skill). Hand it the issue's Goal and Scope as the spec and its
+   Acceptance as the bar. Keep the diff inside the issue's Scope: an `Out:` item is a sibling's
+   work.
+
+4. **Review & reiterate (the loop).** Run review on the commits: the `code-review` skill or the
+   stack's `*-review` skill. Read `.claude/context/verification-surface.md` first for which of
+   this issue's surfaces the loop can actually close: an `agent-runnable` row is a check to
+   run, a `human-gated` row is a gate to raise at step 6, and neither may be reported as passed
+   on the strength of the other. If review finds must-fix issues, send them back to the
+   executor and re-review. **Repeat until review is clean** or no progress is being made (then
+   stop and report the blocker). This loop is the "reiterative" core; don't skip it.
+
+5. **Assess goal achievement.** Invoke **`@agent-goal-auditor`** with the issue number (or its
+   body) and the diff. It judges whether the change satisfies each line of the issue's
+   Acceptance, not line-level quality (that was step 4). If it returns gaps, route them back to
+   step 3 or 4. Proceed only on a pass.
+
+6. **Approval gate: STOP here.** Present a concise summary: the issue, what was built, the
+   review outcome, the goal-auditor verdict, any `human-gated` surface still to check, and the
+   proposed PR title and body. **Do not open the PR yet.** Wait for the user's go-ahead.
+   (This pause is intentional: opening a PR is outward-facing.)
+
+7. **Ship (on approval).** Run **`/version-ship`** to branch, commit, push and open the PR from
+   `.meta/version`. Its body carries `Closes #n` for this sub-issue only, **never the epic's
+   number**: the epic closes when its last sub-issue does (github-ops' `epic-autoclose`
+   workflow, if installed). It writes the PR URL back. If github-ops' `github-operator` agent is
+   enabled, you may delegate the PR formatting to it.
+
+8. **Hand off.** On merge, set `.meta/version` `status: shipped`; the next run of this workflow
+   picks the next child. Then **record the step via claudebrain's `session-memory`** (a
+   one-line Log entry and any decision worth keeping). This is the step's hand-off, not an
+   optional extra.
+
+## Control flow / stop conditions
+
+- No pick (epic done, or every open child blocked) → **stop** and say which, naming the open
+  dependencies.
+- An issue with no Acceptance lines → **stop**: it can't be audited. Ask for the lines to be
+  added to the issue rather than inventing them.
+- Review can't reach clean, or the goal-auditor keeps failing, after a couple of passes →
+  **stop and report** the specific blocker; don't ship work that fails its own acceptance.
+- Step built, reviewed, acceptance-passed → **stop at the approval gate** (step 6). This is the
+  normal terminal state for one invocation until the user approves.
+- A scope question (does this still belong in this issue? should the epic be re-sliced?) is the
+  caller's → ask. Re-slice by editing the issues (github-ops' `/issue --parent #E` adds a
+  child); don't silently change the plan.
+
+## Invokes
+
+- Script: `${CLAUDE_PLUGIN_ROOT}/scripts/pick_next.py` (step 1); its probe is
+  `scripts/probes/probe_pick_next.py`.
+- Skills: `code-review` / `*-review` (step 4), claudebrain's `agent-finder` (pick the
+  executor), claudebrain's `session-memory` (step 8).
+- Agents: a developer agent (step 3), `../agents/goal-auditor.md` (step 5); optionally
+  github-ops' `github-operator` agent for PR formatting in step 7, if enabled.
+- Commands: `../commands/version-set.md` (step 2), `../commands/version-ship.md` (step 7).
+- Workflow: `ship-version` is the shipping spine this reuses.
+- Hooks: `../hooks/version_guard.py` (PreToolUse·Bash; advisory at push time when
+  `.meta/version` lacks a label or goals).
+- Context/references: `.claude/context/verification-surface.md` (what step 4 can close and what
+  step 6 must gate), `../references/planned-features.md` (where the epic came from).
+- State: `.meta/version` (the cursor, naming the issue), the epic and its sub-issues on GitHub.

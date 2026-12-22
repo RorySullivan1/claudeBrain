@@ -61,5 +61,5 @@ Create `.meta/roadmap/` if absent. Write:
 ## 5. Confirm — don't start work
 Show the INDEX dashboard and the cards you wrote/changed. Mark exactly one version as the
 **cursor** (the next to build). Note that `/version-set` graduates a card into
-`.meta/version`, and the `advance-roadmap-step` workflow executes it. This command only
+`.meta/version`, and the `advance-issue` workflow executes it. This command only
 records the plan — it does not branch, push, or open anything.

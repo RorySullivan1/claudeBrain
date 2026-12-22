@@ -62,7 +62,7 @@ def main() -> int:
         if warning:
             out.append(f"\nDrift: {warning}")
         out.append("\nUse /roadmap-status to reconcile, /roadmap-set to (re)plan, and the "
-                   "advance-roadmap-step workflow to build the cursor version.")
+                   "advance-issue workflow to build the next sub-issue.")
         print("\n".join(out))
     except Exception:  # never break a session over a status print
         return 0

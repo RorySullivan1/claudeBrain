@@ -74,6 +74,7 @@ formula that has to paste.
 | Asset shape (`.claude/`) | `asset_integrity.py` fed a git-commit hook payload — **advisory: reports, never vetoes** | `agent-runnable` | Pure file-shape analysis | 2026-09-10 — silent on the real tree; caught a deliberate `name:`/folder mismatch |
 | Parallel-state model (`.meta/`, `memory/`) | `python3 ${CLAUDE_PLUGIN_ROOT}/hooks/probes/probe_parallel_state.py` | `agent-runnable` | Reproduces the two-worktree collision locally with git; four controls gate the run | 2026-09-10 — controls PASSed; 2 of 3 claims REFUTED |
 | Version/roadmap hooks (`.meta/`) | `python3 ${CLAUDE_PLUGIN_ROOT}/hooks/probes/probe_fixes.py` | `agent-runnable` | Runs both hooks as `hooks.json` wires them; controls prove silence is not a broken hook. Exit 1 on any FAIL | 2026-12-18 — 27/27 PASS; 17 cases FAIL on the 0.1.0 hooks |
+| Build-loop pick-next rule | `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/probes/probe_pick_next.py` | `agent-runnable` | Planted epics and sub-issues in `gh api` shape; no network. Exit 1 on any FAIL | 2026-12-22 — 16/16 PASS; 5 FAIL with the dependency check disabled |
 | Docs (`docs/`) | none | `unverified` | No link-check or build step exists. Owner: docs maintainer; next: add a link checker | — |
 
 **Reading `—` in *last-run*.** It means the tier is **claimed, not proved** — nobody has yet
@@ -86,7 +87,7 @@ dated `agent-runnable` rows are the ones backed by real controls (ledger:
 ## How the rest of the repo uses this
 
 - **Workflows** consult it instead of restating what they can check: `establish-verification`
-  writes it; `advance-roadmap-step` reads it to know which of a version's surfaces its review
+  writes it; `advance-issue` reads it to know which of an issue's surfaces its review
   loop can actually close; `change-end-to-end` and `screen-build` place their human gates from it.
 - **Agents** name their row rather than re-deriving their reach — power-platform's `agents/pre-paste-review.md`,
   outlook-email's `agents/outlook-html-designer.md`.

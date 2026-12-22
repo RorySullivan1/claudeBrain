@@ -38,7 +38,7 @@ adoption path for a new project: it enables plugins by selection.
 
 ## Workflows (prose, run by name)
 
-- `workflows/advance-roadmap-step.md`
+- `workflows/advance-issue.md` (the issue-driven build loop; `scripts/pick_next.py` picks the next sub-issue)
 - `workflows/establish-verification.md`
 - `workflows/init-project.md` (run by `/init-project`)
 - `workflows/ship-version.md`

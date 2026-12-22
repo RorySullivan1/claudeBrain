@@ -89,7 +89,7 @@ session start); push detail down into the stage/version files.
 - The map is authored/updated through **`/roadmap-set`** (this skill supplies the thinking;
   the command writes the files).
 - When a version starts, its card feeds **`/version-set`** → `.meta/version`.
-- The **`advance-roadmap-step`** workflow then implements → reviews → reiterates → has the
+- The **`advance-issue`** workflow then implements → reviews → reiterates → has the
   **`goal-auditor`** check the result against the card's acceptance → stops for approval →
   ships via `ship-version`, then steps the cursor and updates `INDEX.md`.
 

@@ -62,7 +62,7 @@ Two altitudes of prospective state under `.meta/`:
   a semver label + its goals. `/version-set` records it; `/version-ship` (the `ship-version`
   workflow) derives the branch + PR title/body from its goals.
 
-The `advance-roadmap-step` workflow connects them: it graduates the cursor card into
+The `advance-issue` workflow connects them: it graduates the cursor card into
 `.meta/version`, drives implement → review → reiterate → `goal-auditor` assessment, stops
 for approval, then ships. The `roadmap_guard` hook warns at push time when the two drift
 (a version shipped but still `planned`/`in-progress` on the map). Both files are prospective
