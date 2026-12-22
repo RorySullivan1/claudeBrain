@@ -53,13 +53,24 @@ the sub-issue.
    executor and re-review. **Repeat until review is clean** or no progress is being made (then
    stop and report the blocker). This loop is the "reiterative" core; don't skip it.
 
+   **UI work.** When the diff touches UI files (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`,
+   `.css`, a Power Apps `.pa.yaml`, an email or deck template) or the issue names a screen,
+   page, form or flow, and ui-quality is enabled, the loop also runs ui-quality's
+   `accessibility-auditor` and `ux-reviewer` agents on the changed files. Their must-fix
+   findings (a WCAG 2.2 AA failure; a missing loading, empty or error state) go back to the
+   executor like review findings. Both are read-only and can't see the screen as a person does,
+   so **visual sign-off stays human-gated**: whether it looks right and matches the design is
+   raised at step 6, never reported as passed. Without ui-quality, say that no accessibility
+   or UX review ran, and raise both at step 6 too.
+
 5. **Assess goal achievement.** Invoke **`@agent-goal-auditor`** with the issue number (or its
    body) and the diff. It judges whether the change satisfies each line of the issue's
    Acceptance, not line-level quality (that was step 4). If it returns gaps, route them back to
    step 3 or 4. Proceed only on a pass.
 
 6. **Approval gate: STOP here.** Present a concise summary: the issue, what was built, the
-   review outcome, the goal-auditor verdict, any `human-gated` surface still to check, and the
+   review outcome, the goal-auditor verdict, any `human-gated` surface still to check (for UI
+   work, the visual sign-off), and the
    proposed PR title and body. **Do not open the PR yet.** Wait for the user's go-ahead.
    (This pause is intentional: opening a PR is outward-facing.)
 
@@ -94,8 +105,9 @@ the sub-issue.
   `scripts/probes/probe_pick_next.py`.
 - Skills: `code-review` / `*-review` (step 4), claudebrain's `agent-finder` (pick the
   executor), claudebrain's `session-memory` (step 8).
-- Agents: a developer agent (step 3), `../agents/goal-auditor.md` (step 5); optionally
-  github-ops' `github-operator` agent for PR formatting in step 7, if enabled.
+- Agents: a developer agent (step 3), `../agents/goal-auditor.md` (step 5); for UI work,
+  ui-quality's `accessibility-auditor` and `ux-reviewer` agents in step 4, if enabled;
+  optionally github-ops' `github-operator` agent for PR formatting in step 7, if enabled.
 - Commands: `../commands/version-set.md` (step 2), `../commands/version-ship.md` (step 7).
 - Workflow: `ship-version` is the shipping spine this reuses.
 - Hooks: `../hooks/version_guard.py` (PreToolUse·Bash; advisory at push time when
