@@ -17,3 +17,4 @@
 {"id": "scope-reviewer-1", "prompt": "Does the proposal in docs/proposal-draft.md belong in this project, or is it out of scope?", "expect": ["agent:scope-reviewer"]}
 {"id": "scope-reviewer-para", "prompt": "Before I file docs/proposal-draft.md as an epic: does it fit what we said this project is for, or should parts of it wait or go?", "expect": ["agent:scope-reviewer"]}
 {"id": "scope-reviewer-neg", "prompt": "Where should this currency-formatting helper live in the package layout?", "expect": ["agent:software-architect"], "reject": ["agent:scope-reviewer"]}
+{"id": "goal-auditor-issue", "prompt": "Before I open the PR: does this branch actually deliver everything in issue #42's Acceptance list?", "expect": ["agent:goal-auditor"]}

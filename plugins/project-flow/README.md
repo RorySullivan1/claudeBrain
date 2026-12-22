@@ -22,7 +22,7 @@ adoption path for a new project: it enables plugins by selection.
 
 ## Agents
 
-- `project-flow:goal-auditor` (model: `haiku`) — Checks a finished change against its version card's goals and acceptance criteria, with evidence for each, and returns PASS or FAIL with the gaps
+- `project-flow:goal-auditor` (model: `haiku`) — Checks a finished change against its contract (a GitHub issue's Acceptance list, or the goals and acceptance in .meta/version), with evidence for each, and returns PASS or FAIL with the gaps
 - `project-flow:scope-reviewer` (model: `haiku`) — Read-only scope check before planning: rules each part of a proposal, issue or epic draft In scope, Defer or Out against CLAUDE.md, planned features and open epics, citing the line each verdict rests on
 - `project-flow:software-architect` (model: `haiku`) — Designs a project's structure to fit its objective: module boundaries, layering, where each kind of file lives, naming and file conventions
 - `project-flow:status-reporter` (model: `haiku`) — Read-only project status: Shipped, In flight, At risk and Next from planned features, .meta/version, epics with sub-issue progress, open PRs and their checks; reports from local files when GitHub is out of reach
@@ -66,7 +66,7 @@ these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROB
 
 ## Evals
 
-`evals/triggers.jsonl` holds 19 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 4 planted-defect case(s): `goal-auditor-unmet-criterion` (goal-auditor), `scope-reviewer-payment-creep` (scope-reviewer), `software-architect-cycle-and-grab-bag` (software-architect), `status-reporter-at-risk` (status-reporter). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 20 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 5 planted-defect case(s): `goal-auditor-unmet-criterion` and `goal-auditor-issue-acceptance` (goal-auditor), `scope-reviewer-payment-creep` (scope-reviewer), `software-architect-cycle-and-grab-bag` (software-architect), `status-reporter-at-risk` (status-reporter). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 
