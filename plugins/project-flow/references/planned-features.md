@@ -6,8 +6,8 @@ start, the row graduates: someone files a GitHub epic for it and writes the epic
 into the row. From then on the epic and its sub-issues carry the scope, the acceptance and the
 build order, and the row is only a pointer.
 
-This file replaces the stage, version and milestone map in `.meta/roadmap/`. It deliberately
-holds less: no sequence of versions, no acceptance, no stages. Those were a second plan that
+This file replaced the stage, version and milestone roadmap in project-flow 0.7.0 (the
+README's migration note says how to move a project over). It deliberately holds less: no sequence of versions, no acceptance, no stages. Those were a second plan that
 drifted from the issues. Here there is one plan, and it lives in GitHub.
 
 ## Where it sits
@@ -101,8 +101,8 @@ out of this file. A row is for something big enough to need an epic.
 
 ## A filled example
 
-The `examples/consumer` project (a VSTO Excel add-in with Python tooling) would carry this file
-once its roadmap is retired. The epic numbers are illustrative.
+The `examples/consumer` project (a VSTO Excel add-in with Python tooling) carries this file as
+`.meta/planned-features.md`. The epic numbers are illustrative.
 
 ```markdown
 # Planned features
@@ -139,9 +139,9 @@ has to earn its characters.
 
 Measured with claudebrain's `hooks/listing_budget.py report --project examples/consumer
 --marketplace .` on 2026-12-19, with no personal skills in the set: the consumer's nine plugins
-list 7,340 characters (92% of 8,000), of which `project-flow:development-mapping` is 193. Adding
+list 7,340 characters (92% of 8,000), of which project-flow's roadmap skill was 193. Adding
 the draft skill took it to 7,525 (94%); adding a user-invoked command instead left it at 7,340.
-Retiring `development-mapping` with the rest of the roadmap frees its 193.
+Retiring the roadmap skill in 0.7.0 freed its 193.
 
 The assets that name this file are the session-start summary hook (`hooks/planning_status.py`),
 `/epic`'s graduation step, the `status-reporter` and `scope-reviewer` agents, and `init-project`,

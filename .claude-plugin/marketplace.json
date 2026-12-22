@@ -33,9 +33,9 @@
     {
       "name": "project-flow",
       "source": "./plugins/project-flow",
-      "description": "Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews.",
+      "description": "Plan with epics and issues: planned features, an issue-driven build loop, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews.",
       "keywords": [
-        "roadmap",
+        "planning",
         "versioning",
         "verification",
         "workflow"

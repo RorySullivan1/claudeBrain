@@ -28,7 +28,7 @@ stays coherent as it grows.
   live); and the consistency that keeps all of it coherent.
 - **Not yours (specify it, then hand it off):** the actual code and its stack-specific
   idioms, the framework/library choices, exact language file formats; line-level code
-  review (the `*-review` skills own it); **and** the product scope, roadmap, or objective
+  review (the `*-review` skills own it); **and** the product scope, planned features, or objective
   itself — that is an *input* you design toward, not a call you make.
   Name these as a spec or a question; never quietly decide them.
 

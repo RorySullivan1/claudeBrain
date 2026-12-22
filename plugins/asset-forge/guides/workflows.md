@@ -21,7 +21,7 @@ runs one must name it, as `/version-ship` names `ship-version`.
 | Plugin | Workflow | What it does |
 |---|---|---|
 | asset-forge | `author-asset` | Classify → load conventions once → scaffold via `add-*` → batch the wiring → verify structurally. |
-| project-flow | `init-project` | Adopt a project: brief → objective, enable plugins by selection, establish verification, seed the roadmap and one cursor (`/init-project`). |
+| project-flow | `init-project` | Adopt a project: brief → objective, enable plugins by selection, establish verification, seed planned features and offer a first epic (`/init-project`). |
 | project-flow | `ship-version` | Label a unit of work in `.meta/version`, then name and ship the PR from its goals (`/version-set` + `/version-ship`). |
 | project-flow | `advance-issue` | Pick an epic's next unblocked sub-issue, implement → review → goal-audit against its Acceptance, stop for approval, ship a PR that closes it. |
 | project-flow | `establish-verification` | Per surface: can the agent confirm it, or must a human? Prove each check can fail; write `.claude/context/verification-surface.md`. |

@@ -1,24 +1,32 @@
 # project-flow
 
-Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews.
+Plan with epics and issues: planned features, an issue-driven build loop, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install project-flow@claudebrain
 ```
 
-**Always-on context cost:** ~584 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~495 tokens per session (`claude plugin details project-flow@claudebrain`). Skills and agents add more only when they fire.
 
-State lives in the project, not the plugin: `.meta/version` (the one cursor),
-`.meta/roadmap/` (the map), `.meta/planned-features.md` (high-level ideas before they become
-epics; `references/planned-features.md` is its format, and it is replacing the roadmap under
-RorySullivan1/claudebrain#92), and the project's `.claude/context/verification-surface.md`
-(`references/verification-surface.md` is its template and tier rules). `/init-project` is the
-adoption path for a new project: it enables plugins by selection.
+A project plans in one place. High-level ideas live in `.meta/planned-features.md`
+(`references/planned-features.md` is its format); each one graduates to a GitHub epic with
+github-ops' `/epic`, and the epic's sub-issues drive the build loop (`workflows/advance-issue.md`),
+which builds one at a time against its Acceptance. `.meta/version` is the one cursor: the unit of
+work in flight and the issue it closes. The project's `.claude/context/verification-surface.md`
+(`references/verification-surface.md` is its template and tier rules) says what that loop can
+check. `/init-project` is the adoption path for a new project: it enables plugins by selection.
 
-## Skills
+## Migrating from the roadmap (0.7.0)
 
-- `development-mapping` — Turn a project objective into a roadmap of stages, versions and milestones in .meta/roadmap/
+0.7.0 removes the roadmap: the `development-mapping` skill, `/roadmap-set`, `/roadmap-status`,
+the `advance-roadmap-step` workflow and the `roadmap_status` and `roadmap_guard` hooks
+(RorySullivan1/claudebrain#92). A project that used them keeps working but loses the
+`.meta/roadmap/` summary at session start and the drift nudge at push. To move over: turn each
+planned stage or version of `.meta/roadmap/INDEX.md` you still mean to build into a row of
+`.meta/planned-features.md`, graduate the next one with `/epic`, then delete `.meta/roadmap/`.
+Shipped versions need no row; the merged PRs are their history. Nothing converts a roadmap
+automatically.
 
 ## Agents
 
@@ -29,11 +37,9 @@ adoption path for a new project: it enables plugins by selection.
 
 ## Commands
 
-- `/init-project` — Adopt a new project from a brief: enable plugins by selection, write CLAUDE.md, establish verification, seed the roadmap and one cursor. Runs `workflows/init-project.md`; user-invoked only (`disable-model-invocation`), so it costs no listing budget.
-- `/roadmap-set` — Author or update the development map in .meta/roadmap/ — decompose the project objective into ordered stages, versions, and milestones
-- `/roadmap-status` — Show where the project is on its development map — the cursor version, what's shipped, and what's next
+- `/init-project` — Adopt a new project from a brief: enable plugins by selection, write CLAUDE.md, establish verification, seed planned features and offer a first epic. Runs `workflows/init-project.md`; user-invoked only (`disable-model-invocation`), so it costs no listing budget.
 - `/status` — Report where the project stands: Shipped, In flight, At risk and Next. Runs the `status-reporter` agent; user-invoked only (`disable-model-invocation`)
-- `/version-set` — Define or update the current version in .meta/version — a semver label plus the goals/objectives of this unit of work
+- `/version-set` — Define or update the current version in .meta/version: a semver label plus the goals and acceptance of this unit of work, typed or taken from a GitHub issue
 - `/version-ship` — Name and ship the PR from .meta/version — branch, commit, push, and open the PR with a title/body derived from the version's goals
 
 ## Workflows (prose, run by name)
@@ -67,7 +73,7 @@ these behaviours; `probe_parallel_state.py` covers two versions in flight (`PROB
 
 ## Evals
 
-`evals/triggers.jsonl` holds 20 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 5 planted-defect case(s): `goal-auditor-unmet-criterion` and `goal-auditor-issue-acceptance` (goal-auditor), `scope-reviewer-payment-creep` (scope-reviewer), `software-architect-cycle-and-grab-bag` (software-architect), `status-reporter-at-risk` (status-reporter). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 18 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 5 planted-defect case(s): `goal-auditor-unmet-criterion` and `goal-auditor-issue-acceptance` (goal-auditor), `scope-reviewer-payment-creep` (scope-reviewer), `software-architect-cycle-and-grab-bag` (software-architect), `status-reporter-at-risk` (status-reporter). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

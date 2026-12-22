@@ -1,16 +1,14 @@
-{"id": "development-mapping-1", "prompt": "Plan the project: turn this objective into a roadmap of stages and versions.", "expect": ["skill:development-mapping"]}
-{"id": "development-mapping-2", "prompt": "We have a goal for a self-serve analytics portal. What do we build first, and what are the milestones?", "expect": ["skill:development-mapping"]}
+{"id": "version-set-issue", "prompt": "Start the next version from issue #57, so its acceptance list is what we ship against.", "expect": ["command:version-set"]}
+{"id": "planning-to-epic", "prompt": "Plan the project: turn this objective into an epic with sub-issues we can build one after another.", "expect": ["command:github-ops:epic"], "accept": ["skill:github-ops:github-issues"], "reject": ["agent:status-reporter"]}
 {"id": "goal-auditor-1", "prompt": "Does this branch meet the acceptance criteria in .meta/version? Audit the step before it ships.", "expect": ["agent:goal-auditor"]}
 {"id": "goal-auditor-2", "prompt": "Is this done? Check the diff against the plan in the version card.", "expect": ["agent:goal-auditor"]}
 {"id": "goal-auditor-neg", "prompt": "Review this diff for bugs and race conditions.", "reject": ["agent:goal-auditor"]}
 {"id": "software-architect-1", "prompt": "How should I structure this project so we can add a web API next quarter without rewriting the core?", "expect": ["agent:software-architect"]}
 {"id": "software-architect-2", "prompt": "Where should this currency-formatting helper live, and is the package layout well organized?", "expect": ["agent:software-architect"]}
 {"id": "software-architect-neg", "prompt": "Implement the CSV export endpoint described in the issue.", "reject": ["agent:software-architect"]}
-{"id": "development-mapping-para", "prompt": "All we have is one sentence: 'let clients see their own portfolios online'. Break that down into steps we can ship one after another.", "expect": ["skill:development-mapping"]}
 {"id": "goal-auditor-para", "prompt": "I think I've finished 0.4.0. Before I tell anyone, go back to what we said it had to do and check each point really is there.", "expect": ["agent:goal-auditor"]}
 {"id": "software-architect-para", "prompt": "Everything's in one 3,000-line file. What pieces would you split it into, and which should know about which?", "expect": ["agent:software-architect"]}
 {"id": "software-architect-small-neg", "prompt": "Rename src/loader.py to src/csv_loader.py and update anything that imports it.", "expect": [], "reject": ["agent:software-architect"]}
-{"id": "development-mapping-small-neg", "prompt": "Which packages does requirements.txt list?", "expect": [], "reject": ["skill:development-mapping"]}
 {"id": "status-reporter-1", "prompt": "Where does the project stand? Give me what shipped, what's in flight and what's blocked across the epics, PRs and CI.", "expect": ["agent:status-reporter"]}
 {"id": "status-reporter-para", "prompt": "I've been away for two weeks. Catch me up: what got finished, what's stuck, and what's coming up?", "expect": ["agent:status-reporter"]}
 {"id": "status-reporter-neg", "prompt": "Open a PR for this branch with a proper description.", "expect": ["skill:github-ops:github-pull-requests"], "reject": ["agent:status-reporter"]}

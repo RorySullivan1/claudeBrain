@@ -12,13 +12,13 @@ Every case runs the command that `hooks.json` wires (through the `hooks/py` laun
 - SessionStart prints `.meta/planned-features.md` (without its comments) when it exists and the
   `.meta/version` cursor with its issue, flags a `now` row with no epic, stays bounded when the
   file outgrows its 15 rows, never prints a `<label>` placeholder as the active version, and
-  says nothing in a project with neither file (a leftover `.meta/roadmap/` included);
+  says nothing in a project with neither file (a leftover roadmap directory included);
 - no hook is wired to a bare `python`, which stock macOS lacks, and a missing script exits 0
   instead of 2 (which would block every Bash call).
 
 Every case not marked (control) outside session_start fails on the code before its fix. In
-session_start, 7 of the 12 cases fail on 0.6.0's roadmap_status.py, which read only
-`.meta/roadmap/INDEX.md`; the rest are controls or guard bounds it also kept. The controls prove that a
+session_start, 7 of the 12 cases fail on 0.6.0's roadmap_status.py, which read only the
+roadmap INDEX; the rest are controls or guard bounds it also kept. The controls prove that a
 silent result is not just a broken hook.
 """
 from __future__ import annotations
@@ -139,7 +139,7 @@ def session_start(tmp: Path) -> dict:
         f"3,000-row file prints under 4,000 chars (printed {len(big):,})": len(big) < 4000,
         "the clipped file points at itself": "Read `.meta/planned-features.md`" in big,
         "`<label>` placeholder is not an active version": "Active version" not in placeholder,
-        "a leftover .meta/roadmap/ alone prints nothing": run("SessionStart", old_map) == "",
+        "a leftover roadmap directory alone prints nothing": run("SessionStart", old_map) == "",
         "neither file: no output (control)": run("SessionStart", bare) == "",
     }
 

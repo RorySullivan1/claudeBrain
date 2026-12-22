@@ -26,7 +26,7 @@ examples/consumer/                ← a project that has adopted plugins (settin
 |---|---|
 | `claudebrain` | **Core.** Session memory, knowledge routing, claim grounding, token and spend economy, delegation; the hooks that drive them. |
 | `asset-forge` | Authoring kit: *-authoring meta-skills, `/add-*` scaffolders, `guides/`, asset-integrity guard. |
-| `project-flow` | Roadmap, `.meta/version` cursor, ship-version, verification surfaces, goal audit, `init-project`. |
+| `project-flow` | Planned features, the issue-driven build loop, `.meta/version` cursor, ship-version, verification surfaces, goal audit, `init-project`. |
 | `github-ops` | Issues, epics, PRs, reviews, releases; `/epic`, `/issue`. |
 | `code-quality` | Coding standards, prose discipline, prose budget. |
 | `python-dev`, `quant-finance` | Python; quantitative finance (depends on python-dev). |
@@ -79,7 +79,7 @@ gets a new plugin, never a home in an adjacent one.
   it stays silent until the project has adopted what it guards. Scripts resolve the project from
   `$CLAUDE_PROJECT_DIR`, never from their own location.
 - **State lives in the project, not the plugin:** `.claude/memory/`, `.claude/context/`,
-  `.claude/spend/`, `.meta/version`, `.meta/roadmap/`, `.meta/planned-features.md`. `${CLAUDE_PLUGIN_ROOT}` changes on update.
+  `.claude/spend/`, `.meta/version`, `.meta/planned-features.md`. `${CLAUDE_PLUGIN_ROOT}` changes on update.
 - **Claim ledgers travel with their assets:** `plugins/<p>/reviews/ledger.jsonl`, `source`
   relative to the plugin root.
 - **Validate before committing:** `claude plugin validate --strict .` (marketplace) and
