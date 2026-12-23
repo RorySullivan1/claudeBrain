@@ -1,15 +1,18 @@
-# Filing mechanics: MCP first, `gh` as the fallback
+# Filing mechanics: MCP first, `gh api` as the fallback
 
 This is the exact call sequence `/epic` and `/issue` use. The skill body says *what* a good
 issue is. This page says *which call* makes it, including the traps.
 
 ## Repo and taxonomy (read, never write)
 
-| Need | GitHub MCP | `gh` fallback |
+Every other call's `gh api` form is in `../../../references/gh-api.md`, the plugin's one
+MCP-to-REST table. Porcelain (`gh issue`, `gh label`) is refused in some sessions.
+
+| Need | GitHub MCP | `gh api` fallback |
 |---|---|---|
 | owner/repo | `git remote get-url origin` | same |
-| Duplicates | `search_issues` (`repo:O/R is:issue <terms>`) | `gh issue list --search "<terms>" --state all` |
-| Labels | `get_label` for each candidate | `gh label list` |
+| Duplicates | `search_issues` (`repo:O/R is:issue <terms>`) | `gh api -X GET search/issues -f q='repo:O/R is:issue <terms>'` |
+| Labels | `get_label` for each candidate | `gh api "repos/O/R/labels?per_page=100"` |
 | Issue types | `list_issue_types` (owner, repo). If the result is empty or an error, the repo has none. Use a label instead. | `gh api orgs/O/issue-types`. This endpoint is organization-scoped. For a personal account's repo, use a label. |
 | Repo's own templates | `.github/ISSUE_TEMPLATE/` on disk | same |
 
@@ -72,8 +75,22 @@ numbers, and stop. Don't retry blind: a retried create is a duplicate issue.
   *description*. Keywords are `close(s|d)`, `fix(es|ed)`, `resolve(s|d)`, one per issue,
   and they fire **only when the PR targets the default branch**. A commit message works too,
   but then the PR isn't listed as the linked PR. Cross-repo form: `Closes owner/repo#N`.
-  In a repo whose PRs target a release branch, the keyword does nothing. Close the child by
-  hand (reason: completed) when its PR merges, and the epic cascade starts from that close.
+  In a repo whose PRs target a release branch, the keyword does nothing. Install
+  `../assets/linked-issues-on-merge.yml` as `.github/workflows/linked-issues-on-merge.yml`
+  to close those issues on merge, or close the child by hand (reason: completed). It runs on
+  `pull_request` from the merge commit, so the release branch needs its own copy. A fork PR's
+  token is read-only, so those are warned about and left for a hand close. It doesn't use
+  `pull_request_target`, which GitHub blocks by default in public repos since 2026-12-02 and
+  always runs from the default branch. Closes it makes with the built-in token don't start other
+  workflows, so the epic cascade won't follow them. Set a `LINKED_ISSUES_TOKEN` secret (a PAT
+  or app token) for that. Probed: `../probes/PROBES.md`.
+- **Delete instead of close (opt-in, irreversible).** Repository variable
+  `LINKED_ISSUES_MODE=delete` plus a `LINKED_ISSUES_TOKEN` secret from a repo admin.
+  GraphQL `deleteIssue` needs admin, which the built-in token never has. The workflow
+  deletes only issues that carry the `delete-on-merge` label (rename it with
+  `LINKED_ISSUES_DELETE_LABEL`), on any base branch, and lists them in a PR comment. It
+  closes a labelled sub-issue instead, because a deleted child fires no `closed` event and its
+  epic would never close. It never touches an epic.
 - **Epic closes from its children.** GitHub's docs don't say that a parent closes when its
   sub-issues do, so don't rely on it. Install `../assets/epic-autoclose.yml` as
   `.github/workflows/epic-autoclose.yml`. It closes the parent when the last child closes,

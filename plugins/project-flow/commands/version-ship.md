@@ -37,9 +37,10 @@ and the Objectives.
 ## 3. Branch, commit, push
 
 - Create or switch to the branch. Never commit straight to `main`.
-- Stage the work and commit with a conventional message: subject `<version>: <theme>`, body =
-  the goals, then the repo's standard trailers (`Co-Authored-By:` and `Claude-Session:` per
-  `CLAUDE.md`).
+- Stage the work and commit: subject `<version>: <theme>`, body = the goals, then the repo's
+  standard trailers (`Co-Authored-By:` and `Claude-Session:` per `CLAUDE.md`). The rest of the
+  message follows github-ops' `github-pull-requests` skill (its Commit messages section), where
+  that plugin is enabled.
 - `git push -u origin <branch>` with the retry/backoff convention (2s/4s/8s/16s on network
   failure).
 

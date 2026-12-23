@@ -38,7 +38,40 @@ is the confirming event. Check the Actions log for the "Closed #N as …" line.
 xlVizer (RorySullivan1/claudebrain#70). The race and transport cases were seen failing against the
 previous workflow first.
 
-**Installed-copy drift** is not this probe's job. `../installs.json` declares the install
+## `probe_linked_issues.py`: the merged-PR issue workflow, run for real
+
+```
+python3 probe_linked_issues.py      # needs bash, python3, PyYAML
+```
+
+It pulls the `run:` script and the job's `if:` out of `../assets/linked-issues-on-merge.yml`
+and runs the script under real bash and python3 against a local server that fakes the issue,
+`/parent`, `/comments` and GraphQL endpoints. Each case sets an issue table, the PR's base
+branch, mode and body, and asserts the exit code and the **exact list of writes, with the
+token each write used**.
+
+| Covers | Cases |
+|---|---|
+| The job runs only when the PR merged | 1 |
+| Close mode: keyword issues close with a comment on a non-default base; one keyword per reference; `owner/repo#N` and issue URLs, case-insensitive; another repo skipped | 3 |
+| Controls that must NOT write: default base (GitHub closes it), keywords in comments/fences/inline code, words that only contain a keyword, epics, PRs, already closed, missing issue, no keyword, `off` mode | 6 |
+| Misconfiguration fails before any write: unknown mode, delete mode without the admin secret | 2 |
+| Delete mode: only labelled issues go, with the admin token, listed on the PR; on the default base unlabelled ones are left to GitHub; a labelled sub-issue is closed instead; a labelled epic is untouched | 4 |
+| Faults fail loudly and the rest still runs: issue lookup 500, parent lookup 500 (no delete), GraphQL 200 with `errors`, transport failure | 4 |
+| A PR from a fork (read-only token): warning, no write | 1 |
+
+**Checked against seven deliberate breaks, each turned at least one case red:** HTML comments
+not stripped, delete ignoring the label, no default-branch skip, sub-issues deleted, delete with
+the built-in token, GraphQL errors read as success, no word boundary before the keyword.
+First recorded run: 21/21 passed (2026-12-23). `actionlint` is clean on the workflow.
+
+**Not covered:** GitHub itself. Never seen live: that `deleteIssue` succeeds with an admin
+token from Actions, and that a merge into a release branch runs that branch's copy of the
+workflow. Manually linked issues (the PR's Development sidebar) are not read, only keywords in
+the body. The first live run is the confirming event; its
+Actions log prints one "Closed #N." or "Deleted #N." line per issue.
+
+**Installed-copy drift** is not either workflow probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.
 
 ## `../scripts/issue_body.py`: template render and gate

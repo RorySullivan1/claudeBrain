@@ -27,7 +27,7 @@ see [Skill listing budget](#skill-listing-budget) before picking a set.
 | `claudebrain` | ~615 | 1,415 | Core context engine for Claude Code: durable session memory, knowledge routing, claim grounding, token and spend economy, and delegation to the right subagent. |
 | `asset-forge` | ~475 | 1,919 | Authoring kit for Claude Code assets: meta-skills for writing skills, agents and workflows, the /add-* scaffolders, and an asset-integrity guard. |
 | `project-flow` | ~495 | 238 | Plan with epics and issues: planned features, an issue-driven build loop, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews. |
-| `github-ops` | ~427 | 922 | GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent. |
+| `github-ops` | ~540 | 948 | GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent. |
 | `code-quality` | ~316 | 324 | Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook. |
 | `python-dev` | ~288 | 737 | Python development, review, maintenance and deployment skills plus a senior Python developer agent. |
 | `quant-finance` | ~546 | 758 | Quantitative-finance Python: financial maths conventions, time-series hygiene, backtest validation, quant code review, and analyst agents. |

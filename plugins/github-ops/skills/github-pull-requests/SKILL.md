@@ -1,8 +1,8 @@
 ---
 name: github-pull-requests
 description: >-
-  Open and format GitHub PRs: title, body from the template, closing keywords, draft or ready,
-  reviewers. Use on "open a PR", "write the PR description".
+  Open and format GitHub PRs and commit messages: title, template body, closing keywords, draft
+  or ready. Use on "open a PR", "write the PR description", "write a commit message".
 ---
 
 # GitHub Pull Requests Skill
@@ -65,6 +65,27 @@ GitHub offers the template only once it is on the default branch.
 - Show, don't assert: paste the relevant test output or a before/after snippet.
 - Keep it skimmable — headings, bullets, short paragraphs. A wall of text gets skim-read.
 
+## Commit messages
+A squash merge turns the PR title into the commit subject, so commits follow the same rules.
+- **Subject:** imperative, no trailing period, about 50 characters and never past 72. Match
+  the repo's style from `git log --oneline -20`: Conventional Commits (`fix(parser): …`) only
+  if it already uses them.
+- **Body** after a blank line, wrapped near 72: why the change was made and what the diff
+  can't show. Leave it out when the subject says it all.
+- **One logical change per commit.** Formatting churn goes in its own commit, not in a fix.
+- **Breaking change:** `!` after the type or a `BREAKING CHANGE:` footer where the repo uses
+  Conventional Commits. `github-releases` reads it for the version bump.
+- **Footers last.** A closing keyword in a commit fires only once it reaches the default branch,
+  so put `Closes #N` in the PR body instead. Add the trailers (`Co-Authored-By:`,
+  `Claude-Session:` and the like) that the repo's CLAUDE.md or the harness asks for, and never invent new ones.
+- Never amend or force-push commits someone else has already pulled.
+
+## After merge
+GitHub closes keyword-linked issues only for a PR into the default branch. For release or
+`develop` branches, the `github-issues` skill's `linked-issues-on-merge` workflow closes them,
+and it can delete them if the repo opts in. Without it, close each one by hand with a pointer
+to the PR.
+
 ## Keep the PR reviewable
 - **One idea per PR.** If the diff mixes a refactor with a feature, say so in the body
   or split it. Unrelated drive-by changes are the top reason reviews stall.
@@ -76,8 +97,9 @@ GitHub offers the template only once it is on the default branch.
 ## Mechanics
 - Push the branch first (`git push -u origin <branch>`); the PR needs a remote head.
 - Open with `mcp__github__create_pull_request` (owner, repo, head, base, title, body;
-  `draft: true` for drafts) where the MCP server is wired, else `gh pr create`.
-- Edit an existing PR's title/body with `mcp__github__update_pull_request` / `gh pr edit`
+  `draft: true` for drafts) where the MCP server is wired, else its `gh api` form in
+  `${CLAUDE_PLUGIN_ROOT}/references/gh-api.md`.
+- Edit an existing PR's title/body with `mcp__github__update_pull_request` (or `gh api -X PATCH .../pulls/N`)
   rather than closing and reopening.
 - If a template's appended `🤖`/footer conventions exist in the repo, match them; don't
   invent project-specific trailers.

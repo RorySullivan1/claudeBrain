@@ -1,6 +1,6 @@
 {
   "name": "project-flow",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Plan with epics and issues: planned features, an issue-driven build loop, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews.",
   "author": {
     "name": "RorySullivan1"

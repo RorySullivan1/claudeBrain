@@ -37,4 +37,4 @@ The PR that delivers this merges with this line in its description, where N is t
 Fixes #N
 ```
 
-<sub>GitHub closing keywords work only from a PR description or a commit message, and only when the PR targets the default branch. If this repo's PRs target another branch (a release branch, say), the keyword does nothing: close this issue by hand (reason: completed) once that PR merges.</sub>
+<sub>GitHub closing keywords work only from a PR description or a commit message, and only when the PR targets the default branch. If this repo's PRs target another branch (a release branch, say), the keyword does nothing on its own. The `linked-issues-on-merge` workflow closes this issue if the repo has it installed. Otherwise close it by hand (reason: completed) once that PR merges.</sub>
