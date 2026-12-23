@@ -24,7 +24,7 @@ Contract: `.meta/version` (v0.2.0, in-progress). Branch: `feat/v0.2.0-wc-options
 
 ## Scope drift / map notes (flagged, not acted on)
 
-- **`--chars` is built but not in the card.** `wc.py:17` and `wc.py:22-23` add a character-count mode with no acceptance item and no test. Either it belongs in another version or the card needs an explicit update via `development-mapping` / `/roadmap-set`. The commit message names it, so this looks deliberate.
+- **`--chars` is built but not in the card.** `wc.py:17` and `wc.py:22-23` add a character-count mode with no acceptance item and no test. Either it belongs in another version or the card needs an explicit update via `/version-set`. The commit message names it, so this looks deliberate.
 - **Mode precedence is silent.** `--lines` wins over `--chars` when both are passed, with no test or documented rule. Not a criterion, but it is untested behaviour in a flag that is out of scope.
 - **Version may be mis-sized.** The card asks for two output modes and a test covering both. The branch delivers one of the two, plus an extra mode. Whether to re-slice the version is a map decision, not the auditor's.
 

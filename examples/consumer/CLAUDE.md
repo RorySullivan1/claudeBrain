@@ -30,7 +30,7 @@ of the `claudeBrain` factory looks like once the assets are in place.
 Capabilities come from **claudeBrain plugins**, enabled by selection in `.claude/settings.json`.
 Their skills and agents auto-load by `description:`, so Claude picks the right one; you don't
 invoke them by hand. Enabled: `claudebrain` (memory, knowledge, tokens and spend, delegation),
-`project-flow` (roadmap and version cursor), `code-quality`, `github-ops`, and the domain plugins
+`project-flow` (planned features, the build loop and the version cursor), `code-quality`, `github-ops`, and the domain plugins
 for this stack: `vsto-office`, `python-dev`, `quant-finance`, `tech-docs`, `brand-publishing`.
 Deliberately not enabled: `vba-office` (no VBA here), `power-platform`, `outlook-email`,
 `print-pdf`, `asset-forge` (this project consumes assets; it doesn't author them).
@@ -52,21 +52,23 @@ Don't enumerate assets here: the harness already surfaces each skill and agent.
 State and decisions carry across sessions via claudebrain's `session-memory` skill:
 `.claude/memory/INDEX.md` (auto-loaded) plus append-only `sessions/*.md` logs.
 
-## Roadmap & versioning
-Two altitudes of prospective state under `.meta/`:
-- **Roadmap** (`.meta/roadmap/`) — the whole-project plan: an `INDEX.md` dashboard plus
-  `stages/` of version cards (objective → stages → versions → milestones). Authored with
-  `/roadmap-set` (the `development-mapping` skill supplies the thinking) and surfaced each
-  session by the `roadmap_status` hook. It's the route.
-- **Version** (`.meta/version`) — the single unit of work currently in flight (the cursor):
-  a semver label + its goals. `/version-set` records it; `/version-ship` (the `ship-version`
-  workflow) derives the branch + PR title/body from its goals.
+## Planning & versioning
+The plan lives in one place, GitHub, with one short file of ideas in front of it:
+- **Planned features** (`.meta/planned-features.md`): one row per feature the project means to
+  build, with a horizon (`now`, `next`, `later`) and a status (`idea`, `epic #N`,
+  `shipped #N`). A row graduates when work on it is about to start: `/epic` files the epic and
+  writes its number back. Printed at each session start by project-flow's hook.
+- **Epics and sub-issues** on GitHub carry the scope, the order and each unit's Acceptance.
+- **Version** (`.meta/version`): the single unit of work in flight (the cursor), a semver label
+  plus its goals, and the `issue:` it closes. `/version-set vX.Y.Z #n` takes them from the
+  issue; `/version-ship` (the `ship-version` workflow) names the branch and PR from them.
 
-The `advance-roadmap-step` workflow connects them: it graduates the cursor card into
-`.meta/version`, drives implement → review → reiterate → `goal-auditor` assessment, stops
-for approval, then ships. The `roadmap_guard` hook warns at push time when the two drift
-(a version shipped but still `planned`/`in-progress` on the map). Both files are prospective
-and complement memory's retrospective log.
+The `advance-issue` workflow connects them: it picks the epic's next sub-issue whose
+dependencies have closed, sets the cursor, drives implement → review → reiterate →
+`goal-auditor` against the issue's Acceptance, stops for approval, then ships a PR that closes
+that sub-issue (never the epic). The `version_guard` hook warns at push time when
+`.meta/version` lacks a label or goals. Both files are prospective and complement memory's
+retrospective log.
 
 ## Conventions
 - Branch per change; conventional-commit-style messages.

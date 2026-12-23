@@ -1,14 +1,15 @@
 # init-project
 
-Take a fresh project from a **one-paragraph brief** to a **seeded roadmap** with no step
+Take a fresh project from a **one-paragraph brief** to **seeded planned features** with no step
 improvised: enable its plugins by selection, choose its domain plugins deliberately, establish
-what can actually be verified, and set the first version cursor. This is the factory's adoption
+what can actually be verified, and offer the first epic. This is the factory's adoption
 path — the thing that used to be a one-off init document written from memory each time.
 
 **Inputs:** a brief (what the project is, its stack(s), its constraints) and a target directory.
 **Output:** a `.claude/settings.json` in the target that enables exactly the selected plugins, a
 `CLAUDE.md` written from the brief, a `.claude/context/verification-surface.md`, a seeded
-`.meta/roadmap/`, one `.meta/version` cursor, and a green run of `asset_integrity` + `catalog.py`.
+`.meta/planned-features.md`, optionally a first epic on GitHub, and a green run of
+`asset_integrity` + `catalog.py`.
 
 ## Steps
 
@@ -24,7 +25,7 @@ path — the thing that used to be a one-off init document written from memory e
 
    - **`claudebrain`** — always. Memory, the context index, claim grounding, the token and spend
      economy, delegation, and the hooks that drive them.
-   - **`project-flow`** — when the project will keep a roadmap and a version cursor (most will).
+   - **`project-flow`** — when the project will plan in epics and keep a version cursor (most will).
    - **`code-quality`** — when the project writes code. Its prose budget stays silent until a
      `.claude/prose-budget.json` opts in.
    - **`github-ops`** — when the remote is GitHub.
@@ -49,7 +50,7 @@ path — the thing that used to be a one-off init document written from memory e
 
 4. **Write `CLAUDE.md` from the brief.** Author it fresh against the shape in
    `examples/consumer/CLAUDE.md`: architecture, constraints, capabilities by plugin (not by
-   asset), reference docs, memory, roadmap, conventions, compact instructions. Never adapt the
+   asset), reference docs, memory, planning and versioning, conventions, compact instructions. Never adapt the
    example's copy: its architecture is fictional, and an edited fiction reads exactly like a
    fact. → hand-off: the session contract.
 
@@ -59,12 +60,17 @@ path — the thing that used to be a one-off init document written from memory e
    workflow writes it and proves that each `agent-runnable` check can fail. → hand-off: the
    surface doc, and the standing `unverified` debt.
 
-6. **Seed the roadmap and set one cursor.** Apply the **`development-mapping`** skill to turn the
-   objective into `.meta/roadmap/` (INDEX + stage cards), then run **`/version-set`** for the
-   first version. **One cursor:** `.meta/version` and `memory/INDEX.md` § State each name a
-   single unit of work. This is a settled constraint, not an oversight (2026-09-10 decision;
-   probe: this plugin's `hooks/probes/`). Do not seed a second. → hand-off: a map with a cursor
-   on it.
+6. **Seed the planned features and offer a first epic.** Write `.meta/planned-features.md` from
+   the template in `references/planned-features.md`: the objective as its paragraph, and one
+   row per feature the brief names (about 15 at most), each `idea` with a horizon. Then offer
+   to graduate the first `now` row into an epic with github-ops' **`/epic`** (it writes the
+   epic's number back into the row). That is outward-facing, so it needs the user's yes; without
+   github-ops or a GitHub remote, leave the rows at `idea` and say so. Don't write
+   `.meta/version` yet: the build loop (`advance-issue`) sets it when the first sub-issue
+   starts. **One cursor:** `.meta/version` and `memory/INDEX.md` § State each name a single
+   unit of work. This is a settled constraint, not an oversight (2026-09-10 decision; probe:
+   this plugin's `hooks/probes/`). → hand-off: a planned-features file, and an epic if the user
+   said yes.
 
 7. **Green the tree.** Run `claude plugin list` in the target and confirm every selected plugin
    is enabled and no other is. Then run claudebrain's `/reindex` to generate `CATALOG.md` for any project-local
@@ -78,31 +84,33 @@ path — the thing that used to be a one-off init document written from memory e
 ## Control flow / stop conditions
 
 - **Bail (no objective):** the brief names a stack but not what the project is *for* → **stop and
-  ask.** Every downstream step reads the objective; inventing one seeds a roadmap toward the
-  wrong place, and roadmaps are believed.
+  ask.** Every downstream step reads the objective; inventing one seeds a plan toward the
+  wrong place, and plans are believed.
 - **Branch (uncovered stack):** step 3 finds a stack with no plugin in the marketplace → either
   author it now via asset-forge's **`author-asset`** workflow (as a new plugin), or record the gap
   explicitly in the exclusion list. Never substitute an adjacent plugin — a Python plugin aimed
   at a Go project is worse than none, because it looks like coverage.
 - **Gate (establish-verification bails):** step 5 stops on a surface nobody can classify → the
   adoption is **not** complete. Resolve the surface or record it `unverified` with an owner;
-  don't proceed to a roadmap over a tree whose checkability is unknown.
+  don't proceed to planning over a tree whose checkability is unknown.
 - **Bail (target not empty):** `<target>/.claude/settings.json` already enables plugins → **stop.**
   This workflow creates; it does not merge into a configured tree. Adopting into an existing
   `.claude/` is a different job and should be done plugin by plugin.
 - **Idempotence:** steps 5–7 are safe to re-run and are the normal way to refresh an adopted
   tree. Steps 2–4 are not — they create.
 - **Success:** `asset_integrity` and `catalog.py` clean, `verification-surface.md` populated,
-  `.meta/roadmap/` seeded with exactly one cursor, only the selected plugins enabled → done;
-  report the plugins selected, the plugins excluded and why, and the `unverified` surfaces as
-  the project's opening debt.
+  `.meta/planned-features.md` seeded, only the selected plugins enabled → done; report the
+  plugins selected, the plugins excluded and why, the first epic (or that none was filed), and
+  the `unverified` surfaces as the project's opening debt.
 
 ## Invokes
 
 - Workflows: `establish-verification` (step 5), the asset-forge plugin's `author-asset` (the
   uncovered-stack branch).
-- Commands: `/version-set` (step 6), the claudebrain plugin's `/reindex` (step 7's catalog).
-- Skills: `development-mapping` (step 6), claudebrain's `session-memory` (step 8), asset-forge's
+- Commands: github-ops' `/epic` (step 6, if enabled), the claudebrain plugin's `/reindex`
+  (step 7's catalog).
+- References: `references/planned-features.md` (step 6's template and rules).
+- Skills: claudebrain's `session-memory` (step 8), asset-forge's
   `context-vs-skill` (when step 3 turns up knowledge that needs placing rather than a plugin to enable).
 - Hooks / scripts: the asset-forge plugin's `hooks/asset_integrity.py`.
 - Source of truth for what to enable: `.claude-plugin/marketplace.json` (the inventory) and

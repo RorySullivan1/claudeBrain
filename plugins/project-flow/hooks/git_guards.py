@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """PreToolUse(Bash) dispatcher: every git-triggered advisory guard in one process.
 
-One interpreter spawn per Bash call instead of one per guard. The guards themselves
-(`version_guard`, `roadmap_guard`) stay importable and standalone-runnable, and share their
-parsing in `meta.py` (`meta.is_push` knows `git -C dir push` from `echo "git push"`); this
-reads stdin once, hands the command to each guard's `check(command, root)`, and emits a single combined advisory. A guard that raises is skipped (fail safe, per
-guard), and silence from all of them means no output at all.
+One interpreter spawn per Bash call instead of one per guard. Each guard (`version_guard`
+today) stays importable and standalone-runnable, and shares its parsing in `meta.py`
+(`meta.is_push` knows `git -C dir push` from `echo "git push"`). This reads stdin once, hands
+the command to each guard's `check(command, root)`, and emits a single combined advisory. A
+guard that raises is skipped (fail safe, per guard), and silence from all of them means no
+output at all.
 
 To add a git-triggered guard: give it a `check(command: str, root: Path) -> str | None`
 and add it to GUARDS. Do not wire it as its own fragment — that re-introduces the
@@ -19,10 +20,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import meta  # noqa: E402
-import roadmap_guard  # noqa: E402
 import version_guard  # noqa: E402
 
-GUARDS = (version_guard, roadmap_guard)
+GUARDS = (version_guard,)
 
 
 def main() -> int:

@@ -12,7 +12,9 @@ with the PR URL recorded back into `.meta/version`.
 
 1. **Define the version.** Run **`/version-set`** to write/update `.meta/version` at the project
    root — the label, `status: in-progress`, the start date, a suggested
-   `branch: claude/<version>-<slug>`, and the **Goals** / **Objectives**. Settle this *before*
+   `branch: claude/<version>-<slug>`, and the **Goals** / **Objectives**, typed or taken from a
+   GitHub issue (`/version-set vX.Y.Z #n` copies its Goal and Acceptance and records
+   `issue: #n`). Settle this *before*
    the work so the goals are a contract, not a post-hoc summary. (If a version is already
    in-progress, extend its goals instead of starting a new one.)
 
@@ -26,7 +28,8 @@ with the PR URL recorded back into `.meta/version`.
    - pushes (retry/backoff per the repo's git convention),
    - opens the PR via `mcp__github__create_pull_request` — **title** `<version>: <theme>`,
      **body** = the repo's PR template (else github-ops' `github-pull-requests` template) filled from the
-     version: Goals → Summary, Objectives → Verification (each verified or not, with why),
+     version: Goals → Summary, `issue:` → `Closes #n` (never the parent epic's number),
+     Objectives → Verification (each verified or not, with why),
    - writes the PR URL into `.meta/version` and leaves `status: in-progress`.
 
 4. **On merge.** Set `.meta/version` `status: shipped` (and start the next version with

@@ -31,8 +31,8 @@ the altitude of the product, and hands back a prioritized assessment, not a patc
   artifact is a report — prioritized findings and tradeoffs a human acts on.
 - **Anchor to the project's intent first.** Before judging anything, it must learn
   what the project is *for* — from `CLAUDE.md`, the README, `DECISIONS.md`, the
-  roadmap/issues, and the existing architecture. Without that anchor, "out of scope"
-  and "well-designed" are just opinions.
+  planned features, epics and issues, and the existing architecture. Without that
+  anchor, "out of scope" and "well-designed" are just opinions.
 - **Assess, then prioritize.** Not every observation matters equally. A good PM agent
   ranks by impact on the product and the system, and says what to do now, what to
   defer, and what to merely track.
@@ -54,8 +54,8 @@ isolated, project-wide pass that returns a digest.)
 On top of the six questions in `agent-authoring`, settle these PM-specific ones first:
 
 1. **Source of scope.** Where does the agent learn the project's goals and
-   boundaries — `CLAUDE.md`, README, `DECISIONS.md`, a roadmap, issue tracker? Name
-   it. (→ body "orient" step)
+   boundaries — `CLAUDE.md`, README, `DECISIONS.md`, planned features, the epics
+   and issues? Name it. (→ body "orient" step)
 2. **Unit of assessment.** A single change/PR against the project, or a standing
    audit of the whole system? Each implies a different scan and report.
 3. **Dimensions.** Which lenses matter most here — scope fit, system design,
@@ -128,8 +128,8 @@ dimensions, then prioritizes:
 1. **Role line, with altitude.** "You are a product-minded engineering lead assessing
    this change against the whole project." Set the zoomed-out stance up front.
 2. **Orient on intent first.** Step one is always: read the project's goals and design
-   context (`CLAUDE.md`, README, `DECISIONS.md`, roadmap/issues, the relevant
-   architecture) so judgments are anchored, not guessed.
+   context (`CLAUDE.md`, README, `DECISIONS.md`, planned features, epics and
+   issues, the relevant architecture) so judgments are anchored, not guessed.
 3. **Assessment workflow.** Numbered passes across the chosen dimensions — scope fit →
    system design → organization → efficiency → coherence/maintainability — each
    grounded in the wider codebase, not just the diff.
@@ -150,7 +150,7 @@ it at the durable sources of scope and design, in order of authority:
 - **README / docs** — the stated purpose and user-facing goals.
 - **`DECISIONS.md` / ADRs** — *why* the architecture is the way it is; respect prior
   decisions before flagging drift.
-- **Roadmap / issues / milestones** — what's in scope *now* versus later.
+- **Planned features / epics / issues** — what's in scope *now* versus later.
 - **The architecture itself** — the de facto design the change must cohere with.
 
 Tell it to weigh recorded intent over inference, and to flag — not assume — when a
@@ -160,7 +160,7 @@ change seems to contradict a logged decision.
 
 - [ ] Passes the base `agent-authoring` checklist.
 - [ ] Read-only: `permissionMode: plan`, no edit/write tools.
-- [ ] Body **orients on project intent** (CLAUDE.md/README/DECISIONS/roadmap) before judging.
+- [ ] Body **orients on project intent** (CLAUDE.md/README/DECISIONS/planned features) before judging.
 - [ ] Assessment is **project-altitude** — every finding ties to scope, design, or organization.
 - [ ] Findings are **prioritized** and bucketed by impact, not a flat list.
 - [ ] Tradeoffs are **framed for a human decision**, not issued as verdicts.
@@ -194,7 +194,7 @@ You are a product-minded engineering lead assessing <unit> against the whole pro
 
 ## Orient on intent
 1. Read the project's goals and design context: CLAUDE.md, README, DECISIONS.md,
-   roadmap/issues, and the architecture the change touches.
+   planned features, epics and issues, and the architecture the change touches.
 
 ## Assess (each finding grounded in the wider codebase)
 2. Scope fit — does this serve the project's goals? Scope creep or gaps?
@@ -260,4 +260,4 @@ tradeoffs, and what to defer. No line-by-line nitpicking.
   code-reviewer's job, not a product-manager agent's.
 - **Developer agents** — agents that *write* code are `developer-agent-authoring`.
 - **Doing the PM work** — this skill designs the assessor; it doesn't set the
-  roadmap, write the scope, or perform the assessment the agent is for.
+  plan, write the scope, or perform the assessment the agent is for.

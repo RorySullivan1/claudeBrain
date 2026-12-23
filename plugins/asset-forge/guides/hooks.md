@@ -76,8 +76,9 @@ how many were omitted.
 
 **One spawn per event where you can.** Every hook is an interpreter start on every matching
 call. Several git-triggered guards in one plugin share a dispatcher (project-flow's
-`git_guards.py` runs `version_guard` and `roadmap_guard` in one process). Give a new guard in
-that plugin a `check(command, root)` and register it there rather than adding a hook entry.
+`git_guards.py` runs each guard it lists, `version_guard` today, in one process). Give a new
+guard in that plugin a `check(command, root)` and register it there rather than adding a hook
+entry.
 
 **A silent fail-safe needs a probe.** A hook that exits 0 on any error can fail completely and
 look healthy. Ship a probe (`hooks/probes/`) that asserts the hook *did its job*, not only that
@@ -113,6 +114,6 @@ aren't checked.
 | Plugin | Hooks |
 |---|---|
 | `claudebrain` | memory lifecycle (SessionStart/UserPromptSubmit/PreCompact/Stop), context-notes index, catalog freshness, Read guard, Bash-output filter, plan-approval nudge, spend record. See `plugins/claudebrain/hooks/README.md`. |
-| `project-flow` | roadmap status at SessionStart; version and roadmap drift guards on git push. |
+| `project-flow` | planned features and the version cursor at SessionStart; a `.meta/version` completeness guard on git push. |
 | `asset-forge` | asset integrity on git commit/push. |
 | `code-quality` | prose budget on edits (opt-in by `.claude/prose-budget.json`). |

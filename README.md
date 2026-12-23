@@ -26,7 +26,7 @@ see [Skill listing budget](#skill-listing-budget) before picking a set.
 |---|---|---|---|
 | `claudebrain` | ~615 | 1,415 | Core context engine for Claude Code: durable session memory, knowledge routing, claim grounding, token and spend economy, and delegation to the right subagent. |
 | `asset-forge` | ~475 | 1,919 | Authoring kit for Claude Code assets: meta-skills for writing skills, agents and workflows, the /add-* scaffolders, and an asset-integrity guard. |
-| `project-flow` | ~677 | 638 | Version and roadmap discipline: development maps, the .meta/version cursor, ship-version, verification surfaces, and goal auditing. |
+| `project-flow` | ~495 | 238 | Plan with epics and issues: planned features, an issue-driven build loop, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews. |
 | `github-ops` | ~427 | 922 | GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent. |
 | `code-quality` | ~316 | 324 | Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook. |
 | `python-dev` | ~288 | 737 | Python development, review, maintenance and deployment skills plus a senior Python developer agent. |
@@ -54,14 +54,14 @@ fit one by one can overflow together. Measured with claudebrain's `hooks/listing
 
 | Set | Entries | Listing chars | Of the 8,000 on a 200k model |
 |---|---|---|---|
-| This repo's `.claude/settings.json` (4 plugins) | 32 | 4,897 | 61% |
-| `examples/consumer` (9 plugins) | 42 | 7,171 | 90% |
-| All 15 plugins | 83 | 14,306 | 179% |
+| This repo's `.claude/settings.json` (4 plugins) | 30 | 4,668 | 58% |
+| `examples/consumer` (9 plugins) | 40 | 6,919 | 86% |
+| All 15 plugins | 81 | 13,915 | 174% |
 
 Both shipped sets fit; they did not before descriptions were cut to about 150 characters (they
 listed 12,571 and 22,647). All 15 at once still overflow a 200k model, so enable the plugins a
 project uses, not the marketplace. Claude Code's bundled skills share the same budget, so the
-consumer's 10% headroom is about all a nine-plugin set has; on a 1M-token model the budget is
+consumer's 14% headroom is about all a nine-plugin set has; on a 1M-token model the budget is
 40,000 characters and every set fits. Keep new descriptions to identity plus two or three
 trigger phrases (asset-forge's `guides/skills.md`).
 
@@ -84,4 +84,4 @@ hook reports any `.claude/settings.json` in a marketplace repo whose set overflo
 
 Enable plugins in the project's `.claude/settings.json`; see `examples/consumer/.claude/settings.json`.
 project-flow's `/init-project` command (the `init-project` workflow) walks a new project through it: enable the core, select
-domain plugins and record the exclusions, establish verification, seed a roadmap.
+domain plugins and record the exclusions, establish verification, seed planned features and offer a first epic.

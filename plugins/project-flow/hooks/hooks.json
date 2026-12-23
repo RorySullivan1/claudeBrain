@@ -1,5 +1,5 @@
 {
-  "description": "Roadmap status and drift at session start; version and roadmap drift guards on git push.",
+  "description": "Planned features and the version cursor at session start; a .meta/version completeness guard on git push.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/roadmap_status.py",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/planning_status.py",
             "timeout": 10
           }
         ]

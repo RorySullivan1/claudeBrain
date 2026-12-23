@@ -10,7 +10,8 @@ You are shipping the current version: turning `.meta/version` into a named, push
 
 Read `${CLAUDE_PROJECT_DIR}/.meta/version`. If it's missing, or has no `version:` or no
 **Goals**, **stop** and tell the user to run `/version-set` first — do not invent goals to
-fill a PR. Extract: the `version:` label, the `branch:`, the Goals, and the Objectives.
+fill a PR. Extract: the `version:` label, the `branch:`, the `issue:` (if any), the Goals,
+and the Objectives.
 
 ## 2. Derive the names (from the goals, not the diff)
 
@@ -22,7 +23,9 @@ fill a PR. Extract: the `version:` label, the `branch:`, the Goals, and the Obje
   `references/templates/pull_request.md` (without github-ops, use the sections below). Map the
   version onto its sections:
   - **Summary**: the Goals, plus a one-line pointer to `.meta/version`.
-  - **Closes**: the issues this version finishes.
+  - **Closes**: `Closes #n` for the `issue:` in `.meta/version`, plus any other issue this
+    version finishes. Never the number of that issue's parent epic: the epic closes when its
+    last sub-issue does.
   - **Changes**: what actually landed, read from the diff rather than the goals.
   - **Verification**: each Objective, marked verified (with the check that showed it) or
     not verified (with the reason).
