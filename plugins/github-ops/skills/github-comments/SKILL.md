@@ -71,7 +71,8 @@ for i in range(0, len(rows)):
 
 ## Mechanics
 - Stage + submit a review: `add_comment_to_pending_review` × N → `pull_request_review_write`
-  (event: `APPROVE` / `REQUEST_CHANGES` / `COMMENT`). `gh pr review --approve/-r/-c` is the CLI equivalent.
+  (event: `APPROVE` / `REQUEST_CHANGES` / `COMMENT`). Without the MCP tools, `${CLAUDE_PLUGIN_ROOT}/references/gh-api.md` gives
+  the `gh api` form: one `review.json` holding every inline comment.
 - Reply to a specific review comment: `add_reply_to_pull_request_comment`.
 - Comment on an issue/PR conversation: `add_issue_comment`.
 - Resolve/unresolve: `resolve_review_thread` / `unresolve_review_thread`.

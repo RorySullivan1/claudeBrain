@@ -24,3 +24,4 @@
 {"id": "release-readiness-1", "prompt": "Are we ready to cut v2.0? Check the changelog, the versions and CI before I tag it.", "expect": ["agent:release-readiness"]}
 {"id": "release-readiness-para", "prompt": "I want to tag the release tonight. Is anything going to bite us: something merged that nobody wrote up, a version number left behind, a red build?", "expect": ["agent:release-readiness"]}
 {"id": "release-readiness-neg", "prompt": "Write the release notes for v2.0 from what merged since v1.9.", "expect": ["skill:github-releases"], "reject": ["agent:release-readiness"]}
+{"id": "github-pull-requests-commit", "prompt": "Write a commit message for the staged changes that matches this repo's style.", "expect": ["skill:github-pull-requests"]}

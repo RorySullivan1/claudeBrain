@@ -86,7 +86,8 @@ One or two sentences on the headline change.
 ## Mechanics
 - Read current state first: `get_latest_release`, `list_releases`, `list_tags`.
 - Create the release with `gh release create v1.5.0 --title "…" --notes-file notes.md`
-  (add `--prerelease`, `--draft`, or `--target <sha>` as needed), or the REST API. The
+  (add `--prerelease`, `--draft`, or `--target <sha>` as needed), or, where porcelain is
+  refused, the REST call in `${CLAUDE_PLUGIN_ROOT}/references/gh-api.md`. The
   GitHub MCP server here is read-oriented for releases — don't assume a create tool; fall
   back to `gh`/API and say so.
 - Attach build artifacts (`--attach`/asset upload) when users consume binaries, not source.

@@ -13,7 +13,7 @@ non-duplicative — and to close the loop when work lands.
 
 ## Before filing — search first
 **Always check for an existing issue before opening a new one.** Use `search_issues` /
-`gh issue list --search` on the key terms and error text. Duplicates fragment
+its `gh api` form (`${CLAUDE_PLUGIN_ROOT}/references/gh-api.md`) on the key terms and error text. Duplicates fragment
 discussion and annoy maintainers. If you find one, comment/upvote there (see
 github-comments) instead of filing again; if filing a genuine near-duplicate, link it
 ("Related to #45").
@@ -67,7 +67,7 @@ A feature framed as a problem invites better solutions than one framed as a dema
 ## Triage — make the backlog navigable
 - **Labels:** apply the repo's existing taxonomy (`bug`, `enhancement`,
   `good first issue`, area/priority labels). Read the label list first; don't invent
-  labels that overlap existing ones. Use `get_label` / `gh label list`.
+  labels that overlap existing ones. Use `get_label` (or `gh api .../labels`).
 - **Type / milestone / assignee:** set where the project uses them.
 - **Deduplicate:** close duplicates with a pointer to the canonical issue.
 - **Clarify:** if an issue is unactionable, ask the one question that unblocks it
@@ -93,6 +93,13 @@ independently shippable and pass the same "can someone pick this up cold?" bar.
 - **Link to the PR that fixes it:** the PR body's `Closes #N` (see
   github-pull-requests) auto-closes the issue on merge — prefer that over manual closing.
   It fires only for a PR into the **default branch**; one keyword per issue.
+- **PRs into other branches:** install `assets/linked-issues-on-merge.yml` as
+  `.github/workflows/linked-issues-on-merge.yml`. On merge it closes each issue the PR body
+  names with a keyword, with a comment pointing at the PR. Its opt-in `delete` mode deletes
+  only issues labelled `delete-on-merge`, needs an admin token secret (the built-in token
+  can't delete), and never deletes an epic or a sub-issue. Deleting erases the trail, so
+  recommend closing, and offer delete only when the user asks for it. Setup is in the
+  file's header.
 - **Epics close from their children, not from a PR.** Never put the epic's number in a
   child's closing line (the first merge would close the epic). Install
   `assets/epic-autoclose.yml` as `.github/workflows/epic-autoclose.yml` to close the

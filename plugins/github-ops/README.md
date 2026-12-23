@@ -7,17 +7,26 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install github-ops@claudebrain
 ```
 
-**Always-on context cost:** ~533 tokens per session (`claude plugin details github-ops@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~540 tokens per session (`claude plugin details github-ops@claudebrain`). Skills and agents add more only when they fire.
 
 Some assets must live where GitHub reads them. `skills/github-issues/installs.json` and
 `skills/github-pull-requests/installs.json` map each template to its `.github/` target, and
 asset-forge's integrity guard reports drift between the two.
 
+Two of those are GitHub Actions workflows, both probed offline against a fake API:
+`epic-autoclose.yml` closes an epic when its last sub-issue closes, and
+`linked-issues-on-merge.yml` closes the issues a merged PR names when the PR targets a
+non-default branch, which GitHub's own keywords skip. Its opt-in `delete` mode deletes
+issues labelled `delete-on-merge` and needs an admin token secret. Setup is in each file's header.
+
+`references/gh-api.md` maps every GitHub MCP tool to its `gh api` (REST) call. The skills,
+commands and `github-operator` all use it when the MCP server isn't connected.
+
 ## Skills
 
 - `github-comments` — GitHub PR reviews, inline suggestions, replies to reviewers, issue comments, resolving threads
 - `github-issues` — Write, triage, link and close GitHub issues and epics with sub-issues and templates
-- `github-pull-requests` — Open and format GitHub PRs: title, body from the template, closing keywords, draft or ready, reviewers
+- `github-pull-requests` — Open and format GitHub PRs and commit messages: title, template body, closing keywords, draft or ready
 - `github-releases` — Cut GitHub releases: next semver, tags, release notes and CHANGELOG from merged PRs
 
 ## Agents
@@ -34,8 +43,8 @@ asset-forge's integrity guard reports drift between the two.
 
 ## Evals
 
-`evals/triggers.jsonl` holds 26 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 4 planted-defect case(s): `github-operator-release-prep` and `github-operator-pr-body-dry-run` (github-operator), `backlog-triager-planted-backlog` (backlog-triager), `release-readiness-v2` (release-readiness). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 27 trigger cases: prompts that should, or should not, load this plugin's skills and agents. `evals/agents/` holds 4 planted-defect case(s): `github-operator-release-prep` and `github-operator-pr-body-dry-run` (github-operator), `backlog-triager-planted-backlog` (backlog-triager), `release-readiness-v2` (release-readiness). asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 9 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 12 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
