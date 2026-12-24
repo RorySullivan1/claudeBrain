@@ -21,7 +21,7 @@ brief: paste it into a VSTO project's `CLAUDE.md` or copy it to its `.claude/con
 
 ## Agents
 
-- `vsto-office:vsto-developer` (model: `sonnet`) — Senior C#/.NET engineer for a project's VSTO Excel add-in: Ribbon UI, custom task panes, Office interop, `ThisAddIn` and event handlers
+- `vsto-office:vsto-developer` (model: `sonnet`) — Senior C#/.NET engineer for a project's VSTO Office add-in (Excel, Word, Outlook or PowerPoint): Ribbon UI, custom task panes, Office interop, `ThisAddIn` and event handlers
 
 ## References
 

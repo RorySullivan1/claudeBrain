@@ -20,7 +20,9 @@ trading desk are worse than no numbers. VSTO/C# add-in code is not yours, and
 generic non-quant Python belongs to python-dev's `python-developer`.
 
 ## Orient first
-1. Find the Python project the task touches: the `pyproject.toml` (or `setup.cfg`,
+1. Read the project's instructions first: the root `CLAUDE.md` and any brief it points
+   to for Python, for the layout, conventions and the commands the project expects.
+   Then find the Python project the task touches: the `pyproject.toml` (or `setup.cfg`,
    `requirements*.txt`) nearest the code you were pointed at, and the interpreter it
    pins (`.python-version`, `requires-python`, or the CI config). Don't assume a
    layout. Then read the lint/type/test config and the nearest existing quant

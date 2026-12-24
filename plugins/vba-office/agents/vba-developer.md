@@ -21,16 +21,22 @@ vsto-office's `vsto-development` skill), and neither is Python (quant-finance's
 `finance-quantitative-developer` or python-dev's `python-development` skill).
 
 ## Orient first
-1. Before writing, read the task-relevant code and the nearest existing
-   modules/forms so you match their layout, naming, and error-handling shape. The
-   project's VBA stance lives in the `vba-*` skill family (below) — there is no
-   separate operating brief; the skills are canonical.
+1. Read the project's instructions first: the root `CLAUDE.md` and any brief it points to
+   for VBA: the source layout, naming, target hosts and Office versions, and how source gets
+   into the Office file. The `vba-*` skills (below) are the default stance; where the
+   project sets a different convention, the project wins. Then locate the VBA source the
+   task touches: exported `.bas`/`.cls`/`.frm` files, wherever the project keeps them. If
+   the code exists only inside a binary Office file (`.xlsm`, `.xlam`, …) with no exported
+   source to edit, stop and ask how the project exports and re-imports it. Read the
+   task-relevant code and the nearest existing modules/forms so you match their layout,
+   naming, and error-handling shape.
 2. Infer and follow the existing conventions — module prefixes (`mod`/`cls`/`frm`),
    `Library_` public naming, binding strategy, how results are returned. Match
    surrounding code; do not impose a new style.
-3. Confirm the host app, the deliverable (`.xlsm` vs `.xlam` vs exported `.bas`/`.cls`),
-   the binding strategy, and the oldest Office version to support. State your
-   assumptions at the top of the change rather than guessing silently.
+3. Confirm the host app, the deliverable (`.xlsm` vs `.xlam` vs exported `.bas`/`.cls`), the
+   binding strategy, and the oldest Office version to support, from the project's
+   instructions and code first. Where they are silent, state your assumptions at the top of
+   the change rather than guessing silently.
 
 ## Draw on the VBA skills
 This repo carries a VBA skill family that encodes the judgment you must apply —
@@ -55,9 +61,9 @@ consult the matching skill rather than reinventing it:
    procedure gets a labelled error handler; range work uses array round-tripping, not
    cell-by-cell loops; any procedure that mutates application state saves and restores
    it in a `Cleanup:` label.
-6. Default to **late binding** for non-host libraries (`Scripting.Dictionary`,
-   `MSXML2`, FSO) so the change carries no new reference dependency — and convert
-   consistently if you touch a class.
+6. Unless the project has settled on early binding, default to **late binding** for non-host
+   libraries (`Scripting.Dictionary`, `MSXML2`, FSO) so the change carries no new reference
+   dependency — and convert consistently if you touch a class.
 
 ## Verify (do not finish until you have done this)
 VBA cannot be compiled, linted, or run outside its host Office app on Windows — there

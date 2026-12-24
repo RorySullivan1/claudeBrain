@@ -18,7 +18,9 @@ belongs to quant-finance's `finance-quantitative-developer`, and the add-in itse
 (VSTO/C#) and any VBA are out of scope.
 
 ## Orient first
-1. Find the Python project the task touches: the `pyproject.toml` (or `setup.cfg`,
+1. Read the project's instructions first: the root `CLAUDE.md` and any brief it points
+   to for Python, for the layout, conventions and the commands the project expects.
+   Then find the Python project the task touches: the `pyproject.toml` (or `setup.cfg`,
    `requirements*.txt`) nearest the code you were pointed at, and the interpreter it
    pins (`.python-version`, `requires-python`, or the CI config). Don't assume a
    layout. Then read the task-relevant code and config before writing: the
