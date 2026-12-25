@@ -1,6 +1,6 @@
 {
   "name": "quant-finance",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Quantitative-finance Python: financial maths conventions, time-series hygiene, backtest validation, quant code review, and analyst agents.",
   "author": {
     "name": "RorySullivan1"
