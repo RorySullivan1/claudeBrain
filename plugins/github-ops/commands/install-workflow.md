@@ -1,8 +1,8 @@
 ---
 description: >-
-  Install one of github-ops' GitHub Actions workflows (delete-merged-branch, linked-issues-on-merge,
-  epic-autoclose) into this repo, on a branch, ready for a PR.
-argument-hint: "[delete-merged-branch|linked-issues-on-merge|epic-autoclose|all] [--pr]"
+  Install one or all of github-ops' GitHub Actions workflows into this repo, on a branch,
+  ready for a PR.
+argument-hint: "[<workflow name>|all] [--pr]"
 disable-model-invocation: true
 ---
 
@@ -19,8 +19,9 @@ The request: $ARGUMENTS
 | `delete-merged-branch` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/delete-merged-branch.yml` | Deletes a merged PR's head branch, keeping protected, ruleset-guarded, fork, moved and stacked-PR branches |
 | `linked-issues-on-merge` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/linked-issues-on-merge.yml` | Closes the issues a merged PR names when it targets a non-default branch |
 | `epic-autoclose` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/epic-autoclose.yml` | Closes an epic when its last sub-issue closes, reopens it when one reopens |
+| `pr-conventions` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-conventions.yml` | Fails a PR whose title isn't `type(scope): subject` or whose body names no issue |
 
-Each installs as `.github/workflows/<name>.yml`. `all` means all three. With no name, show this
+Each installs as `.github/workflows/<name>.yml`. `all` means every row. With no name, show this
 table and ask which, then stop until the user answers. An unknown name: show the table and stop.
 
 ## 2. Check the repo
@@ -70,6 +71,9 @@ setup each file's header asks for:
   `LINKED_ISSUES_TOKEN` secret.
 - `epic-autoclose`: issue events only run the default branch's copy, so it does nothing
   until this PR merges.
+- `pr-conventions`: optional `PR_CONVENTIONS=warn` to report without failing,
+  `PR_TITLE_STYLE=plain` for a repo without Conventional Commits, and `PR_TITLE_TYPES`,
+  `PR_TITLE_MAX`, `PR_BODY_ISSUE`, `PR_BODY_PATTERN` to fit the repo's rules. Add its `title-and-body` check to the branch's required checks to make it blocking.
 
-All three start working only once the file is on the branch the PRs target, so the PR must
+They all start working only once the file is on the branch the PRs target, so the PR must
 merge first.
