@@ -20,6 +20,7 @@ The request: $ARGUMENTS
 | `linked-issues-on-merge` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/linked-issues-on-merge.yml` | Closes the issues a merged PR names when it targets a non-default branch |
 | `epic-autoclose` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/epic-autoclose.yml` | Closes an epic when its last sub-issue closes, reopens it when one reopens |
 | `pr-conventions` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-conventions.yml` | Fails a PR whose title isn't `type(scope): subject` or whose body names no issue |
+| `pr-labeler` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-labeler.yml` | Labels a PR `area:<folder>` for each plugin or package it touches, and `size/XS` to `size/XL` by changed lines |
 
 Each installs as `.github/workflows/<name>.yml`. `all` means every row. With no name, show this
 table and ask which, then stop until the user answers. An unknown name: show the table and stop.
@@ -74,6 +75,9 @@ setup each file's header asks for:
 - `pr-conventions`: optional `PR_CONVENTIONS=warn` to report without failing,
   `PR_TITLE_STYLE=plain` for a repo without Conventional Commits, and `PR_TITLE_TYPES`,
   `PR_TITLE_MAX`, `PR_BODY_ISSUE`, `PR_BODY_PATTERN` to fit the repo's rules. Add its `title-and-body` check to the branch's required checks to make it blocking.
+- `pr-labeler`: set `PR_LABEL_ROOTS` to the repo's area folders (default `plugins packages apps
+  services libs`), and optionally `PR_LABEL_PREFIX` and
+  `PR_SIZE_LIMITS`. PRs from forks are skipped with a warning: their token is read-only.
 
 They all start working only once the file is on the branch the PRs target, so the PR must
 merge first.
