@@ -92,6 +92,9 @@ One or two sentences on the headline change.
   back to `gh`/API and say so.
 - Attach build artifacts (`--attach`/asset upload) when users consume binaries, not source.
 - **Draft first** for anything significant; publish once CI is green and notes are reviewed.
+- To draft on every version tag, install `assets/release-notes.yml` with `assets/release.yml`
+  (`/install-workflow release-notes`). It creates the draft with generated notes grouped by
+  label and never publishes; curate it as above.
 
 ## Watch Out
 1. **The version number is a contract.** A breaking change shipped as a minor/patch

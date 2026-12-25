@@ -9,8 +9,8 @@ claude plugin install github-ops@claudebrain
 
 **Always-on context cost:** ~540 tokens per session (`claude plugin details github-ops@claudebrain`). Skills and agents add more only when they fire.
 
-Some assets must live where GitHub reads them. `skills/github-issues/installs.json` and
-`skills/github-pull-requests/installs.json` map each template to its `.github/` target, and
+Some assets must live where GitHub reads them. The `installs.json` in `skills/github-issues/`,
+`skills/github-pull-requests/` and `skills/github-releases/` map each one to its `.github/` target, and
 asset-forge's integrity guard reports drift between the two.
 
 Some of those are GitHub Actions workflows, each probed offline (against a fake API where it
@@ -25,6 +25,7 @@ calls one). Setup is in each file's header, and `/install-workflow <name>` insta
 | `pr-labeler` | github-pull-requests | Labels a PR by the plugin or package folder it touches (`area:<name>`) and by size (`size/XS` to `size/XL`); creates its labels and removes only its own; skips fork PRs, whose token is read-only |
 | `stale-sweeper` | github-issues | Daily: warns on issues and PRs idle 60 days, closes them as not planned 14 days later unless there's activity; skips epics, sub-issues, assigned, milestoned and draft items; at most 30 changes a run; manual runs are dry runs by default |
 | `dependabot-automerge` | github-pull-requests | With its `dependabot.yml`: weekly Actions updates, and auto-merge for patch updates only, so GitHub merges them once required checks pass; warns and leaves the PR when auto-merge is off or nothing is required |
+| `release-notes` | github-releases | With its `release.yml`: on a pushed version tag, drafts a release (pre-release for `-rc` tags) with generated notes grouped by label; skips a tag that already has a release; never publishes |
 
 `references/gh-api.md` maps every GitHub MCP tool to its `gh api` (REST) call. The skills,
 commands and `github-operator` all use it when the MCP server isn't connected.

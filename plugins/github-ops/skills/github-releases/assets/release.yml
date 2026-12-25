@@ -1,0 +1,20 @@
+# Release-note categories for GitHub's generated notes, installed as .github/release.yml
+# (github-ops' /install-workflow release-notes installs it with its workflow).
+# Each merged PR lands in the first category whose labels it carries; "*" catches the rest.
+# Rename or regroup to match the repo's labels: GitHub reads this file from the default branch.
+changelog:
+  exclude:
+    labels: [skip-changelog, duplicate, invalid, wontfix]
+  categories:
+    - title: Breaking changes
+      labels: [breaking-change]
+    - title: Added
+      labels: [enhancement, feature]
+    - title: Fixed
+      labels: [bug]
+    - title: Documentation
+      labels: [documentation]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Other changes
+      labels: ["*"]
