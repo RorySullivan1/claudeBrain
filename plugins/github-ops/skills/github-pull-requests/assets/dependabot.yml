@@ -1,0 +1,14 @@
+# Dependabot version updates, installed as .github/dependabot.yml (github-ops' /install-workflow
+# dependabot-automerge installs it with its workflow).
+# Starts with GitHub Actions, the one ecosystem every repo with workflows has. Add a block per
+# ecosystem the repo uses (pip, npm, nuget, ...): see the Dependabot options reference.
+# `ci(deps): bump ...` titles pass the pr-conventions workflow's title check.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope

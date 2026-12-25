@@ -1,0 +1,111 @@
+# dependabot-automerge: let Dependabot's patch updates merge themselves once checks pass.
+#
+# Install by copying this file to .github/workflows/dependabot-automerge.yml, and
+# dependabot.yml (beside it in the github-pull-requests skill) to .github/dependabot.yml.
+# On a PR opened by Dependabot, it reads the update type with dependabot/fetch-metadata and,
+# for a patch update, turns on GitHub's auto-merge. It never merges by itself: GitHub merges
+# when the branch's required checks and reviews pass. So it needs, in the repo settings:
+#   - Settings > General > "Allow auto-merge" on (without it the run warns and does nothing);
+#   - a branch protection rule or ruleset on the target branch with required status checks.
+#     With nothing required, GitHub refuses auto-merge ("clean status"), and the run warns
+#     and leaves the PR for a human rather than merging it unchecked.
+# Settings (repository variables, all optional):
+#   DEPENDABOT_AUTOMERGE      patch | minor | off (default patch; minor also takes patches)
+#   DEPENDABOT_MERGE_METHOD   squash | merge | rebase (default squash)
+# Major updates, and updates whose type Dependabot can't tell (some grouped or SHA-pinned
+# updates), are always left for a human.
+# It runs on `pull_request`, not `pull_request_target`, which GitHub now blocks by default in
+# public repos. Dependabot's runs get a read-only token unless `permissions:` raises it, as
+# below. dependabot/fetch-metadata is pinned to the commit of v3.1.0.
+# Probed against a fake API: probes/probe_dependabot_automerge.py in the github-pull-requests skill (github-ops plugin)
+name: dependabot-automerge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the update type
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Turn on auto-merge for an allowed update
+        env:
+          TOKEN: ${{ github.token }}
+          MODE: ${{ vars.DEPENDABOT_AUTOMERGE || 'patch' }}
+          METHOD: ${{ vars.DEPENDABOT_MERGE_METHOD || 'squash' }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+          DEPS: ${{ steps.meta.outputs.dependency-names }}
+          API: ${{ github.api_url }}
+          GRAPHQL: ${{ github.graphql_url }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          NODE_ID: ${{ github.event.pull_request.node_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+
+          E = os.environ
+          MODE, METHOD = E.get("MODE", "patch").strip().lower(), E.get("METHOD", "squash").strip().lower()
+          KIND, DEPS, PR = E.get("UPDATE_TYPE", ""), E.get("DEPS") or "the dependency", E["PR"]
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def call(url, body=None):
+              """(status, json). A transport failure is status 0, never an exception."""
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(url, data=data, method="POST" if data else "GET", headers={
+                  "Authorization": f"Bearer {E['TOKEN']}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return r.status, json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read() or b"{}")
+                  except ValueError:
+                      return e.code, {}
+              except (OSError, ValueError) as e:
+                  return 0, {"message": str(e)}
+
+          if MODE == "off":
+              say("", "DEPENDABOT_AUTOMERGE is off; left for a human."); sys.exit(0)
+          allowed = {"patch": {"version-update:semver-patch"},
+                     "minor": {"version-update:semver-patch", "version-update:semver-minor"}}.get(MODE)
+          if allowed is None:
+              say("error", f"DEPENDABOT_AUTOMERGE must be patch, minor or off, not {MODE!r}. Nothing was changed."); sys.exit(1)
+          if METHOD not in ("squash", "merge", "rebase"):
+              say("error", f"DEPENDABOT_MERGE_METHOD must be squash, merge or rebase, not {METHOD!r}. Nothing was changed."); sys.exit(1)
+          if KIND not in allowed:
+              say("", f"PR #{PR} ({DEPS}) is a {KIND or 'update of unknown type'}; "
+                  f"DEPENDABOT_AUTOMERGE={MODE} leaves it for a human."); sys.exit(0)
+
+          status, repo = call(f"{E['API'].rstrip('/')}/repos/{E['REPO']}")
+          if not 200 <= status < 300:
+              say("error", f"repo lookup -> HTTP {status}: {repo.get('message', repo)}. Auto-merge not enabled."); sys.exit(1)
+          if repo.get("allow_auto_merge") is False:
+              say("warning", "The repo does not allow auto-merge (Settings > General > Allow auto-merge), "
+                  f"so PR #{PR} is left for a human."); sys.exit(0)
+
+          query = ("mutation($id: ID!, $method: PullRequestMergeMethod!) { enablePullRequestAutoMerge("
+                   "input: {pullRequestId: $id, mergeMethod: $method}) { pullRequest { number } } }")
+          status, out = call(E["GRAPHQL"], {"query": query, "variables": {"id": E["NODE_ID"], "method": METHOD.upper()}})
+          errors = out.get("errors") or ([] if 200 <= status < 300 else [{"message": f"HTTP {status}: {out.get('message', out)}"}])
+          if not errors:
+              say("", f"Auto-merge ({METHOD}) is on for PR #{PR} ({DEPS}, {KIND}). "
+                  "GitHub merges it when the required checks pass."); sys.exit(0)
+          text = "; ".join(str(e.get("message", e)) for e in errors)
+          if "clean status" in text.lower():
+              say("warning", f"PR #{PR} has nothing for auto-merge to wait on (no required checks on its base "
+                  "branch?), so it is left for a human rather than merged unchecked."); sys.exit(0)
+          say("error", f"enablePullRequestAutoMerge failed: {text}"); sys.exit(1)
+          PY

@@ -22,8 +22,10 @@ The request: $ARGUMENTS
 | `pr-conventions` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-conventions.yml` | Fails a PR whose title isn't `type(scope): subject` or whose body names no issue |
 | `pr-labeler` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-labeler.yml` | Labels a PR `area:<folder>` for each plugin or package it touches, and `size/XS` to `size/XL` by changed lines |
 | `stale-sweeper` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/stale-sweeper.yml` | Daily: labels and warns on issues and PRs idle 60 days, closes them as not planned 14 days later; never touches epics or sub-issues |
+| `dependabot-automerge` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/dependabot-automerge.yml`, plus `assets/dependabot.yml` beside it, installed as `.github/dependabot.yml` | Weekly Dependabot updates for GitHub Actions, and auto-merge (never a direct merge) for patch updates once required checks pass |
 
-Each installs as `.github/workflows/<name>.yml`. `all` means every row. With no name, show this
+Each installs as `.github/workflows/<name>.yml`, plus any second file its row names, at the
+target the row gives. `all` means every row. With no name, show this
 table and ask which, then stop until the user answers. An unknown name: show the table and stop.
 
 ## 2. Check the repo
@@ -40,8 +42,9 @@ table and ask which, then stop until the user answers. An unknown name: show the
   the workflow files.
 
 ## 3. Copy
-For each workflow, compare the source with the target:
-- **Missing:** `mkdir -p .github/workflows && cp <source> .github/workflows/<name>.yml`.
+For each file (a workflow, and any second file its row names), compare the source with the
+target:
+- **Missing:** `mkdir -p` the target's folder, then `cp <source> <target>`.
 - **Identical** (`cmp -s`): already installed; skip it and say so.
 - **Different:** show `diff -u target source` and ask before overwriting. The target may be
   an older copy or a local edit; don't guess which.
@@ -52,7 +55,7 @@ If nothing changed, stop here and say so.
 - Branch from the up-to-date default branch: `git fetch origin <default>` and
   `git switch -c ci/install-<name> origin/<default>` (`ci/install-github-ops-workflows` for
   more than one). If you're already on a feature branch the user is working on, ask which.
-- Commit only `.github/workflows/<name>.yml`, with the subject
+- Commit only the files step 3 installed, with the subject
   `ci: install <name> workflow` (match the repo's commit style from `git log --oneline -20`)
   and a one-line body saying what it does. Follow the `github-pull-requests` skill for the
   message and trailers.
@@ -83,6 +86,11 @@ setup each file's header asks for:
   `STALE_EXEMPT_LABELS`, `STALE_MAX`, and `STALE_SWEEPER=off` to pause it. Suggest a manual
   run with `dry_run` (Actions > stale-sweeper > Run workflow) once it's merged, to see what
   the first scheduled run would touch. It runs only from the default branch.
+- `dependabot-automerge`: turn on Settings > General > "Allow auto-merge", and require at least
+  one status check on the default branch, or every run warns and merges nothing. Optional
+  `DEPENDABOT_AUTOMERGE=minor|off` and `DEPENDABOT_MERGE_METHOD`. Offer to add the repo's other
+  ecosystems (pip, npm, ...) to `.github/dependabot.yml`; that file is a starting point, and a
+  local edit to it is expected.
 
 They all start working only once the file is on the branch the PRs target, so the PR must
 merge first.

@@ -95,6 +95,10 @@ keeps the default, protected and ruleset-guarded branches, one that moved after 
 one another open PR still uses, and any PR labelled `keep-branch`. Setup is in its header;
 `/install-workflow delete-merged-branch` installs it.
 
+Dependabot PRs can merge themselves: `assets/dependabot-automerge.yml` with `assets/dependabot.yml`
+turns on auto-merge for patch updates only, so GitHub merges them once required checks pass.
+`/install-workflow dependabot-automerge` installs both.
+
 ## Keep the PR reviewable
 - **One idea per PR.** If the diff mixes a refactor with a feature, say so in the body
   or split it. Unrelated drive-by changes are the top reason reviews stall.
