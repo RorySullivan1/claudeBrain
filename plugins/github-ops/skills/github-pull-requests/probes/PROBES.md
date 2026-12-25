@@ -149,5 +149,35 @@ example navigation table of tech-docs' `technical-documentation-drafter` SKILL.m
 **Not covered:** setext (`===`) headings, Unicode slug edge cases, links in reStructuredText
 or AsciiDoc, and a live run.
 
+## `probe_secret_scan.py`: gitleaks over the right commits, offline and live
+
+```
+python3 probe_secret_scan.py          # offline (CI): bash, git, curl, sha256sum, PyYAML
+python3 probe_secret_scan.py --live   # also downloads the pinned gitleaks and scans planted secrets
+```
+
+It checks the shape of `../assets/secret-scan.yml`, then runs its `run:` script on throwaway
+repos. Offline, a stub `gitleaks` is packed into a release-shaped tarball served from a
+`file://` URL, and each case asserts the exit code, the exact `--log-opts` range handed to
+gitleaks, and that a bad download never runs. The planted token for `--live` is built at
+run time, so no secret-shaped string sits in the probe.
+
+| Covers | Cases |
+|---|---|
+| Static: pull_request + push only, pushes gated to the default branch, contents read, checkout SHA-pinned with full history and no persisted token, gitleaks version + SHA-256 in the file, `--redact` | 6 |
+| Ranges: PR `HEAD^1..HEAD^2`, push `before..after`, new branch and force push fall back to the head commit | 4 |
+| Exit codes: a finding fails, a gitleaks crash fails (not read as clean) | 2 |
+| Supply chain: checksum mismatch and failed download never run the binary; an archive without it fails | 3 |
+| Modes: off, unknown | 2 |
+| `--live` only: token added then deleted in the PR fails and is never printed; clean PR passes; an old secret on the base isn't blamed on the PR | 3 |
+
+**Checked against seven deliberate breaks, each turned at least one case red:** no checksum
+check, the PR scanned as one diff instead of its commits, a crash or a finding read as
+clean, no redaction, an unknown mode running, pushes scanned on any branch. First recorded
+run: 20/20 with `--live` (2026-12-25). `actionlint` 1.7.7 is clean.
+
+**Not covered:** a GitHub-hosted run, and gitleaks' own rule quality beyond one planted
+GitHub token.
+
 **Installed-copy drift** is not this probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.

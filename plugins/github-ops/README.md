@@ -27,6 +27,7 @@ calls one). Setup is in each file's header, and `/install-workflow <name>` insta
 | `dependabot-automerge` | github-pull-requests | With its `dependabot.yml`: weekly Actions updates, and auto-merge for patch updates only, so GitHub merges them once required checks pass; warns and leaves the PR when auto-merge is off or nothing is required |
 | `release-notes` | github-releases | With its `release.yml`: on a pushed version tag, drafts a release (pre-release for `-rc` tags) with generated notes grouped by label; skips a tag that already has a release; never publishes |
 | `docs-links` | github-pull-requests | Fails a PR that adds a broken relative link or `#anchor` (GitHub heading slugs, explicit ids) in a changed Markdown file, or breaks one elsewhere by deleting or renaming its target; skips code and external URLs; read-only, so it runs on fork PRs |
+| `secret-scan` | github-pull-requests | Runs gitleaks (pinned release, SHA-256 checked before it runs) over exactly a PR's commits and over pushes to the default branch; fails on a secret and never prints it; read-only, so it runs on fork PRs |
 
 `references/gh-api.md` maps every GitHub MCP tool to its `gh api` (REST) call. The skills,
 commands and `github-operator` all use it when the MCP server isn't connected.
