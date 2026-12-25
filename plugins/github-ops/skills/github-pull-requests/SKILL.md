@@ -70,6 +70,8 @@ A squash merge turns the PR title into the commit subject, so commits follow the
 - **Subject:** imperative, no trailing period, about 50 characters and never past 72. Match
   the repo's style from `git log --oneline -20`: Conventional Commits (`fix(parser): …`) only
   if it already uses them.
+  `assets/pr-conventions.yml` checks a PR's title against these rules and its body for an
+  issue line; `/install-workflow pr-conventions` installs it.
 - **Body** after a blank line, wrapped near 72: why the change was made and what the diff
   can't show. Leave it out when the subject says it all.
 - **One logical change per commit.** Formatting churn goes in its own commit, not in a fix.

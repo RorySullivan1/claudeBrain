@@ -30,5 +30,32 @@ deletes the ref from Actions, and that GitHub's own retargeting of stacked PRs (
 workflow sidesteps by keeping such branches) behaves as documented. The first live run is the
 confirming event; its Actions log prints "Deleted branch `<name>`" or the reason it was kept.
 
+## `probe_pr_conventions.py`: the title and body check, run for real
+
+```
+python3 probe_pr_conventions.py     # needs bash, python3, PyYAML
+```
+
+It pulls the `run:` script out of `../assets/pr-conventions.yml` and runs it under real bash
+and python3 with the env the workflow sets. Each case asserts the exit code and, for a
+failure, the phrase the message must carry and a job-summary entry.
+
+| Covers | Cases |
+|---|---|
+| Triggers: `pull_request` opened, edited, reopened, synchronize, ready_for_review only | 1 |
+| Passes: scope, `!`, no scope, `Part of`, `None`, cross-repo keyword with colon, issue URL in a list item, 72 chars, bot body skip, `off`, body rule off, plain style, body pattern present, warn mode | 14 |
+| Controls that must fail: no type, unknown, uppercase or empty-scope type, no space after the colon, trailing period, 73 chars, custom max and types, empty body, untouched template, keyword only in code, a fence, a comment or mid-sentence, `None of this`, bot title, body pattern missing, plain style with a period, several problems at once | 22 |
+| Misconfiguration fails before checking, naming the variable | 6 |
+
+**Checked against ten deliberate breaks, each turned at least one case red:** no type
+allow-list, no period check, no length check, comments not stripped, fences not stripped,
+keyword matched anywhere in a line, bots skipping the title rule, warn mode failing, an
+unknown mode read as `on`, plain style ignored. First recorded run: 43/43 passed (2026-12-25).
+`actionlint` 1.7.7 is clean on the workflow.
+
+**Not covered:** GitHub itself. Never seen live: the `edited` event re-running the check when
+only the title or body changes, and the check showing on a fork PR. The first PR after
+install is the confirming event.
+
 **Installed-copy drift** is not this probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.
