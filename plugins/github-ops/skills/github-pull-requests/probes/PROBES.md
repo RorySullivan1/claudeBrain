@@ -117,5 +117,37 @@ on a real Dependabot PR, the raised token permissions, and the 'clean status' an
 community report, not documented). The first Dependabot PR after install is the confirming
 event.
 
+## `probe_docs_links.py`: relative links and anchors, run for real
+
+```
+python3 probe_docs_links.py         # needs bash, git, python3, PyYAML
+```
+
+It checks the triggers, permissions and pinned checkout of `../assets/docs-links.yml`, then
+for each case builds a throwaway repo with a base commit, a PR commit and the merge commit
+that `pull_request` checks out (first parent = base). It runs the workflow's `run:` script
+there and asserts the exit code and the **exact (file, line) pairs reported**.
+
+| Covers | Cases |
+|---|---|
+| Static: pull_request + workflow_dispatch, contents read, checkout SHA-pinned with depth 2 and no persisted token | 3 |
+| Passes: a good link, anchors in another file (punctuation slug, `-1` repeat, code span, HTML id), same-file anchor in any case, root-relative path, encoded space and folder link | 8 |
+| Reported: missing file, missing anchor (two files), image + ref definition + HTML href, escaping the repo | 5 |
+| Controls that must not report: inline code and fences, URLs/mailto/placeholders, `#L1` into a code file, old breakage in an unchanged file, ignore glob, off mode | 6 |
+| A PR that deletes or renames a linked file is blamed in the unchanged doc | 2 |
+| Manual run checks every file; warn reports without failing; unknown mode fails | 3 |
+
+**Checked against twelve deliberate breaks, each turned at least one case red:** fences or
+spans not skipped, no `-1` suffix, punctuation kept in slugs, anchors never checked, deletes
+ignored, URLs checked as paths, repo escape allowed, ref definitions ignored, ignore globs
+ignored, warn mode failing, root `/` read relative to the file. First recorded run: 27/27
+passed (2026-12-25). `actionlint` 1.7.7 is clean.
+
+**Also run over this repo** in manual mode: 346 Markdown files, 6 broken links, all in the
+example navigation table of tech-docs' `technical-documentation-drafter` SKILL.md.
+
+**Not covered:** setext (`===`) headings, Unicode slug edge cases, links in reStructuredText
+or AsciiDoc, and a live run.
+
 **Installed-copy drift** is not this probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.

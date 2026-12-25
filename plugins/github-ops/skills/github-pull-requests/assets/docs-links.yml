@@ -1,0 +1,172 @@
+# docs-links: fail a pull request that breaks a relative link or #anchor in Markdown.
+#
+# Install by copying this file to .github/workflows/docs-links.yml.
+# It checks, in every Markdown file the PR adds or changes:
+#   - relative links and images, `[text](path)`, `[id]: path` and HTML href/src, resolve to a
+#     file or folder in the repo (a leading `/` means the repo root, as on GitHub);
+#   - `#anchors`, in the same file or another .md file, match a heading's GitHub slug or an
+#     explicit `id`/`name`.
+# It also checks every Markdown file in the repo for links to files the PR deletes or
+# renames, which is how most links break. Links inside code spans and fences are skipped,
+# and so are absolute URLs: external sites are flaky in CI and out of scope.
+# Run it by hand (Actions > docs-links > Run workflow) to check every Markdown file once.
+# Settings (repository variables, all optional):
+#   DOCS_LINKS            on | warn | off (default on; warn reports without failing)
+#   DOCS_LINKS_IGNORE     space-separated globs of Markdown files to skip, e.g. `vendor/**`
+# It runs on `pull_request`, not `pull_request_target`, which GitHub now blocks by default in
+# public repos, with a read-only token, so it also works on PRs from forks. It reads the PR's
+# files and runs none of them. actions/checkout is pinned to the commit of v7.0.1.
+# Probed offline: probes/probe_docs_links.py in the github-pull-requests skill (github-ops plugin)
+name: docs-links
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check relative links and anchors
+        env:
+          MODE: ${{ vars.DOCS_LINKS || 'on' }}
+          IGNORE: ${{ vars.DOCS_LINKS_IGNORE || '' }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import fnmatch, html, os, re, subprocess, sys, urllib.parse
+          from pathlib import Path
+
+          E = os.environ
+          MODE = E.get("MODE", "on").strip().lower()
+          ROOT = Path.cwd().resolve()
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          if MODE == "off":
+              say("", "DOCS_LINKS is off; nothing checked."); sys.exit(0)
+          if MODE not in ("on", "warn"):
+              say("error", f"DOCS_LINKS must be on, warn or off, not {MODE!r}. Nothing was checked."); sys.exit(1)
+          ignore = E.get("IGNORE", "").split()
+
+          def git(*args):
+              return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+          def is_md(p):
+              return p.lower().endswith((".md", ".markdown")) and not any(fnmatch.fnmatch(p, g) for g in ignore)
+
+          every = [p for p in git("ls-files", "-z").split("\0") if p and is_md(p)]
+          gone = set()
+          if E.get("EVENT") == "pull_request":
+              # The checkout is the PR's merge commit; its first parent is the base.
+              changed = []
+              for line in git("diff", "--name-status", "-M", "HEAD^1", "HEAD").splitlines():
+                  status, *paths = line.split("\t")
+                  if status[0] in "DR":
+                      gone.add(paths[0])
+                  if status[0] in "AMR" and is_md(paths[-1]):
+                      changed.append(paths[-1])
+          else:
+              changed = every
+
+          CODE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.M | re.S)
+          SPAN = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)", re.S)
+          LINK = re.compile(r"!?\[(?:[^\[\]]|\[[^\]]*\])*\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*\)")
+          REFDEF = re.compile(r"^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]*>|\S+)", re.M)
+          ATTR = re.compile(r"<(?:a|img|source)\b[^>]*?\s(?:href|src)\s*=\s*[\"']([^\"']+)[\"']", re.I)
+          HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.+?)[ \t#]*$", re.M)
+          IDS = re.compile(r"<[a-z][^>]*?\s(?:id|name)\s*=\s*[\"']([^\"']+)[\"']", re.I)
+
+          def blank(m):  # keep line numbers: replace with the same count of newlines
+              return re.sub(r"[^\n]", " ", m.group(0))
+
+          def prose(text):
+              return SPAN.sub(blank, CODE.sub(blank, text))
+
+          def slug(text):
+              text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)   # [text](url) -> text
+              text = re.sub(r"<[^>]+>", "", text).replace("`", "")
+              text = html.unescape(text).strip().lower()
+              return re.sub(r"\s", "-", re.sub(r"[^\w\- ]", "", text))
+
+          anchors_cache = {}
+          def anchors(path):
+              if path not in anchors_cache:
+                  try:
+                      text = CODE.sub(blank, path.read_text(encoding="utf-8", errors="replace"))  # spans stay: headings use them
+                  except OSError:
+                      text = ""
+                  seen, out = {}, set()
+                  for h in HEADING.findall(text):
+                      s = slug(h)
+                      n = seen.get(s, 0)
+                      out.add(s if n == 0 else f"{s}-{n}")
+                      seen[s] = n + 1
+                  out |= {i.lower() for i in IDS.findall(text)}
+                  anchors_cache[path] = out
+              return anchors_cache[path]
+
+          def targets(text):
+              for rx in (LINK, REFDEF, ATTR):
+                  for m in rx.finditer(text):
+                      yield text.count("\n", 0, m.start()) + 1, m.group(1).strip("<>")
+
+          def problem(src, target):
+              """Why `target`, written in file `src`, is broken, or None."""
+              if re.match(r"^[a-z][a-z0-9+.-]*:|^//", target, re.I) or target.startswith(("{{", "${", "%")):
+                  return None  # absolute URL, or a template placeholder
+              raw_path, _, anchor = target.partition("#")
+              path = urllib.parse.unquote(raw_path)
+              if path.startswith("/"):
+                  dest = (ROOT / path.lstrip("/")).resolve()
+              elif path:
+                  dest = (ROOT / src).parent.joinpath(path).resolve()
+              else:
+                  dest = (ROOT / src).resolve()
+              if not dest.is_relative_to(ROOT):
+                  return f"`{target}` points outside the repository"
+              if path and not dest.exists():
+                  return f"`{target}`: no such file or folder"
+              if anchor and dest.is_file() and dest.suffix.lower() in (".md", ".markdown"):
+                  if urllib.parse.unquote(anchor).lower() not in anchors(dest):
+                      return f"`{target}`: no heading or id `#{anchor}` in {dest.relative_to(ROOT)}"
+              return None
+
+          found = []
+          for src in sorted(set(every)):
+              try:
+                  text = prose((ROOT / src).read_text(encoding="utf-8", errors="replace"))
+              except OSError:
+                  continue
+              full = src in changed
+              for line, target in targets(text):
+                  if not full:  # unchanged file: only links into what the PR removed
+                      raw = urllib.parse.unquote(target.partition("#")[0])
+                      if not raw or re.match(r"^[a-z][a-z0-9+.-]*:|^//", raw, re.I):
+                          continue
+                      dest = (ROOT / raw.lstrip("/")) if raw.startswith("/") else (ROOT / src).parent / raw
+                      rel = os.path.relpath(os.path.normpath(dest), ROOT)
+                      if rel not in gone:
+                          continue
+                  why = problem(src, target)
+                  if why:
+                      found.append((src, line, why))
+
+          scope = f"{len(changed)} changed Markdown file(s)" if E.get("EVENT") == "pull_request" else f"{len(every)} Markdown file(s)"
+          if not found:
+              say("", f"No broken relative links in {scope}."); sys.exit(0)
+          kind = "error" if MODE == "on" else "warning"
+          for src, line, why in found:
+              print(f"::{kind} file={src},line={line}::Broken link {why}", flush=True)
+          say("", f"{len(found)} broken link(s) in {scope}.")
+          sys.exit(1 if MODE == "on" else 0)
+          PY

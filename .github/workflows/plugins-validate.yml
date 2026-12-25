@@ -64,6 +64,7 @@ jobs:
           python3 plugins/github-ops/skills/github-issues/probes/probe_stale_sweeper.py
           python3 plugins/github-ops/skills/github-pull-requests/probes/probe_dependabot_automerge.py
           python3 plugins/github-ops/skills/github-releases/probes/probe_release_notes.py
+          python3 plugins/github-ops/skills/github-pull-requests/probes/probe_docs_links.py
           python3 plugins/print-pdf/skills/weasyprint-print-html/probes/probe_lint.py
           python3 plugins/print-pdf/skills/factsheet-template/probes/probe_validate.py
           python3 plugins/brand-publishing/skills/branding/probes/probe_contrast.py

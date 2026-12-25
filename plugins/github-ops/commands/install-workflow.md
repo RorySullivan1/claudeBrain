@@ -24,6 +24,7 @@ The request: $ARGUMENTS
 | `stale-sweeper` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/stale-sweeper.yml` | Daily: labels and warns on issues and PRs idle 60 days, closes them as not planned 14 days later; never touches epics or sub-issues |
 | `dependabot-automerge` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/dependabot-automerge.yml`, plus `assets/dependabot.yml` beside it, installed as `.github/dependabot.yml` | Weekly Dependabot updates for GitHub Actions, and auto-merge (never a direct merge) for patch updates once required checks pass |
 | `release-notes` | `${CLAUDE_PLUGIN_ROOT}/skills/github-releases/assets/release-notes.yml`, plus `assets/release.yml` beside it, installed as `.github/release.yml` | On a pushed version tag, drafts a release with GitHub's generated notes grouped by label; never publishes |
+| `docs-links` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/docs-links.yml` | Fails a PR that breaks a relative Markdown link or `#anchor`, in changed files or by deleting or renaming a linked file; skips external URLs |
 
 Each installs as `.github/workflows/<name>.yml`, plus any second file its row names, at the
 target the row gives. `all` means every row. With no name, show this
@@ -96,6 +97,9 @@ setup each file's header asks for:
   tag) and curate the draft before publishing. Offer to adjust `.github/release.yml`'s
   categories to the repo's labels; GitHub reads it from the default branch. Optional
   `RELEASE_NOTES=off` and `RELEASE_TAG_PATTERN`.
+- `docs-links`: optional `DOCS_LINKS=warn` and `DOCS_LINKS_IGNORE` globs. Suggest one manual
+  run (Actions > docs-links > Run workflow) after merge to list links that were already broken;
+  PRs only report the files they touch.
 
 They all start working only once the file is on the branch the PRs target, so the PR must
 merge first.
