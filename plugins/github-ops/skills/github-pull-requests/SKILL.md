@@ -86,6 +86,13 @@ GitHub closes keyword-linked issues only for a PR into the default branch. For r
 and it can delete them if the repo opts in. Without it, close each one by hand with a pointer
 to the PR.
 
+To delete the merged branch, GitHub's own "Automatically delete head branches" setting is the
+simplest route. Where it's off or out of reach, install `assets/delete-merged-branch.yml` as
+`.github/workflows/delete-merged-branch.yml`. It deletes a same-repo head branch on merge and
+keeps the default, protected and ruleset-guarded branches, one that moved after the merge,
+one another open PR still uses, and any PR labelled `keep-branch`. Setup is in its header;
+`/install-workflow delete-merged-branch` installs it.
+
 ## Keep the PR reviewable
 - **One idea per PR.** If the diff mixes a refactor with a feature, say so in the body
   or split it. Unrelated drive-by changes are the top reason reviews stall.

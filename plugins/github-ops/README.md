@@ -13,11 +13,14 @@ Some assets must live where GitHub reads them. `skills/github-issues/installs.js
 `skills/github-pull-requests/installs.json` map each template to its `.github/` target, and
 asset-forge's integrity guard reports drift between the two.
 
-Two of those are GitHub Actions workflows, both probed offline against a fake API:
+Three of those are GitHub Actions workflows, all probed offline against a fake API:
 `epic-autoclose.yml` closes an epic when its last sub-issue closes, and
 `linked-issues-on-merge.yml` closes the issues a merged PR names when the PR targets a
 non-default branch, which GitHub's own keywords skip. Its opt-in `delete` mode deletes
-issues labelled `delete-on-merge` and needs an admin token secret. Setup is in each file's header.
+issues labelled `delete-on-merge` and needs an admin token secret.
+`delete-merged-branch.yml` deletes a merged PR's head branch, keeping protected branches,
+branches another open PR still uses and branches that moved after the merge.
+Setup is in each file's header, and `/install-workflow` installs any of them.
 
 `references/gh-api.md` maps every GitHub MCP tool to its `gh api` (REST) call. The skills,
 commands and `github-operator` all use it when the MCP server isn't connected.
@@ -40,6 +43,7 @@ commands and `github-operator` all use it when the MCP server isn't connected.
 - `/epic` — Plan a body of work WITHOUT writing code and file it on the git remote as an epic with ordered, templated sub-issues that auto-close from their PRs
 - `/issue` — File one templated GitHub issue (task, bug, or feature) on the git remote, optionally as a sub-issue of an epic, with a ready-to-paste closing line
 - `/triage` — Triage the open backlog: `backlog-triager` proposes, you approve rows, `github-operator` applies them. User-invoked only (`disable-model-invocation`)
+- `/install-workflow` — Install one or all of the three workflows above into the current repo: copies the shipped file byte for byte, commits it on a branch, and with `--pr` opens the PR. User-invoked only (`disable-model-invocation`)
 
 ## Evals
 
