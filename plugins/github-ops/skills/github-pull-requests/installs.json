@@ -1,3 +1,4 @@
 {
-  "references/templates/pull_request.md": ".github/pull_request_template.md"
+  "references/templates/pull_request.md": ".github/pull_request_template.md",
+  "assets/delete-merged-branch.yml": ".github/workflows/delete-merged-branch.yml"
 }

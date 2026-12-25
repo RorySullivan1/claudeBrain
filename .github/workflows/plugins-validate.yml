@@ -27,7 +27,7 @@ jobs:
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
       - name: Install probe dependencies
-        # probe_epic_autoclose.py and the canvas agent case parse YAML; the quant agent case's
+        # The workflow probes and the canvas agent case parse YAML; the quant agent case's
         # checks run pytest and ruff over numpy/pandas. Every other probe is stdlib-only.
         run: python3 -m pip install pyyaml pytest numpy pandas ruff
       - name: Validate marketplace
@@ -58,6 +58,7 @@ jobs:
           python3 plugins/github-ops/skills/github-issues/probes/probe_issue_body.py
           python3 plugins/github-ops/skills/github-issues/probes/probe_epic_autoclose.py
           python3 plugins/github-ops/skills/github-issues/probes/probe_linked_issues.py
+          python3 plugins/github-ops/skills/github-pull-requests/probes/probe_delete_branch.py
           python3 plugins/print-pdf/skills/weasyprint-print-html/probes/probe_lint.py
           python3 plugins/print-pdf/skills/factsheet-template/probes/probe_validate.py
           python3 plugins/brand-publishing/skills/branding/probes/probe_contrast.py

@@ -13,11 +13,14 @@ Some assets must live where GitHub reads them. `skills/github-issues/installs.js
 `skills/github-pull-requests/installs.json` map each template to its `.github/` target, and
 asset-forge's integrity guard reports drift between the two.
 
-Two of those are GitHub Actions workflows, both probed offline against a fake API:
+Three of those are GitHub Actions workflows, all probed offline against a fake API:
 `epic-autoclose.yml` closes an epic when its last sub-issue closes, and
 `linked-issues-on-merge.yml` closes the issues a merged PR names when the PR targets a
 non-default branch, which GitHub's own keywords skip. Its opt-in `delete` mode deletes
-issues labelled `delete-on-merge` and needs an admin token secret. Setup is in each file's header.
+issues labelled `delete-on-merge` and needs an admin token secret.
+`delete-merged-branch.yml` deletes a merged PR's head branch, keeping protected branches,
+branches another open PR still uses and branches that moved after the merge.
+Setup is in each file's header.
 
 `references/gh-api.md` maps every GitHub MCP tool to its `gh api` (REST) call. The skills,
 commands and `github-operator` all use it when the MCP server isn't connected.
