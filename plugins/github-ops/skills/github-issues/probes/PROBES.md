@@ -104,6 +104,33 @@ cap; close reason `completed`; listing not paged. First recorded run: 36/36 pass
 `sort=updated` ordering on the real list endpoint, and whether `state_reason` sticks on a PR
 closed through the issues endpoint. Run it by hand with `dry_run` first.
 
+## `probe_issue_triage.py`: queue label and first-time welcome, run for real
+
+```
+python3 probe_issue_triage.py       # needs bash, python3, PyYAML
+```
+
+It pulls the `run:` script out of `../assets/issue-triage.yml` and runs it against a local
+server that fakes the author-history list, label create, label add and comment endpoints.
+Each case fires one `issues: opened` event and asserts the exit code and the **exact list of
+writes**.
+
+| Covers | Cases |
+|---|---|
+| Static: `issues: opened` only, `issues: write` only | 1 |
+| Writes: first-time author (by history, and by association), returning author, template-labelled issue, owner, collaborator, label already defined, label-only mode, custom label | 9 |
+| Controls that must not write: returning author with labels, bot by type, bot by `[bot]` suffix, off mode | 4 |
+| Welcome text: marker + @mention, custom text with `{author}` | 2 |
+| Misconfiguration fails before any write | 2 |
+| Faults fail loudly and stop before the next write: history 500, create 403, label 500, comment 500, transport failure | 5 |
+
+**Checked against eight deliberate breaks, each turned at least one case red:** members
+welcomed, returning authors welcomed, labelled issues relabelled, bots not skipped,
+label-only commenting, a duplicate-label 422 treated as fatal, a failed history lookup
+ignored, no marker. First recorded run: 23/23 passed (2026-12-25). `actionlint` 1.7.7 is clean.
+
+**Not covered:** a live `issues` event, which only fires from the default branch's copy.
+
 **Installed-copy drift** is not either workflow probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.
 

@@ -26,10 +26,11 @@ The request: $ARGUMENTS
 | `release-notes` | `${CLAUDE_PLUGIN_ROOT}/skills/github-releases/assets/release-notes.yml`, plus `assets/release.yml` beside it, installed as `.github/release.yml` | On a pushed version tag, drafts a release with GitHub's generated notes grouped by label; never publishes |
 | `docs-links` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/docs-links.yml` | Fails a PR that breaks a relative Markdown link or `#anchor`, in changed files or by deleting or renaming a linked file; skips external URLs |
 | `secret-scan` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/secret-scan.yml` | Runs a pinned, checksum-verified gitleaks over a PR's commits (and pushes to the default branch); fails on a secret, redacted in the log |
+| `issue-triage` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/issue-triage.yml` | Labels each new unlabelled issue `needs-triage` and welcomes a first-time author once; skips bots |
 
 Each installs as `.github/workflows/<name>.yml`, plus any second file its row names, at the
-target the row gives. `all` means every row. With no name, show this
-table and ask which, then stop until the user answers. An unknown name: show the table and stop.
+target the row gives. `all` means every row. With no name, show this table and ask which,
+then stop until the user answers. An unknown name: show the table and stop.
 
 ## 2. Check the repo
 - `git rev-parse --show-toplevel` and `git remote get-url origin` give the root and
@@ -81,10 +82,11 @@ setup each file's header asks for:
   until this PR merges.
 - `pr-conventions`: optional `PR_CONVENTIONS=warn` to report without failing,
   `PR_TITLE_STYLE=plain` for a repo without Conventional Commits, and `PR_TITLE_TYPES`,
-  `PR_TITLE_MAX`, `PR_BODY_ISSUE`, `PR_BODY_PATTERN` to fit the repo's rules. Add its `title-and-body` check to the branch's required checks to make it blocking.
-- `pr-labeler`: set `PR_LABEL_ROOTS` to the repo's area folders (default `plugins packages apps
-  services libs`), and optionally `PR_LABEL_PREFIX` and
-  `PR_SIZE_LIMITS`. PRs from forks are skipped with a warning: their token is read-only.
+  `PR_TITLE_MAX`, `PR_BODY_ISSUE`, `PR_BODY_PATTERN` to fit the repo's rules. Add its
+  `title-and-body` check to the branch's required checks to make it blocking.
+- `pr-labeler`: set `PR_LABEL_ROOTS` to the repo's area folders (default `plugins packages
+  apps services libs`), and optionally `PR_LABEL_PREFIX` and `PR_SIZE_LIMITS`. PRs from forks
+  are skipped with a warning: their token is read-only.
 - `stale-sweeper`: optional `STALE_DAYS`, `STALE_CLOSE_DAYS`, `STALE_LABEL`,
   `STALE_EXEMPT_LABELS`, `STALE_MAX`, and `STALE_SWEEPER=off` to pause it. Suggest a manual
   run with `dry_run` (Actions > stale-sweeper > Run workflow) once it's merged, to see what
@@ -96,7 +98,7 @@ setup each file's header asks for:
   local edit to it is expected.
 - `release-notes`: nothing to set up. Push a `v1.2.3` tag (or run it by hand for an existing
   tag) and curate the draft before publishing. Offer to adjust `.github/release.yml`'s
-  categories to the repo's labels; GitHub reads it from the default branch. Optional
+  categories to the repo's labels, and keep it on the default branch. Optional
   `RELEASE_NOTES=off` and `RELEASE_TAG_PATTERN`.
 - `docs-links`: optional `DOCS_LINKS=warn` and `DOCS_LINKS_IGNORE` globs. Suggest one manual
   run (Actions > docs-links > Run workflow) after merge to list links that were already broken;
@@ -104,6 +106,9 @@ setup each file's header asks for:
 - `secret-scan`: nothing required. Point out GitHub's own secret scanning and push protection
   (Settings > Code security) as the first line. False positives go in `.gitleaks.toml` or
   `.gitleaksignore` at the repo root. Optional `SECRET_SCAN=off`.
+- `issue-triage`: optional `ISSUE_TRIAGE=label-only` (no comments), `ISSUE_TRIAGE_LABEL`,
+  and `ISSUE_TRIAGE_WELCOME` (`{author}` becomes @login). Issue events run only the default
+  branch's copy, so it does nothing until this PR merges.
 
 They all start working only once the file is on the branch the PRs target, so the PR must
 merge first.

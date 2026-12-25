@@ -1,0 +1,118 @@
+# issue-triage: queue each new unlabelled issue for triage and welcome a first-time author.
+#
+# Install by copying this file to .github/workflows/issue-triage.yml.
+# When an issue is opened:
+#   - with no labels, it gets `needs-triage` (created on first use), so it shows up in
+#     github-ops' /triage and in a `label:needs-triage` search. An issue its template or its
+#     author already labelled is left as it is;
+#   - if its author has never opened an issue or PR here before and isn't an owner, member
+#     or collaborator, it also gets one welcome comment saying what happens next.
+# Bots are skipped. Take the label off once the issue is triaged.
+# Settings (repository variables, all optional):
+#   ISSUE_TRIAGE          on | label-only | off (default on; label-only never comments)
+#   ISSUE_TRIAGE_LABEL    the queue label (default needs-triage)
+#   ISSUE_TRIAGE_WELCOME  the welcome text; `{author}` becomes @login
+# `issues` events run only the default branch's copy of this file, so it does nothing until
+# it is merged there. Issues opened by the built-in token (another workflow) trigger nothing.
+# Probed against a fake API: probes/probe_issue_triage.py in the github-issues skill (github-ops plugin)
+name: issue-triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label and welcome
+        env:
+          TOKEN: ${{ github.token }}
+          MODE: ${{ vars.ISSUE_TRIAGE || 'on' }}
+          LABEL: ${{ vars.ISSUE_TRIAGE_LABEL || 'needs-triage' }}
+          WELCOME: ${{ vars.ISSUE_TRIAGE_WELCOME || '' }}
+          API: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          AUTHOR_TYPE: ${{ github.event.issue.user.type }}
+          ASSOCIATION: ${{ github.event.issue.author_association }}
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
+
+          E = os.environ
+          API, REPO, N = E["API"].rstrip("/"), E["REPO"], E["NUMBER"]
+          MODE = E.get("MODE", "on").strip().lower()
+          AUTHOR = E.get("AUTHOR", "")
+          MARK = "<!-- issue-triage -->"
+          DEFAULT = ("Thanks for opening your first issue here, {author}! A maintainer will read it "
+                     "and sort it. If it's a bug, the steps to reproduce it, what you expected and "
+                     "what happened instead help most.")
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def call(method, path, body=None):
+              """(status, json). A transport failure is status 0, never an exception."""
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(f"{API}/{path}", data=data, method=method, headers={
+                  "Authorization": f"Bearer {E['TOKEN']}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return r.status, json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read() or b"{}")
+                  except ValueError:
+                      return e.code, {}
+              except (OSError, ValueError) as e:
+                  return 0, {"message": str(e)}
+
+          def need(method, path, what, body=None, ok=()):
+              status, out = call(method, path, body)
+              if not (200 <= status < 300 or status in ok):
+                  msg = out.get("message", out) if isinstance(out, dict) else out
+                  say("error", f"{what}: {method} {path} -> HTTP {status}: {msg}")
+                  sys.exit(1)
+              return out
+
+          if MODE == "off":
+              say("", "ISSUE_TRIAGE is off; nothing done."); sys.exit(0)
+          if MODE not in ("on", "label-only"):
+              say("error", f"ISSUE_TRIAGE must be on, label-only or off, not {MODE!r}. Nothing was changed."); sys.exit(1)
+          label = E.get("LABEL", "").strip()
+          if not label:
+              say("error", "ISSUE_TRIAGE_LABEL is empty. Nothing was changed."); sys.exit(1)
+          if E.get("AUTHOR_TYPE") == "Bot" or AUTHOR.endswith("[bot]"):
+              say("", f"#{N} was opened by a bot ({AUTHOR}); skipped."); sys.exit(0)
+          try:
+              labels = json.loads(E.get("LABELS") or "[]") or []
+          except ValueError:
+              labels = []
+
+          # Decide everything before writing anything.
+          welcome = False
+          if MODE == "on" and E.get("ASSOCIATION") not in ("OWNER", "MEMBER", "COLLABORATOR"):
+              q = urllib.parse.quote(AUTHOR, safe="")
+              earlier = need("GET", f"repos/{REPO}/issues?creator={q}&state=all&per_page=2", "author history")
+              welcome = not any(str(i.get("number")) != N for i in earlier)
+
+          done = []
+          if not labels:
+              need("POST", f"repos/{REPO}/labels", "create label",
+                   {"name": label, "color": "fbca04", "description": "Waiting for a maintainer to triage"}, ok=(422,))
+              need("POST", f"repos/{REPO}/issues/{N}/labels", "add label", {"labels": [label]})
+              done.append(f"labelled `{label}`")
+          if welcome:
+              text = (E.get("WELCOME") or DEFAULT).replace("{author}", f"@{AUTHOR}")
+              need("POST", f"repos/{REPO}/issues/{N}/comments", "welcome comment", {"body": f"{MARK}\n{text}"})
+              done.append(f"welcomed @{AUTHOR}")
+          say("", f"#{N}: {', '.join(done) or 'nothing to do (already labelled, returning author)'}.")
+          PY

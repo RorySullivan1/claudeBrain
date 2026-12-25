@@ -74,6 +74,8 @@ A feature framed as a problem invites better solutions than one framed as a dema
   rather than letting it rot.
 - **A whole backlog** goes to the read-only `backlog-triager` agent (`/triage`): it returns a
   table of proposals to approve, and `github-operator` applies the approved rows.
+- **New issues:** `assets/issue-triage.yml` labels each unlabelled one `needs-triage`, so it
+  reaches `/triage`, and welcomes a first-time author once. `/install-workflow issue-triage`.
 - **Stale items:** `assets/stale-sweeper.yml` warns on issues and PRs idle 60 days and closes
   them as not planned 14 days later, skipping epics, sub-issues and assigned work.
   `/install-workflow stale-sweeper` installs it.

@@ -5,5 +5,6 @@
   "references/templates/task.md": ".github/ISSUE_TEMPLATE/task.md",
   "references/templates/bug.md": ".github/ISSUE_TEMPLATE/bug.md",
   "references/templates/feature.md": ".github/ISSUE_TEMPLATE/feature.md",
-  "assets/stale-sweeper.yml": ".github/workflows/stale-sweeper.yml"
+  "assets/stale-sweeper.yml": ".github/workflows/stale-sweeper.yml",
+  "assets/issue-triage.yml": ".github/workflows/issue-triage.yml"
 }
