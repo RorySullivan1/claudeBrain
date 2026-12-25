@@ -98,6 +98,8 @@ one another open PR still uses, and any PR labelled `keep-branch`. Setup is in i
 ## Keep the PR reviewable
 - **One idea per PR.** If the diff mixes a refactor with a feature, say so in the body
   or split it. Unrelated drive-by changes are the top reason reviews stall.
+  `assets/pr-labeler.yml` labels each PR by the areas it touches and by size, so a PR that
+  spans many areas or lands at `size/XL` shows it; `/install-workflow pr-labeler` installs it.
 - **Flag the size.** A large diff with a one-line body is a red flag; a large *necessary*
   diff with a reading guide ("start in `client.py`, the rest is generated") is fine.
 - **Draft when the work invites early feedback** or CI is still red; mark **ready for

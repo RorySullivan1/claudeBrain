@@ -57,5 +57,35 @@ unknown mode read as `on`, plain style ignored. First recorded run: 43/43 passed
 only the title or body changes, and the check showing on a fork PR. The first PR after
 install is the confirming event.
 
+## `probe_pr_labeler.py`: area and size labels, run for real
+
+```
+python3 probe_pr_labeler.py         # needs bash, python3, PyYAML
+```
+
+It pulls the `run:` script out of `../assets/pr-labeler.yml` and runs it against a local
+server that fakes the PR's file list (paged), its labels and the repo's label create call.
+Each case asserts the exit code and the **exact label set** the PR ends with.
+
+| Covers | Cases |
+|---|---|
+| Triggers: `pull_request` opened, reopened, synchronize only | 1 |
+| Areas: one plugin, two plugins, root files only, a file directly in a root, nested roots, a rename across plugins, custom roots and prefix | 7 |
+| Sizes: 9/10 lines (XS/S), 50, 200, 800, custom limits | 6 |
+| Updates: size swapped, stale area removed, unmanaged labels kept, no writes when nothing changes, labels already defined | 5 |
+| Controls that must not label: fork, deleted fork, `off` mode | 3 |
+| 230 files paged, not truncated at 100 | 1 |
+| Misconfiguration fails before any write: mode, limits (count, order, non-numeric), prefix (empty, `size/`) | 6 |
+| Faults fail loudly and label nothing: file list 500, label list 500, create 403, transport failure | 4 |
+
+**Checked against eleven deliberate breaks, each turned at least one case red:** no fork
+check, no pagination, renames ignored, a file directly in a root counted, size off by one,
+stale labels kept, unmanaged labels removed, existing labels re-added, a duplicate-label 422
+treated as fatal, a failed lookup ignored, limits unchecked. First recorded run: 33/33 passed
+(2026-12-25). `actionlint` 1.7.7 is clean on the workflow.
+
+**Not covered:** GitHub itself. Never seen live: the label calls from Actions with
+`pull-requests: write`, and the `additions`/`deletions` fields on a `synchronize` payload.
+
 **Installed-copy drift** is not this probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.

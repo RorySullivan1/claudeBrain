@@ -1,5 +1,6 @@
 {
   "references/templates/pull_request.md": ".github/pull_request_template.md",
   "assets/delete-merged-branch.yml": ".github/workflows/delete-merged-branch.yml",
-  "assets/pr-conventions.yml": ".github/workflows/pr-conventions.yml"
+  "assets/pr-conventions.yml": ".github/workflows/pr-conventions.yml",
+  "assets/pr-labeler.yml": ".github/workflows/pr-labeler.yml"
 }
