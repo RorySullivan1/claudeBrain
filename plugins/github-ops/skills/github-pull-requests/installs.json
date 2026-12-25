@@ -4,5 +4,6 @@
   "assets/pr-conventions.yml": ".github/workflows/pr-conventions.yml",
   "assets/pr-labeler.yml": ".github/workflows/pr-labeler.yml",
   "assets/dependabot-automerge.yml": ".github/workflows/dependabot-automerge.yml",
-  "assets/dependabot.yml": ".github/dependabot.yml"
+  "assets/dependabot.yml": ".github/dependabot.yml",
+  "assets/docs-links.yml": ".github/workflows/docs-links.yml"
 }

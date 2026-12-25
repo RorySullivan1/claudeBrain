@@ -99,6 +99,9 @@ Dependabot PRs can merge themselves: `assets/dependabot-automerge.yml` with `ass
 turns on auto-merge for patch updates only, so GitHub merges them once required checks pass.
 `/install-workflow dependabot-automerge` installs both.
 
+`assets/docs-links.yml` fails a PR that breaks a relative Markdown link or anchor, including
+one in an untouched doc whose target the PR deletes; `/install-workflow docs-links` installs it.
+
 ## Keep the PR reviewable
 - **One idea per PR.** If the diff mixes a refactor with a feature, say so in the body
   or split it. Unrelated drive-by changes are the top reason reviews stall.
