@@ -71,6 +71,39 @@ workflow. Manually linked issues (the PR's Development sidebar) are not read, on
 the body. The first live run is the confirming event; its
 Actions log prints one "Closed #N." or "Deleted #N." line per issue.
 
+## `probe_stale_sweeper.py`: warn, close and exemptions, run for real
+
+```
+python3 probe_stale_sweeper.py      # needs bash, python3, PyYAML
+```
+
+It pulls the `run:` script out of `../assets/stale-sweeper.yml` and runs it against a local
+server that fakes the open-issue list (label filter, oldest-updated first, paged), comment
+lists, and the label, comment and close writes. The clock is pinned with `NOW`. Each case
+asserts the exit code and the **exact list of writes**.
+
+| Covers | Cases |
+|---|---|
+| Triggers: schedule and workflow_dispatch (dry run by default), one run at a time | 1 |
+| Warn: an idle issue, an idle PR; the label created once for several | 3 |
+| Close as not planned after the window; wait inside it | 2 |
+| Unstale: a comment after the warning, an edit, a hand-added label, a human pasting the marker, an item that became exempt | 5 |
+| Controls that must not write: 59 days idle, epic by title, epic by label, sub-issues, sub-issue, assigned, milestoned, draft PR, locked, exempt label, custom exempt label, off mode | 12 |
+| Settings: custom label and windows, dry run, STALE_MAX cap | 3 |
+| 150 items over two pages: idle ones warned, the listing stops at the first fresh one | 1 |
+| Misconfiguration fails before any write | 4 |
+| Faults fail loudly: list and comment reads before any write, a 403 label write with no comment after it, a failed close, transport failure | 5 |
+
+**Checked against thirteen deliberate breaks, each turned at least one case red:** epic
+title, sub-issues, parents, assignees, drafts or exempt labels ignored; activity after the
+warning ignored; anyone's marker counted as the warning; closing early; dry run writing; no
+cap; close reason `completed`; listing not paged. First recorded run: 36/36 passed
+(2026-12-25). `actionlint` 1.7.7 is clean on the workflow.
+
+**Not covered:** GitHub itself. Never seen live: a scheduled run, the `labels=` filter and
+`sort=updated` ordering on the real list endpoint, and whether `state_reason` sticks on a PR
+closed through the issues endpoint. Run it by hand with `dry_run` first.
+
 **Installed-copy drift** is not either workflow probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.
 
