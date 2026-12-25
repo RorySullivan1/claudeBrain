@@ -87,5 +87,35 @@ treated as fatal, a failed lookup ignored, limits unchecked. First recorded run:
 **Not covered:** GitHub itself. Never seen live: the label calls from Actions with
 `pull-requests: write`, and the `additions`/`deletions` fields on a `synchronize` payload.
 
+## `probe_dependabot_automerge.py`: patch-only auto-merge, run for real
+
+```
+python3 probe_dependabot_automerge.py   # needs bash, python3, PyYAML
+```
+
+It checks the shape of `../assets/dependabot-automerge.yml` and `../assets/dependabot.yml`
+from the files, then runs the workflow's own `run:` script against a local server that fakes
+the repo lookup and the GraphQL endpoint. Each case asserts the exit code and the **exact
+list of `enablePullRequestAutoMerge` calls**.
+
+| Covers | Cases |
+|---|---|
+| Static: pull_request only, job gated on `dependabot[bot]`, every action SHA-pinned, write permissions exactly, dependabot.yml shape | 5 |
+| Turns auto-merge on: patch, patch and minor in minor mode, rebase method, setting absent from the payload | 5 |
+| Leaves the PR for a human: minor in patch mode, major (both modes), unknown type, off, auto-merge disallowed, nothing required (clean status) | 7 |
+| Misconfiguration fails before any call: mode, method | 2 |
+| Faults fail loudly: repo lookup 500, a GraphQL error other than clean status, GraphQL HTTP 502, transport failure | 4 |
+
+**Checked against nine deliberate breaks, each turned at least one case red:** minor allowed
+in patch mode, the auto-merge setting ignored, clean status fatal, every GraphQL error
+tolerated, a GraphQL HTTP error read as success, the method not upper-cased, any actor
+allowed, the action pinned to a tag, an unknown type treated as patch. First recorded run:
+23/23 passed (2026-12-25). `actionlint` 1.7.7 is clean on the workflow.
+
+**Not covered:** GitHub and Dependabot themselves. Never seen live: fetch-metadata's outputs
+on a real Dependabot PR, the raised token permissions, and the 'clean status' answer (a
+community report, not documented). The first Dependabot PR after install is the confirming
+event.
+
 **Installed-copy drift** is not this probe's job. `../installs.json` declares the install
 target, and the `asset_integrity` hook compares the two on every `git commit`/`push`.

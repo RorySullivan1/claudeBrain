@@ -24,6 +24,7 @@ calls one). Setup is in each file's header, and `/install-workflow <name>` insta
 | `pr-conventions` | github-pull-requests | Fails a PR whose title isn't a Conventional Commits subject or whose body names no issue; writes nothing, so it works on fork PRs |
 | `pr-labeler` | github-pull-requests | Labels a PR by the plugin or package folder it touches (`area:<name>`) and by size (`size/XS` to `size/XL`); creates its labels and removes only its own; skips fork PRs, whose token is read-only |
 | `stale-sweeper` | github-issues | Daily: warns on issues and PRs idle 60 days, closes them as not planned 14 days later unless there's activity; skips epics, sub-issues, assigned, milestoned and draft items; at most 30 changes a run; manual runs are dry runs by default |
+| `dependabot-automerge` | github-pull-requests | With its `dependabot.yml`: weekly Actions updates, and auto-merge for patch updates only, so GitHub merges them once required checks pass; warns and leaves the PR when auto-merge is off or nothing is required |
 
 `references/gh-api.md` maps every GitHub MCP tool to its `gh api` (REST) call. The skills,
 commands and `github-operator` all use it when the MCP server isn't connected.
