@@ -1,6 +1,6 @@
 {
   "name": "github-ops",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic, /issue and /triage, an operator agent, and read-only triage and release-readiness agents.",
   "author": {
     "name": "RorySullivan1"

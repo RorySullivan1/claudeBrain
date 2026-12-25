@@ -23,6 +23,7 @@ The request: $ARGUMENTS
 | `pr-labeler` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-labeler.yml` | Labels a PR `area:<folder>` for each plugin or package it touches, and `size/XS` to `size/XL` by changed lines |
 | `stale-sweeper` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/stale-sweeper.yml` | Daily: labels and warns on issues and PRs idle 60 days, closes them as not planned 14 days later; never touches epics or sub-issues |
 | `dependabot-automerge` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/dependabot-automerge.yml`, plus `assets/dependabot.yml` beside it, installed as `.github/dependabot.yml` | Weekly Dependabot updates for GitHub Actions, and auto-merge (never a direct merge) for patch updates once required checks pass |
+| `release-notes` | `${CLAUDE_PLUGIN_ROOT}/skills/github-releases/assets/release-notes.yml`, plus `assets/release.yml` beside it, installed as `.github/release.yml` | On a pushed version tag, drafts a release with GitHub's generated notes grouped by label; never publishes |
 
 Each installs as `.github/workflows/<name>.yml`, plus any second file its row names, at the
 target the row gives. `all` means every row. With no name, show this
@@ -91,6 +92,10 @@ setup each file's header asks for:
   `DEPENDABOT_AUTOMERGE=minor|off` and `DEPENDABOT_MERGE_METHOD`. Offer to add the repo's other
   ecosystems (pip, npm, ...) to `.github/dependabot.yml`; that file is a starting point, and a
   local edit to it is expected.
+- `release-notes`: nothing to set up. Push a `v1.2.3` tag (or run it by hand for an existing
+  tag) and curate the draft before publishing. Offer to adjust `.github/release.yml`'s
+  categories to the repo's labels; GitHub reads it from the default branch. Optional
+  `RELEASE_NOTES=off` and `RELEASE_TAG_PATTERN`.
 
 They all start working only once the file is on the branch the PRs target, so the PR must
 merge first.
