@@ -23,6 +23,7 @@ calls one). Setup is in each file's header, and `/install-workflow <name>` insta
 | `delete-merged-branch` | github-pull-requests | Deletes a merged PR's head branch, keeping protected branches, branches another open PR still uses and branches that moved after the merge |
 | `pr-conventions` | github-pull-requests | Fails a PR whose title isn't a Conventional Commits subject or whose body names no issue; writes nothing, so it works on fork PRs |
 | `pr-labeler` | github-pull-requests | Labels a PR by the plugin or package folder it touches (`area:<name>`) and by size (`size/XS` to `size/XL`); creates its labels and removes only its own; skips fork PRs, whose token is read-only |
+| `stale-sweeper` | github-issues | Daily: warns on issues and PRs idle 60 days, closes them as not planned 14 days later unless there's activity; skips epics, sub-issues, assigned, milestoned and draft items; at most 30 changes a run; manual runs are dry runs by default |
 
 `references/gh-api.md` maps every GitHub MCP tool to its `gh api` (REST) call. The skills,
 commands and `github-operator` all use it when the MCP server isn't connected.

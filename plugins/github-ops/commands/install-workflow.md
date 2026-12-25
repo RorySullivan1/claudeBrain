@@ -21,6 +21,7 @@ The request: $ARGUMENTS
 | `epic-autoclose` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/epic-autoclose.yml` | Closes an epic when its last sub-issue closes, reopens it when one reopens |
 | `pr-conventions` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-conventions.yml` | Fails a PR whose title isn't `type(scope): subject` or whose body names no issue |
 | `pr-labeler` | `${CLAUDE_PLUGIN_ROOT}/skills/github-pull-requests/assets/pr-labeler.yml` | Labels a PR `area:<folder>` for each plugin or package it touches, and `size/XS` to `size/XL` by changed lines |
+| `stale-sweeper` | `${CLAUDE_PLUGIN_ROOT}/skills/github-issues/assets/stale-sweeper.yml` | Daily: labels and warns on issues and PRs idle 60 days, closes them as not planned 14 days later; never touches epics or sub-issues |
 
 Each installs as `.github/workflows/<name>.yml`. `all` means every row. With no name, show this
 table and ask which, then stop until the user answers. An unknown name: show the table and stop.
@@ -78,6 +79,10 @@ setup each file's header asks for:
 - `pr-labeler`: set `PR_LABEL_ROOTS` to the repo's area folders (default `plugins packages apps
   services libs`), and optionally `PR_LABEL_PREFIX` and
   `PR_SIZE_LIMITS`. PRs from forks are skipped with a warning: their token is read-only.
+- `stale-sweeper`: optional `STALE_DAYS`, `STALE_CLOSE_DAYS`, `STALE_LABEL`,
+  `STALE_EXEMPT_LABELS`, `STALE_MAX`, and `STALE_SWEEPER=off` to pause it. Suggest a manual
+  run with `dry_run` (Actions > stale-sweeper > Run workflow) once it's merged, to see what
+  the first scheduled run would touch. It runs only from the default branch.
 
 They all start working only once the file is on the branch the PRs target, so the PR must
 merge first.
