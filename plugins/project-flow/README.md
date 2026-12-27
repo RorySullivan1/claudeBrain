@@ -32,7 +32,7 @@ automatically.
 
 - `project-flow:goal-auditor` (model: `haiku`) — Checks a finished change against its contract (a GitHub issue's Acceptance list, or the goals and acceptance in .meta/version), with evidence for each, and returns PASS or FAIL with the gaps
 - `project-flow:scope-reviewer` (model: `haiku`) — Read-only scope check before planning: rules each part of a proposal, issue or epic draft In scope, Defer or Out against CLAUDE.md, planned features and open epics, citing the line each verdict rests on
-- `project-flow:software-architect` (model: `haiku`) — Designs a project's structure to fit its objective: module boundaries, layering, where each kind of file lives, naming and file conventions
+- `project-flow:software-architect` (model: `haiku`) — Designs a project's structure to fit its objective: module boundaries, layering, where each kind of file lives, naming and file conventions; writes the implementation plan before a hard redesign
 - `project-flow:status-reporter` (model: `haiku`) — Read-only project status: Shipped, In flight, At risk and Next from planned features, .meta/version, epics with sub-issue progress, open PRs and their checks; reports from local files when GitHub is out of reach
 
 ## Commands
@@ -44,7 +44,7 @@ automatically.
 
 ## Workflows (prose, run by name)
 
-- `workflows/advance-issue.md` (the issue-driven build loop; `scripts/pick_next.py` picks the next sub-issue)
+- `workflows/advance-issue.md` (the issue-driven build loop; `scripts/pick_next.py` picks the next sub-issue; a hard redesign gets a plan from `software-architect` before the build)
 - `workflows/establish-verification.md`
 - `workflows/init-project.md` (run by `/init-project`)
 - `workflows/ship-version.md`
