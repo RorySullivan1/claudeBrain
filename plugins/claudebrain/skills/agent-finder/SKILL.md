@@ -89,9 +89,12 @@ read. The delegation prompt is the entire brief, so make it crisp:
 - **Return contract** — what to hand back: a summary, the failing tests with messages,
   the diff — *not* a raw dump. This is the whole point of isolating the work.
 - **Model/thoroughness** — set only when it matters (cheap Haiku/Explore for search,
-  stronger model for hard reasoning). A stronger model for one run is a one-off override, not
-  a change to the agent. Give it the whole job: a strong planner handing off to a cheaper
-  builder cost more than the strong model working alone (estimated from tokens, one bench).
+  Opus for open-ended tuning: an optimiser, a solver, or code that must run as fast as it
+  can, where the result can always be better). In our benches Opus led there, and Sonnet's
+  builds were as accurate wherever the task had a right answer. A stronger model for one run
+  is a one-off override, not a change to the agent. Give it the whole job: a strong planner
+  handing off to a cheaper builder cost more than the strong model working alone (estimated
+  from tokens, one bench).
 
 To invoke: name the agent in the delegation ("Use the quant-researcher subagent to…"),
 @-mention it (`@agent-<name>`) to force that exact agent, or spawn the Agent tool with

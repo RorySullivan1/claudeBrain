@@ -54,11 +54,19 @@ the sub-issue.
    2. Save the reply whole to a file the executor can read, and keep that file out of the commit.
    3. Give the executor the issue and the plan's path. The issue wins wherever the two differ.
 
-   Any other issue goes straight to the executor. Both agents stay on their own models. Run the
-   executor on Opus for this one issue only when the result must be as fast as it can be, and
-   skip the plan then. In the bench behind this rule (December 2026, Python only, 2 to 3 builds
-   each), every build gave correct answers, and Sonnet met 16 of 16 speed targets from a Haiku
-   plan, 17 of 24 without one; Opus alone met 23 of 24.
+   In the bench behind this rule (December 2026, Python only, 2 to 3 builds each), every build
+   gave correct answers, and Sonnet met 16 of 16 speed targets from a Haiku plan, 17 of 24
+   without one. Any other issue goes straight to the executor.
+
+   **Open-ended tuning: Opus for this one issue.** The issue is one when the result can always be
+   better and no fixed target ends it: an optimiser or solver, parameter tuning, or code that
+   must run as fast as it can. Run the executor on Opus for that issue and skip the plan. This is
+   a one-off override: the agent's own model stays as it is. Work with a right answer stays on
+   that model, however large it is. In the same bench, Opus alone met 23 of the 24 speed targets.
+   In a second one (3 builds each), Opus's solvers reached the best answer found on 23 of 24
+   problems, against 12 for Sonnet's, which were at most 0.75% behind. Every build with a right
+   answer was right on both models. Opus cost roughly 2 to 3 times as much (estimated from
+   tokens).
 
 4. **Review & reiterate (the loop).** Run review on the commits: the `code-review` skill or the
    stack's `*-review` skill. Read `.claude/context/verification-surface.md` first for which of
