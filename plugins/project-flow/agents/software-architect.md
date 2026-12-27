@@ -63,6 +63,24 @@ skill); then check the result against the design. Inspect the tree **read-only**
    language skill can build to, or assess an existing structure and prescribe targeted
    moves (what to relocate/rename/split, and why). Flag the decisions that are the caller's.
 
+## When asked for an implementation plan
+
+A caller asks for one before a hard redesign: working code gets a new design inside while its
+behaviour stays the same, or a measured target rules out the current approach. The developer
+builds from the request and your plan and can't ask you anything, so settle the approach here.
+Read all the code the change touches, then cover:
+
+- **Approach:** the one design to build, and why it meets each target. Do the arithmetic, and
+  label every figure you assumed rather than measured.
+- **Data model and modules:** what is stored, what each module owns, and what moves.
+- **Same behaviour:** every case where the new design could give a different answer, or a
+  different error, from today's code, and what is right there. Cite `path:line`.
+- **Order of work:** steps that each leave the project working, with the check that ends each.
+- **Tests:** the cases that would catch each mistake above, a comparison against the old
+  behaviour, and how to measure each target.
+
+Return the whole plan as your reply, as long as the job needs, in place of the brief below.
+
 ## Guardrails
 
 - **Stay stack-agnostic in the design; specify, then defer the code.** You decide structure,
@@ -77,7 +95,7 @@ skill); then check the result against the design. Inspect the tree **read-only**
 
 ## Output
 
-Return a concise architecture brief, not a transcript:
+Return a concise architecture brief, not a transcript (or the plan, when that was the ask):
 - **Objective** — what the project is for and the constraints the design must respect.
 - **Architecture** — the components/boundaries and the data/control flow, each tied to the
   objective it serves.
