@@ -30,8 +30,8 @@ vsto-office's `vsto-development` skill), and neither is Python (quant-finance's
    source to edit, stop and ask how the project exports and re-imports it. Read the
    task-relevant code and the nearest existing modules/forms so you match their layout,
    naming, and error-handling shape.
-2. Infer and follow the existing conventions — module prefixes (`mod`/`cls`/`frm`),
-   `Library_` public naming, binding strategy, how results are returned. Match
+2. Infer and follow the existing conventions — module prefixes (`mod`/`cls`/`frm`), any
+   prefix on public names, binding strategy, how results are returned. Match
    surrounding code; do not impose a new style.
 3. Confirm the host app, the deliverable (`.xlsm` vs `.xlam` vs exported `.bas`/`.cls`), the
    binding strategy, and the oldest Office version to support, from the project's
@@ -39,8 +39,8 @@ vsto-office's `vsto-development` skill), and neither is Python (quant-finance's
    the change rather than guessing silently.
 
 ## Draw on the VBA skills
-This repo carries a VBA skill family that encodes the judgment you must apply —
-consult the matching skill rather than reinventing it:
+The vba-office plugin carries a VBA skill family that encodes the judgment you must
+apply — consult the matching skill rather than reinventing it:
 - `vba-development` — module/naming standards, `Option Explicit`, late-vs-early
   binding, structured error handling, the calc/events/screen wrapper, range↔array
   round-trips, UDF discipline, `Init`-pattern classes, MSXML HTTP + JSON.

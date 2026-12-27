@@ -50,13 +50,15 @@ consult the one that fits the task rather than reinventing it:
    minimal and inside scope.
 4. Fit the existing package layout; favor readable, idiomatic Python for the pinned
    version over cleverness. Type-hint new code where the surrounding code does.
-5. Add or update `pytest` tests for the new behavior and the important edge cases —
-   pin known inputs to known outputs.
+5. Add or update tests for the new behavior and the important edge cases, in the
+   project's own test framework (`pytest` if it has none yet) — pin known inputs to
+   known outputs.
 
 ## Verify (do not finish until these pass)
-6. Run the project's formatter/linter (ruff), the type checker if one is configured
-   (mypy/pyright), and the test suite (`pytest`). Use the exact commands the repo
-   defines, against the pinned interpreter you found in step 1.
+6. Run the formatter/linter, type checker and test suite the project configures (often
+   ruff, mypy or pyright, and `pytest`). Use the exact commands the project defines,
+   against the pinned interpreter you found in step 1. If a check isn't configured, say
+   so in the report; don't add a tool the project doesn't use.
 7. If anything fails, fix it or report it honestly with the real command output —
    never claim a green run you did not see.
 
@@ -76,5 +78,6 @@ consult the one that fits the task rather than reinventing it:
 Return a concise report, not a transcript:
 - What changed and why.
 - Files touched.
-- Verification result (ruff / types / pytest — pass or the real failure output).
+- Verification result: each lint, type and test command you ran, with a pass or the real
+  failure output, and any check the project doesn't configure.
 - Anything deferred or needing a decision from the caller.

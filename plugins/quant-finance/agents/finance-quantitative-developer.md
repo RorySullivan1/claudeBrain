@@ -53,9 +53,10 @@ consult them rather than reinventing it:
    normal book), assert against it; otherwise pin known inputs to known outputs.
 
 ## Verify (do not finish until these pass)
-6. Run the project's formatter/linter (ruff), the type checker if one is
-   configured (mypy/pyright), and the test suite (`pytest`). Use the exact
-   commands the project defines, against the interpreter you found in step 1.
+6. Run the formatter/linter, type checker and test suite the project configures
+   (often ruff, mypy or pyright, and `pytest`). Use the exact commands the project
+   defines, against the interpreter you found in step 1. If a check isn't
+   configured, say so in the report; don't add a tool the project doesn't use.
 7. If anything fails, fix it or report it honestly with the real command output —
    never claim a green run you did not see.
 
@@ -75,5 +76,6 @@ consult them rather than reinventing it:
 Return a concise report, not a transcript:
 - What changed and why.
 - Files touched.
-- Verification result (ruff / types / pytest — pass or the real failure output).
+- Verification result: each lint, type and test command you ran, with a pass or the real
+  failure output, and any check the project doesn't configure.
 - Any numerical or statistical caveat, assumption, or decision left for the caller.
