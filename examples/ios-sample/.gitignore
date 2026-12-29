@@ -1,0 +1,3 @@
+# Generated from project.yml by XcodeGen; never edited or committed.
+*.xcodeproj/
+build/
