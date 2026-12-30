@@ -13,7 +13,7 @@ and runs one unit test and one UI test in an iPhone simulator. It needs no Apple
 | `scripts/` | `read_run.py` reads a run's results; its probe checks it against saved ones. |
 
 To move to another Xcode, change `.xcode-version` to a version installed on the
-[macOS 26 image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
+[macOS 26 image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md).
 A version from another image, such as Xcode 27, also needs a different `runs-on` in the workflow.
 
 ## Reading a run

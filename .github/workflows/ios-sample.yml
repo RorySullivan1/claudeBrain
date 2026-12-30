@@ -26,7 +26,9 @@ jobs:
         run: python3 examples/ios-sample/scripts/probe_read_run.py
 
   build-and-test:
-    runs-on: macos-26
+    # Same Xcode and simulators as macos-26, whose Apple silicon Macs were short in December 2026:
+    # https://github.com/orgs/community/discussions/211885
+    runs-on: macos-26-intel
     timeout-minutes: 30
     defaults:
       run:
