@@ -11,6 +11,13 @@ final class CounterUITests: XCTestCase {
         XCTAssertEqual(count.label, "0 taps")
 
         app.buttons["Tap me"].tap()
+
+        // Kept even when the test passes, so every run returns a picture of the app.
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Counter after one tap"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
         XCTAssertEqual(count.label, "1 tap")
     }
 }

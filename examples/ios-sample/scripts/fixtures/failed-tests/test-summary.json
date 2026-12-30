@@ -1,0 +1,57 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "x86_64",
+        "deviceId" : "C64CD6DE-06DF-4E9D-9CE0-084F51672E89",
+        "deviceName" : "iPhone 17",
+        "modelName" : "iPhone 17",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "SampleApp · Built with macOS 26.7.3",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1798653722.516,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798652907.63,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"1 tap\") is not equal to (\"one tap\")",
+      "targetName" : "SampleAppUITests",
+      "testIdentifier" : 2,
+      "testIdentifierString" : "CounterUITests/testTappingTheButtonUpdatesTheCount()",
+      "testIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppUITests/CounterUITests/testTappingTheButtonUpdatesTheCount",
+      "testName" : "testTappingTheButtonUpdatesTheCount()"
+    },
+    {
+      "failureText" : "Expectation failed: (counter.label → \"2 taps\") == \"two taps\"",
+      "targetName" : "SampleAppUnitTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "labelFollowsTheCount()",
+      "testIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppUnitTests/labelFollowsTheCount()",
+      "testName" : "labelFollowsTheCount()"
+    }
+  ],
+  "title" : "Test - SampleApp",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 2
+}

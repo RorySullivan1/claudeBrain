@@ -15,8 +15,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  read-run-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read saved results offline
+        run: python3 examples/ios-sample/scripts/probe_read_run.py
+
   build-and-test:
-    runs-on: macos-26
+    # Same Xcode and simulators as macos-26, whose Apple silicon Macs were short in December 2026:
+    # https://github.com/orgs/community/discussions/211885
+    runs-on: macos-26-intel
     timeout-minutes: 30
     defaults:
       run:
@@ -55,6 +67,22 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Tests.xcresult
-      - name: Summarize the tests
+      # What scripts/read_run.py downloads. Each command may fail on its own: a build that didn't
+      # compile has no test results.
+      - name: Collect the results
         if: always() && hashFiles('examples/ios-sample/build/Tests.xcresult/**') != ''
-        run: xcrun xcresulttool get test-results summary --path build/Tests.xcresult
+        run: |
+          mkdir -p build/report
+          results() { xcrun xcresulttool get "$@" --path build/Tests.xcresult; }
+          results build-results > build/report/build-results.json || true
+          results test-results summary > build/report/test-summary.json || true
+          results test-results tests > build/report/tests.json || true
+          xcrun xcresulttool export attachments --path build/Tests.xcresult \
+            --output-path build/report/attachments || true
+      - name: Upload the results
+        if: always() && hashFiles('examples/ios-sample/build/report/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-report
+          path: examples/ios-sample/build/report
+          retention-days: 7
