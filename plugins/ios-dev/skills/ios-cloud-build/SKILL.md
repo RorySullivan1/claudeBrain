@@ -23,11 +23,14 @@ If `xcodebuild -version` works on this machine, build here instead.
    If there is none, see [No workflow yet](#no-workflow-yet).
 2. **Find the project definition.** If there is a `project.yml`, XcodeGen generates the Xcode project
    from it: edit that file, never the `.xcodeproj`. Its `sources` decide which files get built.
-3. **Check the cost.** Standard runners are
+3. **Check the cost.** `gh api repos/OWNER/REPO --jq .private` says whether the repository is private.
+   Standard runners are
    [free on public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
    In a private one a Mac costs
    [$0.062 a minute](https://docs.github.com/en/billing/reference/actions-runner-pricing) past the
    plan's included minutes. Tell the user before the first run there.
+4. **Check for a run in progress** with the script below. If one is testing work that isn't yours,
+   let it finish before you push.
 
 ## The loop
 
@@ -35,7 +38,8 @@ If `xcodebuild -version` works on this machine, build here instead.
    UI test that reaches the screen and keeps a screenshot (below).
 2. **Reread the diff as the compiler would.** A Mac run takes minutes, so catch the cheap mistakes
    first: a missing `import`, a renamed symbol still used elsewhere, a new file outside `sources`, a
-   test that still expects the old text. Search for every use of anything you renamed.
+   test that still expects the old text, a README that describes the old behaviour. Search for every
+   use of anything you renamed.
 3. **Commit and push once**, with everything that belongs together. Most workflows cancel an older
    run when a new push arrives, so don't push again while you want the current result.
 4. **Make sure a run starts.** If the workflow runs on `pull_request`, a push alone does nothing
@@ -44,7 +48,9 @@ If `xcodebuild -version` works on this machine, build here instead.
    [gets no run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
 5. **Wait without holding the session.** If this session can subscribe to the pull request's
    activity, do that and end the turn; read the run when the event arrives. Otherwise run the script
-   below with `--wait 45` as a background command.
+   below with `--wait 45` as a background command. If neither is possible, run it with `--wait 9`,
+   which fits a 10-minute command limit, and again each time it exits 3. claudeBrain's one-screen
+   sample app takes 5 to 12 minutes, plus any queue for a Mac.
 6. **Read the run:**
 
    ```bash
@@ -52,19 +58,23 @@ If `xcodebuild -version` works on this machine, build here instead.
    ```
 
    It takes the run for `HEAD`, and prints each build error with its file and line, each failed test
-   with its message, and the path of each downloaded screenshot. `--commit`, `--run` and `--json` are
-   there when you need them. It needs a signed-in `gh`.
+   with its message, the names of the passed tests, and the path of each downloaded screenshot.
+   `--commit`, `--run` and `--json` are there when you need them. It uses `gh api`; run it even if
+   `gh auth status` complains, since that check can fail in a cloud session where `gh api` works.
 7. **Act on the result**, using the table, and repeat until it passes.
 8. **Open every screenshot** with the Read tool and compare it with what was asked. A passing test
-   can sit on a clipped label or an empty screen.
+   can sit on a clipped label or an empty screen. An iOS notification may cover the top of the
+   simulator's screen; it is not part of the app.
+9. **Give the user the screenshot itself**, sent or attached the way this session delivers files. They can't
+   open a path in your temporary folder. The report on GitHub expires too, on the date its workflow sets.
 
 | Result | What it means | Do |
 |---|---|---|
-| Exit 0 | Built, and the tests passed | Check that the test count includes your new test, then look at the screenshots |
+| Exit 0 | Built, and the tests passed | Check that your new test is among the passed ones, then look at the screenshots |
 | Exit 1, build errors | The code didn't compile, so no test ran | Fix the first error in each file; later ones often follow from it |
 | Exit 1, failed tests | It compiled and a test disagreed | Decide which is wrong, the code or the test. Never loosen a test just to pass |
 | Exit 1, a `GitHub:` note and nothing else | The job never got a Mac | Change no code. See [No Mac available](#no-mac-available) |
-| Exit 1, `cancelled` | Usually a newer push replaced it | Read the newer commit's run |
+| Exit 1, `cancelled` | Usually a newer push replaced it; the code wasn't judged | Read the newer commit's run |
 | Exit 1, only a log tail | A setup step failed, such as a missing Xcode version | Fix the workflow or the pinned version, not the app |
 | Exit 2 | The run couldn't be read | The message says why: `gh`, access, or which workflow |
 | Exit 3 | No finished run | It is still going, or none started: check step 4 |
@@ -74,17 +84,34 @@ error says. More guesses cost Mac time and rarely land.
 
 ## Keeping a screenshot
 
-Attach one in the UI test, before the final assertion, so a failure still returns a picture:
+Wait for the change to appear, take the picture, and only then assert, so a failure still returns one:
 
 ```swift
-let screenshot = XCTAttachment(screenshot: app.screenshot())
-screenshot.name = "Settings after saving"
-screenshot.lifetime = .keepAlways
-add(screenshot)
+import XCTest
+
+final class SettingsUITests: XCTestCase {
+    @MainActor
+    func testSavingShowsAConfirmation() {
+        let app = XCUIApplication()
+        app.launch()
+        app.buttons["save"].tap()
+
+        let confirmation = app.staticTexts["confirmation"]
+        let appeared = confirmation.waitForExistence(timeout: 10)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Settings after saving"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        XCTAssertTrue(appeared)
+    }
+}
 ```
 
 By default Xcode [deletes attachments when the test passes](https://developer.apple.com/documentation/xctest/xctattachment/lifetime-swift.enum/deleteonsuccess);
-`.keepAlways` keeps them. Find elements by `accessibilityIdentifier`, not by text that may change.
+`.keepAlways` keeps them. The names in quotes are identifiers set in the app, such as `.accessibilityIdentifier("save")` on a
+SwiftUI view. They keep working when the visible text changes.
 
 ## Worked example
 
@@ -125,7 +152,7 @@ to the user's repository, so say that you are doing it.
 1. **A pass for another commit.** `read_run.py` reads `HEAD`. Uncommitted or unpushed changes
    were not tested, whatever it prints.
 2. **A pass that tested nothing.** A test file outside the test target's sources is silently left out.
-   Compare the test count with the last run.
+   Look for your test by name in the output.
 3. **"It works on iPhone."** A simulator run doesn't cover the camera, push notifications, real speed
    or signing. Say "in the simulator", and mark anything that needs a phone as untested.
 

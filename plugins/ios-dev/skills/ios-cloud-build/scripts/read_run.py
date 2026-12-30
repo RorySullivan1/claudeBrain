@@ -38,6 +38,8 @@ LOG_TIME = re.compile(r"^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ?")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 LOG_ERROR = re.compile(r"^(?P<file>/.+?):(?P<line>\d+):(?:(?P<column>\d+):)? (?:fatal )?error: (?P<message>.+)$")
 LOG_TAIL = 30
+LOG_WIDTH = 300  # xcodebuild prints whole compiler commands on one line
+NAME_SUFFIX = re.compile(r"_\d+_[0-9A-F-]{36}(?=\.\w+$)")
 POLL_SECONDS = 60
 NO_RUN_SECONDS = 180  # GitHub lists a run within seconds of a push; after this, none is coming
 
@@ -162,8 +164,9 @@ def build_errors(report: Path) -> list[dict]:
     return sorted(errors, key=lambda e: e["file"] is None)
 
 
-def failed_tests(report: Path) -> list[dict]:
-    failures = []
+def test_results(report: Path) -> tuple[list[str], list[dict]]:
+    """The names of the passed tests, and the failed tests with their messages."""
+    passed, failures = [], []
 
     def messages(node: dict) -> list[str]:
         own = [node["name"]] if node.get("nodeType") == "Failure Message" else []
@@ -171,22 +174,24 @@ def failed_tests(report: Path) -> list[dict]:
 
     def walk(node: dict) -> None:
         if node.get("nodeType") == "Test Case":
+            name = node.get("nodeIdentifier") or node["name"]
             if node.get("result") == "Failed":
-                failures.append({"test": node.get("nodeIdentifier") or node["name"],
-                                 "messages": messages(node)})
+                failures.append({"test": name, "messages": messages(node)})
+            elif node.get("result") == "Passed":
+                passed.append(name)
             return
         for child in node.get("children", []):
             walk(child)
 
     for root in load(report / "tests.json").get("testNodes", []):
         walk(root)
-    return failures
+    return passed, failures
 
 
 def screenshots(report: Path) -> list[dict]:
     folder = report / "attachments"
     manifest = load(folder / "manifest.json") or []
-    return [{"test": test.get("testIdentifier"), "name": item.get("suggestedHumanReadableName"),
+    return [{"test": test.get("testIdentifier"), "name": NAME_SUFFIX.sub("", item.get("suggestedHumanReadableName") or ""),
              "path": str(folder / item["exportedFileName"])}
             for test in manifest for item in test.get("attachments", [])
             if Path(item["exportedFileName"]).suffix.lower() in IMAGES]
@@ -204,14 +209,15 @@ def log_errors(log: str) -> tuple[list[dict], list[str]]:
             if error not in errors:  # xcodebuild repeats each error in its closing summary
                 errors.append(error)
     end = next((i for i, line in enumerate(lines) if line.startswith("##[error]")), len(lines) - 1)
-    return errors, lines[max(0, end + 1 - LOG_TAIL):end + 1]
+    return errors, [line[:LOG_WIDTH] for line in lines[max(0, end + 1 - LOG_TAIL):end + 1]]
 
 
 # --- Output -----------------------------------------------------------------------------------
 
 def read(report: Path, log: str | None) -> dict:
     summary = load(report / "test-summary.json")
-    return {"errors": build_errors(report), "failed_tests": failed_tests(report),
+    passed, failed = test_results(report)
+    return {"errors": build_errors(report), "failed_tests": failed, "passed_tests": passed,
             "tests": {"passed": summary.get("passedTests", 0), "failed": summary.get("failedTests", 0)}
                      if summary else None,
             "screenshots": screenshots(report), "log_tail": []} | (from_log(log) if log else {})
@@ -240,6 +246,7 @@ def render(result: dict) -> str:
     tests = result["tests"]
     out.append(f"\nTests: {tests['passed']} passed, {tests['failed']} failed" if tests
                else "\nTests: no results in the report")
+    out += [f"  passed: {name}" for name in result["passed_tests"]]
     if result["screenshots"]:
         out.append(f"\nScreenshots ({len(result['screenshots'])})")
         out += [f"  {s['path']}  ({s['test']}: {s['name']})" for s in result["screenshots"]]
@@ -277,7 +284,9 @@ def main() -> int:
         failed = run["conclusion"] != "success"
         result = read(out, None)
         jobs = failed_jobs(repo, run["id"]) if failed else []
-        if jobs and not (result["errors"] or result["failed_tests"]):
+        # A job stopped partway has a log, but nothing in it failed.
+        stopped = run["conclusion"] == "cancelled" and jobs and jobs[0].get("steps")
+        if jobs and not stopped and not (result["errors"] or result["failed_tests"]):
             result |= explain(repo, jobs[0])
         result["run"] = {"id": run["id"], "conclusion": run["conclusion"], "url": run["html_url"]}
         result["failed_steps"] = [f"{job['name']} / {step['name']}" for job in jobs

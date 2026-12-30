@@ -62,9 +62,12 @@ check("each failing test comes back with its name and message", got["failed_test
 check("the test counts are Xcode's", got["tests"], {"passed": 0, "failed": 2})
 check("only the screenshot is listed, not the video or the tap record",
       [Path(s["path"]).suffix for s in got["screenshots"]], [".png"])
+check("its name has no generated suffix", got["screenshots"][0]["name"], "Counter after one tap.png")
 check("and it is a real picture", Path(got["screenshots"][0]["path"]).read_bytes()[:4], b"\x89PNG")
 
+got_failed = got
 code, got = read("--report", EMPTY)
+check("no test is listed as passed when both failed", got_failed["passed_tests"], [])
 check("a missing report is reported as no results, not as zero tests", got["tests"], None)
 
 
@@ -91,6 +94,14 @@ check("--wait returns the run when it finishes",
       wait_for([None, "queued", "in_progress", "completed"], 45), ("completed", 3))
 check("--wait gives up when its time is over", wait_for(["queued"], 10), ("NotFinished", 10))
 check("--wait gives up early when no run ever appears", wait_for([None], 45), ("NoRun", 3))
+
+
+with tempfile.TemporaryDirectory() as root:
+    (Path(root) / "tests.json").write_text(json.dumps({"testNodes": [{"children": [
+        {"nodeType": "Test Case", "nodeIdentifier": "A/works()", "result": "Passed"},
+        {"nodeType": "Test Case", "nodeIdentifier": "A/later()", "result": "Skipped"}]}]}))
+    check("passed tests are named, skipped ones are not", read_run.test_results(Path(root)), (["A/works()"], []))
+check("a very long log line is cut", len(read_run.log_errors("x" * 5000)[1][0]), read_run.LOG_WIDTH)
 
 
 def workflow_among(files: dict[str, str]) -> str:
