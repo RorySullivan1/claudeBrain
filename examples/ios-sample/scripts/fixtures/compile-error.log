@@ -1,0 +1,63 @@
+2026-12-30T14:58:30.9928470Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/OpenGLES-F342RR0G6XR4XH9HVLLVBJQNO.pcm
+2026-12-30T14:58:30.9929360Z 
+2026-12-30T14:58:30.9930250Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/UniformTypeIdentifiers-B91CZLYIMWC2CR43ZLQS3SASF.pcm
+2026-12-30T14:58:30.9931280Z 
+2026-12-30T14:58:30.9932270Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/CoreVideo-A9L1S12EZM321J1XA6QQ1PY44.pcm
+2026-12-30T14:58:31.0807630Z 
+2026-12-30T14:58:31.0811070Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/QuartzCore-1FB6IHL8GLQ6E5RFQE8DDNHT2.pcm
+2026-12-30T14:58:31.2357140Z 
+2026-12-30T14:58:31.2365210Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/CoreImage-BCT0D8HAREE90EYK1ZPVFN8FA.pcm
+2026-12-30T14:58:31.2663180Z 
+2026-12-30T14:58:31.2666940Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/SwiftUICore-7F6HZFCTHCF62JGGKIO406B62.pcm
+2026-12-30T14:58:31.3085940Z 
+2026-12-30T14:58:31.3088040Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/UIKit-AGC6M8R9O4I2E3JEZL21EM9WM.pcm
+2026-12-30T14:58:32.3736480Z 
+2026-12-30T14:58:32.3749170Z SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/ModuleCache.noindex/SwiftUI-2SN2SAPA643E6K0GNB8EG27QL.pcm
+2026-12-30T14:58:32.5112040Z 
+2026-12-30T14:58:32.5129440Z SwiftEmitModule normal arm64 Emitting\ module\ for\ SampleApp (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:32.6394090Z 
+2026-12-30T14:58:32.6395590Z EmitSwiftModule normal arm64 (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:32.6396720Z     cd /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample
+2026-12-30T14:58:32.6397700Z     
+2026-12-30T14:58:34.0294240Z 
+2026-12-30T14:58:34.0682690Z SwiftCompile normal arm64 Compiling\ CounterView.swift /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/CounterView.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.0788780Z SwiftCompile normal arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/CounterView.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.0893150Z     cd /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample
+2026-12-30T14:58:34.0995500Z     
+2026-12-30T14:58:34.7969810Z 
+2026-12-30T14:58:34.8078940Z SwiftCompile normal arm64 Compiling\ Counter.swift /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/Counter.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.8195630Z Failed frontend command:
+2026-12-30T14:58:34.8362690Z /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c -primary-file /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/Counter.swift /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/CounterView.swift /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/SampleApp.swift -emit-dependencies-path /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/DerivedData/Build/Intermediates.noindex/SampleApp.build/Debug-iphonesimulator/SampleApp.build/O
+2026-12-30T14:58:34.8458410Z 
+2026-12-30T14:58:34.8459750Z SwiftCompile normal arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/Counter.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.8461780Z     cd /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample
+2026-12-30T14:58:34.8462720Z     
+2026-12-30T14:58:34.8464210Z /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/Counter.swift:5:20: error: cannot convert return expression of type 'Int' to return type 'String'
+2026-12-30T14:58:34.8471280Z         value == 1 ? "1 tap" : value
+2026-12-30T14:58:34.8471720Z         ~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+2026-12-30T14:58:34.8471920Z 
+2026-12-30T14:58:34.8472530Z SwiftCompile normal arm64 Compiling\ SampleApp.swift /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/SampleApp.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.8473280Z 
+2026-12-30T14:58:34.8476220Z SwiftCompile normal arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/SampleApp.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.8477270Z     cd /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample
+2026-12-30T14:58:34.8477750Z     
+2026-12-30T14:58:34.8477900Z 
+2026-12-30T14:58:34.8478760Z SwiftDriverJobDiscovery normal arm64 Emitting module for SampleApp (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.8479360Z 
+2026-12-30T14:58:34.9551850Z Testing failed:
+2026-12-30T14:58:34.9552050Z 
+2026-12-30T14:58:34.9553670Z Test session results, code coverage, and logs:
+2026-12-30T14:58:34.9555520Z 	/Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/build/Tests.xcresult
+2026-12-30T14:58:34.9555920Z 
+2026-12-30T14:58:34.9564530Z 	Cannot convert return expression of type 'Int' to return type 'String'
+2026-12-30T14:58:34.9565170Z 	Testing cancelled because the build failed.
+2026-12-30T14:58:34.9565470Z 
+2026-12-30T14:58:34.9565540Z ** TEST FAILED **
+2026-12-30T14:58:34.9565730Z 
+2026-12-30T14:58:34.9565730Z 
+2026-12-30T14:58:34.9565870Z The following build commands failed:
+2026-12-30T14:58:34.9566830Z 	SwiftCompile normal arm64 Compiling\ Counter.swift /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/Counter.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.9569440Z 	SwiftCompile normal arm64 /Users/runner/work/claudeBrain/claudeBrain/examples/ios-sample/App/Counter.swift (in target 'SampleApp' from project 'SampleApp')
+2026-12-30T14:58:34.9572300Z 	Testing project SampleApp with scheme SampleApp
+2026-12-30T14:58:34.9573690Z (3 failures)
+2026-12-30T14:58:35.1226900Z ##[error]Process completed with exit code 65.

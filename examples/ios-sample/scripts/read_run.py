@@ -88,6 +88,15 @@ def failed_jobs(repo: str, run_id: int) -> list[dict]:
     return [job for job in jobs if job["conclusion"] not in ("success", "skipped", "neutral")]
 
 
+def explain(repo: str, job: dict) -> dict:
+    """Why a job failed, from its log, or from GitHub's own notes when it never got a runner."""
+    if job.get("steps"):
+        return from_log(api(f"repos/{repo}/actions/jobs/{job['id']}/logs").decode("utf-8", "replace"))
+    # An Actions job and its check run share an id.
+    notes = json.loads(api(f"repos/{repo}/check-runs/{job['id']}/annotations"))
+    return {"github_notes": [note["message"] for note in notes]}
+
+
 # --- The report -------------------------------------------------------------------------------
 
 def load(path: Path) -> dict:
@@ -177,6 +186,7 @@ def render(result: dict) -> str:
     if run := result.get("run"):
         out.append(f"{run['conclusion']}: {run['url']}")
     out += [f"failed step: {step}" for step in result.get("failed_steps", [])]
+    out += [f"GitHub: {note}" for note in result.get("github_notes", [])]
     if result["errors"]:
         out.append(f"\nBuild errors ({len(result['errors'])})")
         for e in result["errors"]:
@@ -224,7 +234,7 @@ def main() -> int:
         result = read(out, None)
         jobs = failed_jobs(repo, run["id"]) if failed else []
         if jobs and not (result["errors"] or result["failed_tests"]):
-            result |= from_log(api(f"repos/{repo}/actions/jobs/{jobs[0]['id']}/logs").decode("utf-8", "replace"))
+            result |= explain(repo, jobs[0])
         result["run"] = {"id": run["id"], "conclusion": run["conclusion"], "url": run["html_url"]}
         result["failed_steps"] = [f"{job['name']} / {step['name']}" for job in jobs
                                   for step in job.get("steps", []) if step["conclusion"] == "failure"]

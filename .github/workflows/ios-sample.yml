@@ -15,6 +15,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  read-run-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read saved results offline
+        run: python3 examples/ios-sample/scripts/probe_read_run.py
+
   build-and-test:
     runs-on: macos-26
     timeout-minutes: 30
