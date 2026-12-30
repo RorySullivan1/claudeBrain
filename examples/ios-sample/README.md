@@ -2,14 +2,14 @@
 
 A one-screen SwiftUI app that proves an iOS app can be built and tested with no Mac at hand. The
 [`ios-sample`](../../.github/workflows/ios-sample.yml) workflow builds it on a GitHub Mac runner
-and runs one unit test and one UI test in an iPhone simulator. It needs no Apple account.
+and runs its unit and UI tests in an iPhone simulator. It needs no Apple account.
 
 | Path | What it is |
 |---|---|
 | `project.yml` | The project definition. Edit this, never an Xcode project file. |
 | `.xcode-version` | The only place the Xcode version is pinned. |
 | `App/` | The app: a counter and the screen that shows it. |
-| `UnitTests/`, `UITests/` | One test each. The UI test also keeps a screenshot. |
+| `UnitTests/`, `UITests/` | The tests. Each UI test also keeps a screenshot. |
 
 To move to another Xcode, change `.xcode-version` to a version installed on the
 [macOS 26 image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md).

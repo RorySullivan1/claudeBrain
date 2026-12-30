@@ -8,6 +8,10 @@ struct CounterView: View {
             Text(counter.label)
                 .font(.largeTitle)
                 .accessibilityIdentifier("count")
+            if let message = counter.message {
+                Text(message)
+                    .accessibilityIdentifier("message")
+            }
             Button("Tap me") {
                 counter.increment()
             }
