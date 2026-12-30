@@ -55,6 +55,22 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Tests.xcresult
-      - name: Summarize the tests
+      # What scripts/read_run.py downloads. Each command may fail on its own: a build that didn't
+      # compile has no test results.
+      - name: Collect the results
         if: always() && hashFiles('examples/ios-sample/build/Tests.xcresult/**') != ''
-        run: xcrun xcresulttool get test-results summary --path build/Tests.xcresult
+        run: |
+          mkdir -p build/report
+          results() { xcrun xcresulttool get "$@" --path build/Tests.xcresult; }
+          results build-results > build/report/build-results.json || true
+          results test-results summary > build/report/test-summary.json || true
+          results test-results tests > build/report/tests.json || true
+          xcrun xcresulttool export attachments --path build/Tests.xcresult \
+            --output-path build/report/attachments || true
+      - name: Upload the results
+        if: always() && hashFiles('examples/ios-sample/build/report/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-report
+          path: examples/ios-sample/build/report
+          retention-days: 7
