@@ -78,6 +78,8 @@ hook reports any `.claude/settings.json` in a marketplace repo whose set overflo
 - `examples/consumer/` — a project that has adopted the plugins: its `settings.json` enables
   them by selection, and its `.claude/memory/`, `.claude/context/` and `.meta/` are the
   per-project state they read.
+- `examples/ios-sample/` — a one-screen iOS app that a GitHub Mac runner builds and tests, so iOS
+  work needs no Mac.
 - `CLAUDE.md` — how assets are placed, named and authored here.
 
 ## Adopting in a project

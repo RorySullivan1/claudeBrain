@@ -17,6 +17,7 @@ plugins/<name>/                   ← one plugin each (see the table below)
   evals/triggers.jsonl  evals/agents/<case>/   ← trigger and agent-quality tests (asset-forge's guides/testing.md)
 briefs/                           ← paste-in project-instruction briefs with no plugin home
 examples/consumer/                ← a project that has adopted plugins (settings + state)
+examples/ios-sample/              ← a small iOS app, built and tested on a Mac runner by ios-sample.yml
 .claude/                          ← this repo's own settings (enables its plugins) and memory
 ```
 
