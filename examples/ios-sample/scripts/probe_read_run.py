@@ -44,3 +44,22 @@ check("with no report, the job log gives the same place, once",
       [(e["file"], e["line"], e["column"]) for e in got["errors"]], [(COUNTER, 5, 20)])
 check("and still fails the run", code, 1)
 
+
+code, got = read("--report", FIXTURES / "failed-tests")
+check("a failing test fails the run", code, 1)
+check("each failing test comes back with its name and message", got["failed_tests"], [
+    {"test": "labelFollowsTheCount()",
+     "messages": ['CounterTests.swift:10: Expectation failed: (counter.label → "2 taps") == "two taps"']},
+    {"test": "CounterUITests/testTappingTheButtonUpdatesTheCount()",
+     "messages": ['CounterUITests.swift:21: XCTAssertEqual failed: ("1 tap") is not equal to ("one tap")']},
+])
+check("the test counts are Xcode's", got["tests"], {"passed": 0, "failed": 2})
+check("only the screenshot is listed, not the video or the tap record",
+      [Path(s["path"]).suffix for s in got["screenshots"]], [".png"])
+check("and it is a real picture", Path(got["screenshots"][0]["path"]).read_bytes()[:4], b"\x89PNG")
+
+code, got = read("--report", EMPTY)
+check("a missing report is reported as no results, not as zero tests", got["tests"], None)
+
+print("all passed" if not failures else f"{failures} failed")
+sys.exit(bool(failures))
