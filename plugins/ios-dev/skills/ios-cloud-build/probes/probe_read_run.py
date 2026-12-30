@@ -11,17 +11,23 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
+SCRIPT = HERE.parent / "scripts" / "read_run.py"
 FIXTURES = HERE / "fixtures"
 EMPTY = FIXTURES / "does-not-exist"
 COUNTER = "examples/ios-sample/App/Counter.swift"
 failures = 0
 
+sys.path.insert(0, str(SCRIPT.parent))
+import read_run  # noqa: E402
+
 
 def read(*args: object) -> tuple[int, dict]:
-    done = subprocess.run([sys.executable, HERE / "read_run.py", "--json", *map(str, args)],
+    done = subprocess.run([sys.executable, SCRIPT, "--json", *map(str, args)],
                           capture_output=True, text=True)
     return done.returncode, json.loads(done.stdout) if done.stdout else {"stderr": done.stderr}
 
@@ -60,6 +66,50 @@ check("and it is a real picture", Path(got["screenshots"][0]["path"]).read_bytes
 
 code, got = read("--report", EMPTY)
 check("a missing report is reported as no results, not as zero tests", got["tests"], None)
+
+
+def wait_for(states: list[str | None], minutes: float) -> tuple[str, int]:
+    """What finished_run does as the run moves through states (None: GitHub lists no run), and its sleeps."""
+    left = list(states)
+
+    def fetch() -> dict:
+        state = left.pop(0) if len(left) > 1 else left[0]
+        if state is None:
+            raise read_run.NoRun("no run")
+        return {"status": state, "html_url": "url"}
+
+    with mock.patch.object(read_run.time, "sleep") as sleep:
+        try:
+            outcome = read_run.finished_run(fetch, minutes)["status"]
+        except read_run.NotFinished as reason:
+            outcome = type(reason).__name__
+    return outcome, sleep.call_count
+
+
+check("without --wait, an unfinished run is reported at once", wait_for(["in_progress"], 0), ("NotFinished", 0))
+check("--wait returns the run when it finishes",
+      wait_for([None, "queued", "in_progress", "completed"], 45), ("completed", 3))
+check("--wait gives up when its time is over", wait_for(["queued"], 10), ("NotFinished", 10))
+check("--wait gives up early when no run ever appears", wait_for([None], 45), ("NoRun", 3))
+
+
+def workflow_among(files: dict[str, str]) -> str:
+    with tempfile.TemporaryDirectory() as root:
+        folder = Path(root) / ".github/workflows"
+        folder.mkdir(parents=True)
+        for name, text in files.items():
+            (folder / name).write_text(text)
+        with mock.patch.object(read_run, "run_command", return_value=root.encode()):
+            try:
+                return read_run.this_workflow()
+            except read_run.CannotRead:
+                return "asks for --workflow"
+
+
+check("the iOS workflow is found by the report it uploads",
+      workflow_among({"lint.yml": "", "app.yaml": "name: ios-report"}), "app.yaml")
+check("two of them are not guessed between",
+      workflow_among({"a.yml": "ios-report", "b.yml": "ios-report"}), "asks for --workflow")
 
 print("all passed" if not failures else f"{failures} failed")
 sys.exit(bool(failures))

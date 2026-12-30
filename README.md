@@ -15,7 +15,7 @@ claude plugin install python-dev@claudebrain         # then whatever your stack 
 ## Plugins
 
 Always-on cost is what each plugin adds to *every* session (its skill and agent descriptions),
-measured with `claude plugin details <name>@claudebrain` (Claude Code 2.1.352). Skills and agents
+measured with `claude plugin details <name>@claudebrain` (Claude Code 2.1.358). Skills and agents
 cost more only when they fire. *Listing chars* is what the plugin adds to Claude Code's skill
 listing, one `- plugin:skill: description` line per skill and command. The listing gets 1% of the
 context window, roughly 8,000 characters on a 200k-token model at ~4 per token, and past it the
@@ -24,26 +24,27 @@ see [Skill listing budget](#skill-listing-budget) before picking a set.
 
 | Plugin | Always-on tokens | Listing chars | What it is |
 |---|---|---|---|
-| `claudebrain` | ~615 | 1,415 | Core context engine for Claude Code: durable session memory, knowledge routing, claim grounding, token and spend economy, and delegation to the right subagent. |
-| `asset-forge` | ~475 | 1,919 | Authoring kit for Claude Code assets: meta-skills for writing skills, agents and workflows, the /add-* scaffolders, and an asset-integrity guard. |
+| `claudebrain` | ~553 | 1,586 | Core context engine for Claude Code: durable session memory, knowledge routing, claim grounding, token and spend economy, and delegation to the right subagent. |
+| `asset-forge` | ~509 | 1,919 | Authoring kit for Claude Code assets: meta-skills for writing skills, agents and workflows, the /add-* scaffolders, and an asset-integrity guard. |
 | `project-flow` | ~495 | 238 | Plan with epics and issues: planned features, an issue-driven build loop, the .meta/version cursor, ship-version, verification surfaces, goal auditing, and read-only status and scope reviews. |
-| `github-ops` | ~540 | 948 | GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent. |
-| `code-quality` | ~316 | 324 | Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook. |
-| `python-dev` | ~288 | 737 | Python development, review, maintenance and deployment skills plus a senior Python developer agent. |
-| `quant-finance` | ~546 | 758 | Quantitative-finance Python: financial maths conventions, time-series hygiene, backtest validation, quant code review, and analyst agents. |
-| `vba-office` | ~542 | 1,651 | VBA for Excel, Word, Outlook and PowerPoint: development, object model, UserForms, data access, tests, add-ins, review and distribution. |
-| `vsto-office` | ~301 | 720 | VSTO Office add-ins in C#/VB.NET: development, review, maintenance and ClickOnce/MSI distribution, plus a VSTO developer agent. |
-| `power-platform` | ~1,145 | 2,848 | Power Apps canvas apps (pa-yaml, Power Fx, controls, design), SharePoint lists, Power BI DAX, Power Query M and Graph API, with developer and pre-paste review agents. |
-| `outlook-email` | ~274 | 197 | HTML email that renders in classic Outlook: the rendering contract and an Outlook-safe email designer agent. |
-| `brand-publishing` | ~661 | 1,282 | Brand identity to finished communication: branding, presentation design, and deck, one-pager, brochure, pamphlet and report builders. |
+| `github-ops` | ~573 | 948 | GitHub issues, epics, pull requests, reviews and releases done well, with templates, /epic and /issue, and an operator agent. |
+| `code-quality` | ~349 | 319 | Cross-language coding standards and comment/docstring scope discipline, with a prose auditor and an opt-in prose budget hook. |
+| `python-dev` | ~368 | 837 | Python development, review, maintenance and deployment skills plus a senior Python developer agent. |
+| `quant-finance` | ~366 | 722 | Quantitative-finance Python: financial maths conventions, time-series hygiene, backtest validation, quant code review, and analyst agents. |
+| `vba-office` | ~470 | 1,534 | VBA for Excel, Word, Outlook and PowerPoint: development, object model, UserForms, data access, tests, add-ins, review and distribution. |
+| `vsto-office` | ~264 | 677 | VSTO Office add-ins in C#/VB.NET: development, review, maintenance and ClickOnce/MSI distribution, plus a VSTO developer agent. |
+| `power-platform` | ~876 | 2,848 | Power Apps canvas apps (pa-yaml, Power Fx, controls, design), SharePoint lists, Power BI DAX, Power Query M and Graph API, with developer and pre-paste review agents. |
+| `outlook-email` | ~134 | 174 | HTML email that renders in classic Outlook: the rendering contract and an Outlook-safe email designer agent. |
+| `brand-publishing` | ~406 | 1,251 | Brand identity to finished communication: branding, presentation design, and deck, one-pager, brochure, pamphlet and report builders. |
 | `print-pdf` | ~87 | 356 | Print-first HTML/CSS rendered to PDF with WeasyPrint, and a branded product factsheet template built on it. |
-| `tech-docs` | ~90 | 367 | Developer-facing technical documentation and end-user guides. |
+| `tech-docs` | ~88 | 359 | Developer-facing technical documentation and end-user guides. |
 | `ui-quality` | ~290 | 159 | Accessibility audits to WCAG 2.2 AA and UX reviews for web, Power Apps, HTML email, PDF and deck surfaces, plus front-end component design and a React developer agent. |
+| `ios-dev` | ~52 | 212 | iOS app development without a Mac: build and test on a GitHub Mac runner, then read back the errors, test results and simulator screenshots. |
 
-All fifteen together come to about 6,734 always-on tokens (13,498 before descriptions were cut
+All sixteen together come to about 5,880 always-on tokens (13,498 before descriptions were cut
 to about 150 characters to fit the shared listing, 20,906 before the first trim), the same
 descriptions a project loaded every session when it took the whole asset set as one `.claude/`
-folder, as the old example project did. The core alone is about 615. That difference is the
+folder, as the old example project did. The core alone is about 553. That difference is the
 point of the split.
 
 ## Skill listing budget
@@ -54,14 +55,14 @@ fit one by one can overflow together. Measured with claudebrain's `hooks/listing
 
 | Set | Entries | Listing chars | Of the 8,000 on a 200k model |
 |---|---|---|---|
-| This repo's `.claude/settings.json` (4 plugins) | 30 | 4,668 | 58% |
-| `examples/consumer` (9 plugins) | 40 | 6,919 | 86% |
-| All 15 plugins | 81 | 13,915 | 174% |
+| This repo's `.claude/settings.json` (4 plugins) | 30 | 4,694 | 59% |
+| `examples/consumer` (9 plugins) | 40 | 6,945 | 87% |
+| All 16 plugins | 82 | 14,154 | 177% |
 
 Both shipped sets fit; they did not before descriptions were cut to about 150 characters (they
-listed 12,571 and 22,647). All 15 at once still overflow a 200k model, so enable the plugins a
+listed 12,571 and 22,647). All 16 at once still overflow a 200k model, so enable the plugins a
 project uses, not the marketplace. Claude Code's bundled skills share the same budget, so the
-consumer's 14% headroom is about all a nine-plugin set has; on a 1M-token model the budget is
+consumer's 13% headroom is about all a nine-plugin set has; on a 1M-token model the budget is
 40,000 characters and every set fits. Keep new descriptions to identity plus two or three
 trigger phrases (asset-forge's `guides/skills.md`).
 

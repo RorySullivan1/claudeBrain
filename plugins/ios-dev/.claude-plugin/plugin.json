@@ -1,0 +1,15 @@
+{
+  "name": "ios-dev",
+  "version": "0.1.0",
+  "description": "iOS app development without a Mac: build and test on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "ios",
+    "swift",
+    "xcode",
+    "simulator"
+  ]
+}
