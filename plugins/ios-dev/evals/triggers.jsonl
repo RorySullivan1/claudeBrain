@@ -2,3 +2,7 @@
 {"id": "ios-cloud-build-2", "prompt": "Add a Reset button to the SwiftUI counter screen and make sure the app still builds.", "expect": ["skill:ios-cloud-build"]}
 {"id": "ios-cloud-build-para", "prompt": "I don't own any Apple hardware. How can I see what my phone app looks like after your last change?", "expect": ["skill:ios-cloud-build"]}
 {"id": "ios-cloud-build-neg", "prompt": "The GitHub Actions run for our Python package failed in pytest on ubuntu-latest. Work out why.", "reject": ["skill:ios-cloud-build"]}
+{"id": "ios-app-planning-1", "prompt": "I want to make an iPhone app for tracking my houseplants. Should I use SwiftUI or React Native?", "expect": ["skill:ios-app-planning"]}
+{"id": "ios-app-planning-para", "prompt": "My bakery already has a website. Is it worth getting something into the App Store too, and what would I make it with?", "expect": ["skill:ios-app-planning"]}
+{"id": "ios-app-planning-neg", "prompt": "Plan a Power Apps canvas app that our technicians open on their phones to log site visits.", "reject": ["skill:ios-app-planning"]}
+{"id": "ios-app-planning-neg-build", "prompt": "The SwiftUI settings screen is finished. Run the iPhone app's tests and show me the screen.", "expect": ["skill:ios-cloud-build"], "reject": ["skill:ios-app-planning"]}
