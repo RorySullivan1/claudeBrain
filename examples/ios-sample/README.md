@@ -4,6 +4,9 @@ A one-screen SwiftUI app that proves an iOS app can be built and tested with no 
 [`ios-sample`](../../.github/workflows/ios-sample.yml) workflow builds it on a GitHub Mac runner
 and runs one unit test and one UI test in an iPhone simulator. It needs no Apple account.
 
+That workflow is the one ios-dev ships, narrowed to this folder. To build your own app the same way,
+enable ios-dev in its repository and run `/install-ios-build`.
+
 | Path | What it is |
 |---|---|
 | `project.yml` | The project definition. Edit this, never an Xcode project file. |
