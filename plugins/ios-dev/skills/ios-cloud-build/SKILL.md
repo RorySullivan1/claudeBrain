@@ -18,6 +18,10 @@ that the app builds, or that a screen looks right, without a run for that exact 
 
 If `xcodebuild -version` works on this machine, build here instead.
 
+**If the user is new to iOS**, explain an Apple term the first time it affects them, such as a scheme they
+must choose or a signing error. Search `${CLAUDE_PLUGIN_ROOT}/references/plain-language-terms.md` for
+that one term; its first lines say how.
+
 ## Before the first change
 
 1. **Find the workflow** in `.github/workflows` that runs `xcodebuild` and uploads an `ios-report`

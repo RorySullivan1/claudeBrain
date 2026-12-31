@@ -76,7 +76,9 @@ plugin's `ios-cloud-build` skill to wait for it and read it. It works once that 
 
 ## 7. Report
 
-Say what was installed, the branch or pull request, and the first run's result. Mention these:
+Say what was installed, the branch or pull request, and the first run's result. If the user is new to
+iOS, look up any term they need, such as scheme or simulator, in
+`${CLAUDE_PLUGIN_ROOT}/references/plain-language-terms.md`. Mention these:
 
 - It skips pull requests that change only documentation, so don't make it a required check: a
   skipped run leaves a required check pending and blocks the merge.

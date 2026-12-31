@@ -18,7 +18,8 @@ technical choice and explain it; they correct the facts about their idea.
 - **One pick, one reason, one trade-off.** Don't hand a beginner a comparison table to judge.
 - **A web page is a real answer.** It is cheaper to make, needs no review, and works on every phone.
 - **Plain words.** Explain a term the first time you use it: "SwiftUI, Apple's own toolkit for building
-  screens".
+  screens". Before you explain an Apple term, search
+  `${CLAUDE_PLUGIN_ROOT}/references/plain-language-terms.md` for it; its first lines say how.
 - **Say what is unproven.** See [Expo](#expo-is-unproven-here).
 
 ## 1. Learn the four facts
