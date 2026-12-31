@@ -1,0 +1,4 @@
+{"id": "ios-cloud-build-1", "prompt": "I only have Windows. Build my iPhone app on a GitHub Mac runner and tell me if the tests pass.", "expect": ["skill:ios-cloud-build"]}
+{"id": "ios-cloud-build-2", "prompt": "Add a Reset button to the SwiftUI counter screen and make sure the app still builds.", "expect": ["skill:ios-cloud-build"]}
+{"id": "ios-cloud-build-para", "prompt": "I don't own any Apple hardware. How can I see what my phone app looks like after your last change?", "expect": ["skill:ios-cloud-build"]}
+{"id": "ios-cloud-build-neg", "prompt": "The GitHub Actions run for our Python package failed in pytest on ubuntu-latest. Work out why.", "reject": ["skill:ios-cloud-build"]}

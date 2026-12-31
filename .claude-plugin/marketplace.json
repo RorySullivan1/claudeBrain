@@ -170,6 +170,17 @@
         "frontend",
         "react"
       ]
+    },
+    {
+      "name": "ios-dev",
+      "source": "./plugins/ios-dev",
+      "description": "iOS app development without a Mac: build and test on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.",
+      "keywords": [
+        "ios",
+        "swift",
+        "xcode",
+        "simulator"
+      ]
     }
   ]
 }

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Read a Mac run's build errors, failed tests and screenshots without a Mac.
 
-Finds the ios-sample run for a commit, downloads the report it uploaded and prints what went
+Finds the iOS workflow's run for a commit, downloads the report it uploaded and prints what went
 wrong. When a run left no report, or the report doesn't explain the failure, the errors come from
 the job log instead. Needs Python 3.9+ and a signed-in `gh`; uses only `gh api` over REST.
 
     python3 read_run.py                       # the run for HEAD
+    python3 read_run.py --wait 45             # wait up to 45 minutes for that run to finish
     python3 read_run.py --commit 1a2b3c4      # the run for another commit
     python3 read_run.py --run 52632848031     # one run by its id
     python3 read_run.py --report DIR [--log FILE]   # offline: a saved report, a saved log
+
+The iOS workflow is the one in .github/workflows that uploads an `ios-report` artifact; name it with
+--workflow if there are several.
 
 Exit code: 0 the run passed, 1 it failed, 2 it couldn't be read, 3 there is no finished run yet.
 """
@@ -21,7 +25,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -32,6 +38,10 @@ LOG_TIME = re.compile(r"^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ?")
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 LOG_ERROR = re.compile(r"^(?P<file>/.+?):(?P<line>\d+):(?:(?P<column>\d+):)? (?:fatal )?error: (?P<message>.+)$")
 LOG_TAIL = 30
+LOG_WIDTH = 300  # xcodebuild prints whole compiler commands on one line
+NAME_SUFFIX = re.compile(r"_\d+_[0-9A-F-]{36}(?=\.\w+$)")
+POLL_SECONDS = 60
+NO_RUN_SECONDS = 180  # GitHub lists a run within seconds of a push; after this, none is coming
 
 
 class CannotRead(Exception):
@@ -39,6 +49,10 @@ class CannotRead(Exception):
 
 
 class NotFinished(Exception):
+    pass
+
+
+class NoRun(NotFinished):
     pass
 
 
@@ -63,13 +77,42 @@ def this_repo() -> str:
     return "/".join(re.split(r"[/:]", url.removesuffix(".git"))[-2:])
 
 
+def this_workflow() -> str:
+    folder = Path(run_command("git", "rev-parse", "--show-toplevel").decode().strip()) / ".github/workflows"
+    found = sorted(path.name for path in folder.glob("*.y*ml") if ARTIFACT in path.read_text(encoding="utf-8"))
+    if len(found) != 1:
+        raise CannotRead(f"{len(found)} workflows upload {ARTIFACT} ({', '.join(found) or 'none'}): "
+                         "name the iOS one with --workflow")
+    return found[0]
+
+
 def find_run(repo: str, workflow: str, commit: str) -> dict:
     # The API matches head_sha only against a full SHA.
     sha = run_command("git", "rev-parse", "--verify", f"{commit}^{{commit}}").decode().strip()
     runs = json.loads(api(f"repos/{repo}/actions/workflows/{workflow}/runs?head_sha={sha}"))["workflow_runs"]
     if not runs:
-        raise NotFinished(f"no {workflow} run for {sha[:7]}: is it pushed, and does it touch the app?")
+        raise NoRun(f"no {workflow} run for {sha[:7]}: is it pushed, does the push match the workflow's "
+                    "triggers, and is its pull request free of merge conflicts?")
     return max(runs, key=lambda run: run["created_at"])
+
+
+def finished_run(fetch: Callable[[], dict], wait_minutes: float) -> dict:
+    """The run once it has completed, checking again until wait_minutes have passed."""
+    waited = 0
+    while True:
+        try:
+            run = fetch()
+            if run["status"] == "completed":
+                return run
+            raise NotFinished(f"still {run['status']}: {run['html_url']}")
+        except NotFinished as reason:
+            limit = wait_minutes * 60
+            if isinstance(reason, NoRun):
+                limit = min(limit, NO_RUN_SECONDS)
+            if waited >= limit:
+                raise
+        time.sleep(POLL_SECONDS)
+        waited += POLL_SECONDS
 
 
 def download_report(repo: str, run_id: int, out: Path) -> bool:
@@ -121,8 +164,9 @@ def build_errors(report: Path) -> list[dict]:
     return sorted(errors, key=lambda e: e["file"] is None)
 
 
-def failed_tests(report: Path) -> list[dict]:
-    failures = []
+def test_results(report: Path) -> tuple[list[str], list[dict]]:
+    """The names of the passed tests, and the failed tests with their messages."""
+    passed, failures = [], []
 
     def messages(node: dict) -> list[str]:
         own = [node["name"]] if node.get("nodeType") == "Failure Message" else []
@@ -130,22 +174,24 @@ def failed_tests(report: Path) -> list[dict]:
 
     def walk(node: dict) -> None:
         if node.get("nodeType") == "Test Case":
+            name = node.get("nodeIdentifier") or node["name"]
             if node.get("result") == "Failed":
-                failures.append({"test": node.get("nodeIdentifier") or node["name"],
-                                 "messages": messages(node)})
+                failures.append({"test": name, "messages": messages(node)})
+            elif node.get("result") == "Passed":
+                passed.append(name)
             return
         for child in node.get("children", []):
             walk(child)
 
     for root in load(report / "tests.json").get("testNodes", []):
         walk(root)
-    return failures
+    return passed, failures
 
 
 def screenshots(report: Path) -> list[dict]:
     folder = report / "attachments"
     manifest = load(folder / "manifest.json") or []
-    return [{"test": test.get("testIdentifier"), "name": item.get("suggestedHumanReadableName"),
+    return [{"test": test.get("testIdentifier"), "name": NAME_SUFFIX.sub("", item.get("suggestedHumanReadableName") or ""),
              "path": str(folder / item["exportedFileName"])}
             for test in manifest for item in test.get("attachments", [])
             if Path(item["exportedFileName"]).suffix.lower() in IMAGES]
@@ -163,14 +209,15 @@ def log_errors(log: str) -> tuple[list[dict], list[str]]:
             if error not in errors:  # xcodebuild repeats each error in its closing summary
                 errors.append(error)
     end = next((i for i, line in enumerate(lines) if line.startswith("##[error]")), len(lines) - 1)
-    return errors, lines[max(0, end + 1 - LOG_TAIL):end + 1]
+    return errors, [line[:LOG_WIDTH] for line in lines[max(0, end + 1 - LOG_TAIL):end + 1]]
 
 
 # --- Output -----------------------------------------------------------------------------------
 
 def read(report: Path, log: str | None) -> dict:
     summary = load(report / "test-summary.json")
-    return {"errors": build_errors(report), "failed_tests": failed_tests(report),
+    passed, failed = test_results(report)
+    return {"errors": build_errors(report), "failed_tests": failed, "passed_tests": passed,
             "tests": {"passed": summary.get("passedTests", 0), "failed": summary.get("failedTests", 0)}
                      if summary else None,
             "screenshots": screenshots(report), "log_tail": []} | (from_log(log) if log else {})
@@ -199,6 +246,7 @@ def render(result: dict) -> str:
     tests = result["tests"]
     out.append(f"\nTests: {tests['passed']} passed, {tests['failed']} failed" if tests
                else "\nTests: no results in the report")
+    out += [f"  passed: {name}" for name in result["passed_tests"]]
     if result["screenshots"]:
         out.append(f"\nScreenshots ({len(result['screenshots'])})")
         out += [f"  {s['path']}  ({s['test']}: {s['name']})" for s in result["screenshots"]]
@@ -212,7 +260,8 @@ def main() -> int:
     parser.add_argument("--commit", default="HEAD")
     parser.add_argument("--run", type=int, help="a run id, instead of a commit")
     parser.add_argument("--repo", help="owner/name; default: the origin remote")
-    parser.add_argument("--workflow", default="ios-sample.yml")
+    parser.add_argument("--workflow", help="its file name; default: the one that uploads ios-report")
+    parser.add_argument("--wait", type=float, default=0, metavar="MINUTES", help="wait this long for the run to finish")
     parser.add_argument("--out", type=Path, help="where to put the report; default: a new temporary folder")
     parser.add_argument("--report", type=Path, help="read this saved report and make no network calls")
     parser.add_argument("--log", type=Path, help="with --report: a saved job log")
@@ -224,16 +273,20 @@ def main() -> int:
         failed = bool(result["errors"] or result["failed_tests"] or result["log_tail"])
     else:
         repo = args.repo or this_repo()
-        run = (json.loads(api(f"repos/{repo}/actions/runs/{args.run}")) if args.run
-               else find_run(repo, args.workflow, args.commit))
-        if run["status"] != "completed":
-            raise NotFinished(f"still {run['status']}: {run['html_url']}")
+        if args.run:
+            def fetch() -> dict: return json.loads(api(f"repos/{repo}/actions/runs/{args.run}"))
+        else:
+            workflow = args.workflow or this_workflow()
+            def fetch() -> dict: return find_run(repo, workflow, args.commit)
+        run = finished_run(fetch, args.wait)
         out = args.out or Path(tempfile.mkdtemp(prefix="ios-report-"))
         download_report(repo, run["id"], out)
         failed = run["conclusion"] != "success"
         result = read(out, None)
         jobs = failed_jobs(repo, run["id"]) if failed else []
-        if jobs and not (result["errors"] or result["failed_tests"]):
+        # A job stopped partway has a log, but nothing in it failed.
+        stopped = run["conclusion"] == "cancelled" and jobs and jobs[0].get("steps")
+        if jobs and not stopped and not (result["errors"] or result["failed_tests"]):
             result |= explain(repo, jobs[0])
         result["run"] = {"id": run["id"], "conclusion": run["conclusion"], "url": run["html_url"]}
         result["failed_steps"] = [f"{job['name']} / {step['name']}" for job in jobs
