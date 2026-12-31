@@ -1,7 +1,0 @@
-## Summary
-
-## Closes
-
-## Changes
-
-## Testing

@@ -1,18 +1,3 @@
-# Personal, machine-local Claude memory — never committed.
-# Anchored to the repo root so it only ignores the factory's own personal file.
-# (examples/consumer/CLAUDE.local.md is intentionally tracked as a labeled sample.)
-/CLAUDE.local.md
-
-# Per-machine Claude Code settings (e.g. a local-path marketplace for in-place plugin dev).
-.claude/settings.local.json
-
-# OS / editor noise
-.DS_Store
-Thumbs.db
-*.swp
-.idea/
-.vscode/
-
-# Python bytecode from hook scripts
-__pycache__/
-*.pyc
+# Generated from project.yml by XcodeGen; never edited or committed.
+*.xcodeproj/
+build/

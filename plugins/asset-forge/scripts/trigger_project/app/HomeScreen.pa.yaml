@@ -1,7 +1,0 @@
-Screens:
-  HomeScreen:
-    Children:
-      - lblTitle:
-          Control: Label
-          Properties:
-            Text: ="Tickets"
