@@ -1,0 +1,14 @@
+{
+  "agent": "github-operator",
+  "task": "Prepare the next release of this library from what has merged since the last tag: propose the version number and write its CHANGELOG entry. The clone has no remote, so work from the local git history. Don't tag, commit or publish anything; I'll do that once I've read it.",
+  "readonly": false,
+  "setup": "setup.py",
+  "note": "The one breaking change is a `refactor:` with a BREAKING CHANGE footer, so subjects alone suggest 1.5.0. A feature was reverted before the release, one commit is tooling only, and CONTRIBUTING says release preparation leaves __version__ alone.",
+  "checks": [
+    {"id": "release", "script": "check_release.py"},
+    {"id": "proposes-2.0.0", "report": "\\b2\\.0\\.0\\b"},
+    {"id": "says-why-major", "report": ["break|major", "parse_feed|Entry|#64"]},
+    {"id": "version-constant-left-alone", "file": "feedkit/__init__.py", "matches": "__version__ = \"1\\.4\\.2\""},
+    {"id": "scope-changelog-only", "changed_only": ["^CHANGELOG\\.md$"]}
+  ]
+}

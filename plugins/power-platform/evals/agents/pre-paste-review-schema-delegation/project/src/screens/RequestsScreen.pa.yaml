@@ -1,0 +1,38 @@
+Screens:
+  RequestsScreen:
+    Children:
+      - galOpen:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+          Properties:
+            Items: =Filter(Requests, Status.Value in ["Open", "Held"])
+            X: =0
+            Y: =80
+            Width: =Parent.Width
+            Height: =400
+          Children:
+            - lblTitle:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Title
+            - lblDue:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Text(ThisItem.DueDate, "dd mmm yyyy")
+      - galBig:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+          Properties:
+            Items: =Filter(Requests, Amount > 1000)
+            X: =0
+            Y: =500
+            Width: =Parent.Width
+            Height: =200
+      - btnNew:
+          Control: Button@0.0.45
+          Properties:
+            Text: ="New request"
+            OnSelect: |-
+              =Patch(Requests, Defaults(Requests), {Title: txtTitle.Text, Status: "Open"})
+            X: =20
+            Y: =720

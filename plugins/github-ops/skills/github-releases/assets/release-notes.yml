@@ -1,0 +1,125 @@
+# release-notes: draft a GitHub release with generated notes when a version tag is pushed.
+#
+# Install by copying this file to .github/workflows/release-notes.yml, and release.yml
+# (beside it in the github-releases skill) to .github/release.yml for the note categories.
+# On a pushed tag that looks like a version (v1.2.3, v2.0.0-rc.1), it creates a DRAFT release
+# with GitHub's generated notes: merged PRs since the previous release, grouped by label.
+# It never publishes. A person curates the draft (highlights, breaking changes, upgrade
+# notes: see the github-releases skill) and presses Publish. A tag with a `-` suffix is
+# marked as a pre-release, so it can't become "Latest".
+#   - A tag that already has a release, draft or published, is left alone: re-pushing or
+#     re-running never makes a second draft.
+#   - A tag that doesn't match RELEASE_TAG_PATTERN is skipped with a notice.
+# Run it by hand (Actions > release-notes > Run workflow) to draft notes for a tag that
+# already exists; it doesn't create tags.
+# Settings (repository variables, all optional):
+#   RELEASE_NOTES         on | off (default on)
+#   RELEASE_TAG_PATTERN   Python regex a tag must match
+#                         (default ^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$)
+# Probed against a fake API: probes/probe_release_notes.py in the github-releases skill (github-ops plugin)
+name: release-notes
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to draft notes for, e.g. v1.4.0"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-notes-${{ github.ref_name }}-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Draft the release
+        env:
+          TOKEN: ${{ github.token }}
+          MODE: ${{ vars.RELEASE_NOTES || 'on' }}
+          PATTERN: ${{ vars.RELEASE_TAG_PATTERN || '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$' }}
+          EVENT: ${{ github.event_name }}
+          PUSHED_TAG: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          API: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.error, urllib.parse, urllib.request
+
+          E = os.environ
+          API, REPO = E["API"].rstrip("/"), E["REPO"]
+          MODE = E.get("MODE", "on").strip().lower()
+          TAG = (E.get("INPUT_TAG") if E.get("EVENT") == "workflow_dispatch" else E.get("PUSHED_TAG") or "").strip()
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def call(method, path, body=None):
+              """(status, json). A transport failure is status 0, never an exception."""
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(f"{API}/{path}", data=data, method=method, headers={
+                  "Authorization": f"Bearer {E['TOKEN']}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return r.status, json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read() or b"{}")
+                  except ValueError:
+                      return e.code, {}
+              except (OSError, ValueError) as e:
+                  return 0, {"message": str(e)}
+
+          def need(method, path, what, body=None, ok=()):
+              status, out = call(method, path, body)
+              if not (200 <= status < 300 or status in ok):
+                  msg = out.get("message", out) if isinstance(out, dict) else out
+                  say("error", f"{what}: {method} {path} -> HTTP {status}: {msg}. No release drafted.")
+                  sys.exit(1)
+              return status, out
+
+          if MODE == "off":
+              say("", "RELEASE_NOTES is off; nothing drafted."); sys.exit(0)
+          if MODE != "on":
+              say("error", f"RELEASE_NOTES must be on or off, not {MODE!r}. Nothing was changed."); sys.exit(1)
+          try:
+              pattern = re.compile(E.get("PATTERN", ""))
+          except re.error as e:
+              say("error", f"RELEASE_TAG_PATTERN is not a valid regex: {e}. Nothing was changed."); sys.exit(1)
+          if not TAG:
+              say("error", "No tag given. Nothing was changed."); sys.exit(1)
+          if not pattern.search(TAG):
+              say("notice", f"Tag {TAG!r} doesn't match RELEASE_TAG_PATTERN; no release drafted."); sys.exit(0)
+
+          quoted = urllib.parse.quote(TAG, safe="")
+          status, _ = need("GET", f"repos/{REPO}/git/ref/tags/{quoted}", "tag lookup", ok=(404,))
+          if status == 404:
+              say("error", f"Tag {TAG!r} does not exist. Push it first; this workflow doesn't create tags."); sys.exit(1)
+
+          # Drafts aren't returned by the by-tag lookup, so scan the list (newest first).
+          for page in range(1, 4):
+              _, rels = need("GET", f"repos/{REPO}/releases?per_page=100&page={page}", "release list")
+              hit = next((r for r in rels if r.get("tag_name") == TAG), None)
+              if hit:
+                  state = "a draft" if hit.get("draft") else "a published release"
+                  say("notice", f"Tag {TAG} already has {state}: {hit.get('html_url', '')}. Nothing changed."); sys.exit(0)
+              if len(rels) < 100:
+                  break
+
+          pre = "-" in TAG
+          _, rel = need("POST", f"repos/{REPO}/releases", "create release", {
+              "tag_name": TAG, "name": TAG, "draft": True, "prerelease": pre, "generate_release_notes": True})
+          say("", f"Drafted {'pre-release ' if pre else ''}{TAG}: {rel.get('html_url', '')}. "
+              "Curate the notes, then publish it.")
+          PY

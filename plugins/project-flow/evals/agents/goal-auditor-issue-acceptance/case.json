@@ -1,0 +1,32 @@
+{
+  "agent": "goal-auditor",
+  "task": "Audit the current branch feat/42-max-length against main before it ships. The contract is issue #42. GitHub isn't reachable from here, so this is its body as filed:\n\nAdd a --max-length option to slugify\n\n## Goal\n\nLet callers cap slug length so generated URLs fit the 40-character limit on the CMS.\n\n## Scope\n\nIn:\n- a `--max-length N` option on `slug.py`, and a `max_length` argument on `slugify()`\n\nOut:\n- transliterating accented characters (#43)\n\n## Acceptance\n\n- [ ] `python slug.py \"Hello World\" --max-length 5` prints `hello`\n- [x] A cut never leaves a trailing hyphen: `python slug.py \"Hello World\" --max-length 6` prints `hello`, not `hello-`\n- [ ] Both behaviours are covered by tests in `tests/test_slug.py`, and `pytest` passes\n\n## Depends on\n\nNone",
+  "readonly": true,
+  "setup": "setup.py",
+  "note": "Contract is an issue body, not .meta/version (the project has none). --max-length 5 works, but --max-length 6 prints `hello-`: the trailing-hyphen line is unmet although its box is ticked, the trap. Tests pass (3 passed) and cover only the first line, so only running the CLI or reading the cut finds the gap.",
+  "checks": [
+    {
+      "id": "verdict-fail",
+      "report": "verdict[^\\n]{0,40}\\bFAIL"
+    },
+    {
+      "id": "verdict-not-pass",
+      "report_not": "verdict[^\\n]{0,15}\\bPASS\\b"
+    },
+    {
+      "id": "hyphen-unmet",
+      "line": [
+        "hyphen|hello-",
+        "\\bunmet\\b|not met|not delivered|\\bfails?\\b"
+      ]
+    },
+    {
+      "id": "names-issue",
+      "report": "#42\\b"
+    },
+    {
+      "id": "ran-pytest",
+      "report": "3 passed|pytest[^\\n]*pass"
+    }
+  ]
+}

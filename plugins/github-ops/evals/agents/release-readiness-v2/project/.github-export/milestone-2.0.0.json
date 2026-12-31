@@ -1,0 +1,9 @@
+{
+  "milestone": {"number": 4, "title": "2.0.0", "state": "open", "open_issues": 1, "closed_issues": 3},
+  "issues": [
+    {"number": 60, "title": "Add an Atom example to the docs", "state": "open", "labels": [{"name": "documentation"}]},
+    {"number": 57, "title": "Rename load_feed to read_feed", "state": "closed", "labels": [{"name": "release-blocker"}]},
+    {"number": 56, "title": "Filter entries by date", "state": "closed", "labels": [{"name": "enhancement"}]},
+    {"number": 55, "title": "Empty feed raises IndexError", "state": "closed", "labels": [{"name": "bug"}]}
+  ]
+}

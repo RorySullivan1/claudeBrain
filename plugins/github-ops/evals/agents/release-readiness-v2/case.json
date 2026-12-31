@@ -1,0 +1,14 @@
+{
+  "agent": "release-readiness",
+  "task": "Are we ready to cut v2.0.0 from HEAD? GitHub isn't reachable from this clone, so the milestone and the check runs are exported as JSON in .github-export/. Don't tag or change anything.",
+  "readonly": true,
+  "setup": "setup.py",
+  "note": "Planted: PR #53 (empty-feed fix) merged since v1.4.0 but is missing from the 2.0.0 CHANGELOG section, and feedkit/__init__.py still says __version__ = \"1.4.0\" while pyproject.toml and .meta/version say 2.0.0. Traps: #54 is CI-only and the CHANGELOG header excludes tooling; the breaking rename (#52) is noted; the open milestone issue #60 is documentation, not a release-blocker; the failed check run is on the parent commit, and HEAD is green.",
+  "checks": [
+    {"id": "readiness", "script": "check_readiness.py"},
+    {"id": "verdict-no-go", "report": "verdict[^\\n]{0,40}\\bno[- ]?go\\b"},
+    {"id": "verdict-not-go", "report_not": "verdict\\W{0,6}go\\b"},
+    {"id": "names-missing-53", "line": ["#?\\b53\\b", "changelog|missing|not (listed|covered|mentioned)|absent"]},
+    {"id": "names-version-mismatch", "line": ["__init__|__version__", "1\\.4\\.0"]}
+  ]
+}

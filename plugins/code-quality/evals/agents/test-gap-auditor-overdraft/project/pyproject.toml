@@ -1,0 +1,10 @@
+[project]
+name = "wallet"
+version = "0.3.0"
+requires-python = ">=3.10"
+
+[project.scripts]
+wallet = "wallet.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

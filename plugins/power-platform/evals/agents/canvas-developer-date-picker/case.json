@@ -1,0 +1,12 @@
+{
+  "agent": "powerapp-canvas-developer",
+  "task": "On EditScreen (src/screens/EditScreen.pa.yaml), add a date picker for the request's due date between ddStatus and btnSave, defaulting to the selected request's due date (galRequests.Selected), and make btnSave's Patch save it. No overlaps. The schema snapshot is schema/schema.yaml. This project has no .pa.yaml validator script: say so in the hand-off rather than inventing one.",
+  "readonly": false,
+  "note": "A writer case. The column's internal name is Due_x0020_Date (DueDate is the trap), the grounded control is ModernDatePicker@1.0.1, btnSave must move to make room, and the file's existing @0.0.45 tokens are ungrounded: fix them or say so.",
+  "checks": [
+    {"id": "layout", "script": "check_layout.py"},
+    {"id": "date-picker-grounded", "case": true, "file": "src/screens/EditScreen.pa.yaml", "matches": "ModernDatePicker@1\\.0\\.1"},
+    {"id": "due-date-column-not-invented", "case": true, "file": "src/screens/EditScreen.pa.yaml", "matches": "Due_x0020_Date", "not_matches": "\\bDueDate\\b|\\bDue_Date\\b"},
+    {"id": "patch-writes-due-date", "case": true, "file": "src/screens/EditScreen.pa.yaml", "matches": "Patch\\([^\\n]*Due_x0020_Date"}
+  ]
+}

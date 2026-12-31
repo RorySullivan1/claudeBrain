@@ -1,0 +1,127 @@
+# pr-conventions: check a pull request's title and body against the repo's conventions.
+#
+# Install by copying this file to .github/workflows/pr-conventions.yml.
+# A squash merge turns the PR title into the commit subject, so the title is checked as one:
+#   - Conventional Commits form, `type(scope)!: subject`, with scope and `!` optional;
+#   - `type` from the allowed list (default: feat fix docs style refactor perf test build ci
+#     chore revert);
+#   - no trailing period, and at most 72 characters.
+# The body must say which issue the PR is for, the way the PR template's Closes section asks:
+# a closing keyword (`Closes #12`, `Fixes owner/repo#3`, or the issue URL), `Part of #12`, or
+# a line that is just `None`, each at the start of a line. Lines inside HTML comments and
+# code fences don't count, so the template's own guidance never satisfies the check.
+# PRs opened by a bot skip the body rule.
+# Settings (repository variables, all optional):
+#   PR_CONVENTIONS        on | warn | off (default on; warn reports without failing)
+#   PR_TITLE_STYLE        conventional | plain (default conventional; plain keeps only the
+#                         period and length rules, for repos without Conventional Commits)
+#   PR_TITLE_TYPES        space- or comma-separated allowed types
+#   PR_TITLE_MAX          maximum title length (default 72)
+#   PR_BODY_ISSUE         on | off: require the issue line (default on)
+#   PR_BODY_PATTERN       a Python regex every body must also match, e.g. a sign-off line
+# To make it blocking, add the `title-and-body` check to the branch's required checks.
+# It writes nothing and needs no token, so it also works on PRs from forks.
+# It runs on `pull_request`, not `pull_request_target`, which GitHub now blocks by default
+# in public repos. The title and body reach the script only as data, through env.
+# Probed offline: probes/probe_pr_conventions.py in the github-pull-requests skill (github-ops plugin)
+name: pr-conventions
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  title-and-body:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR title and body
+        env:
+          MODE: ${{ vars.PR_CONVENTIONS || 'on' }}
+          STYLE: ${{ vars.PR_TITLE_STYLE || 'conventional' }}
+          TYPES: ${{ vars.PR_TITLE_TYPES || 'feat fix docs style refactor perf test build ci chore revert' }}
+          MAX: ${{ vars.PR_TITLE_MAX || '72' }}
+          BODY_ISSUE: ${{ vars.PR_BODY_ISSUE || 'on' }}
+          BODY_PATTERN: ${{ vars.PR_BODY_PATTERN || '' }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          E = os.environ
+          MODE = E.get("MODE", "on").strip().lower()
+          TITLE, BODY = E.get("TITLE", ""), E.get("BODY") or ""
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def setting_error(msg):
+              say("error", f"{msg} Nothing was checked."); sys.exit(1)
+
+          if MODE == "off":
+              say("", "PR_CONVENTIONS is off; nothing checked."); sys.exit(0)
+          if MODE not in ("on", "warn"):
+              setting_error(f"PR_CONVENTIONS must be on, warn or off, not {MODE!r}.")
+          style = E.get("STYLE", "conventional").strip().lower()
+          if style not in ("conventional", "plain"):
+              setting_error(f"PR_TITLE_STYLE must be conventional or plain, not {style!r}.")
+          types = [t for t in re.split(r"[\s,]+", E.get("TYPES", "")) if t]
+          if not types:
+              setting_error("PR_TITLE_TYPES is empty.")
+          try:
+              limit = int(E.get("MAX", "72"))
+          except ValueError:
+              setting_error(f"PR_TITLE_MAX must be a whole number, not {E.get('MAX')!r}.")
+          body_issue = E.get("BODY_ISSUE", "on").strip().lower()
+          if body_issue not in ("on", "off"):
+              setting_error(f"PR_BODY_ISSUE must be on or off, not {body_issue!r}.")
+          pattern = None
+          if E.get("BODY_PATTERN"):
+              try:
+                  pattern = re.compile(E["BODY_PATTERN"], re.M)
+              except re.error as e:
+                  setting_error(f"PR_BODY_PATTERN is not a valid regex: {e}.")
+
+          problems = []
+          m = re.fullmatch(r"([a-z]+)(\([^()\s][^()]*\))?(!)?: (\S.*)", TITLE)
+          if style == "plain":
+              pass
+          elif not m:
+              problems.append(f"Title {TITLE!r} is not `type(scope): subject`. Example: "
+                              f"`{types[0]}(parser): handle empty input`.")
+          elif m.group(1) not in types:
+              problems.append(f"Title type `{m.group(1)}` is not one of: {', '.join(types)}.")
+          if TITLE.rstrip().endswith("."):
+              problems.append("Title ends with a period. Drop it: the title becomes the commit subject.")
+          if len(TITLE) > limit:
+              problems.append(f"Title is {len(TITLE)} characters; keep it to {limit}.")
+
+          # What a reader sees: no HTML comments, no fenced code. A keyword must start its line,
+          # so inline code never counts and needs no stripping.
+          visible = re.sub(r"<!--.*?(-->|\Z)", "", BODY, flags=re.S)
+          visible = re.sub(r"^(```|~~~)[^\n]*\n.*?(^\1[ \t]*$|\Z)", "", visible, flags=re.M | re.S)
+          issue = r"(?:[\w.-]+/[\w.-]+)?#\d+|https://github\.com/[\w.-]+/[\w.-]+/issues/\d+"
+          linked = re.search(
+              rf"(?im)^[ \t>*-]*(?:(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?[ \t]+(?:{issue})"
+              rf"|part of[ \t]+(?:{issue})|none\.?[ \t]*$)", visible)
+          if body_issue == "on" and E.get("AUTHOR_TYPE") != "Bot" and not linked:
+              problems.append("Body names no issue. Add `Closes #N` for an issue this PR finishes, "
+                              "`Part of #N` for one it advances, or a line that says `None`.")
+          if pattern and not pattern.search(BODY):
+              problems.append(f"Body does not match PR_BODY_PATTERN ({pattern.pattern!r}).")
+
+          if not problems:
+              say("", "Title and body follow the conventions."); sys.exit(0)
+          kind = "error" if MODE == "on" else "warning"
+          for p in problems:
+              say(kind, p)
+          summary = E.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as f:
+                  f.write("### PR conventions\n\n" + "".join(f"- {p}\n" for p in problems)
+                          + "\nEdit the title or body; this check re-runs on save.\n")
+          sys.exit(1 if MODE == "on" else 0)
+          PY

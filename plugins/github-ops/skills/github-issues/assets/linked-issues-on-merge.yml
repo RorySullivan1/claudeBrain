@@ -1,0 +1,183 @@
+# linked-issues-on-merge: close (or, opted in, delete) the issues a merged PR names.
+#
+# Install by copying this file to .github/workflows/linked-issues-on-merge.yml.
+# GitHub closes `Closes #N` issues by itself only when the PR targets the default branch.
+# This fills the rest:
+#   - close (the default): a PR merged into any OTHER branch closes each issue its body
+#     names with a closing keyword, as "completed", with a comment pointing at the PR.
+#     PRs into the default branch are left to GitHub.
+#   - delete (opt-in, irreversible): also deletes each named issue that carries the
+#     `delete-on-merge` label, on any base branch, and lists what went in a PR comment.
+#     The built-in token cannot delete issues (GitHub requires repo admin), so this mode
+#     needs a LINKED_ISSUES_TOKEN secret from an admin. Without it the run fails before
+#     writing anything. Epics and sub-issues are closed, never deleted, so epic-autoclose
+#     keeps counting right.
+#   - off: do nothing.
+# Settings: repository variable LINKED_ISSUES_MODE (close | delete | off), optional
+# LINKED_ISSUES_DELETE_LABEL, optional secret LINKED_ISSUES_TOKEN. Closes made with the
+# built-in token do not start other workflows (epic-autoclose won't cascade from them);
+# closes made with LINKED_ISSUES_TOKEN do.
+# Only keyword references in the PR body count, outside HTML comments and code, as on
+# GitHub; `Part of #N` and bare `#N` never close. Issues in other repositories are skipped.
+# It runs on `pull_request`, so the file must be on the PR's base branch (a release branch
+# needs its own copy), and a PR from a fork gets a read-only token: those are reported and
+# left alone. Not `pull_request_target`, which GitHub now blocks by default in public repos.
+# It checks out no code; the PR body reaches the script only as data, through env.
+# Probed against a fake API: probes/probe_linked_issues.py in the github-issues skill (github-ops plugin)
+name: linked-issues-on-merge
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  linked-issues:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close or delete linked issues
+        env:
+          TOKEN: ${{ secrets.LINKED_ISSUES_TOKEN || github.token }}
+          ADMIN_TOKEN: ${{ secrets.LINKED_ISSUES_TOKEN }}
+          MODE: ${{ vars.LINKED_ISSUES_MODE || 'close' }}
+          DELETE_LABEL: ${{ vars.LINKED_ISSUES_DELETE_LABEL || 'delete-on-merge' }}
+          API: ${{ github.api_url }}
+          GRAPHQL: ${{ github.graphql_url }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, urllib.error, urllib.request
+
+          E = os.environ
+          API, REPO, PR, BASE = E["API"].rstrip("/"), E["REPO"], E["PR"], E["BASE"]
+          MODE, LABEL = E.get("MODE", "close").strip().lower(), E.get("DELETE_LABEL", "delete-on-merge")
+          failed = False
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def call(method, url, token, payload=None):
+              """(status, json). A transport failure is status 0, never an exception."""
+              req = urllib.request.Request(url, method=method, headers={
+                  "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"},
+                  data=None if payload is None else json.dumps(payload).encode())
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return r.status, json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read() or b"{}")
+                  except ValueError:
+                      return e.code, {}
+              except (OSError, ValueError) as e:
+                  return 0, {"message": str(e)}
+
+          def must(method, path, token, payload=None):
+              global failed
+              status, body = call(method, f"{API}/{path}", token, payload)
+              if not 200 <= status < 300:
+                  say("error", f"{method} {path} -> HTTP {status}: {body.get('message', body)}")
+                  failed = True
+                  return None
+              return body
+
+          if MODE == "off":
+              say("", "LINKED_ISSUES_MODE is off; nothing to do."); sys.exit(0)
+          if MODE not in ("close", "delete"):
+              say("error", f"LINKED_ISSUES_MODE must be close, delete or off, not {MODE!r}."); sys.exit(1)
+          if E.get("HEAD_REPO", REPO).lower() != REPO.lower():
+              say("warning", f"PR #{PR} came from the fork {E.get('HEAD_REPO')}, whose token is read-only "
+                  "here. Close its linked issues by hand."); sys.exit(0)
+          if MODE == "delete" and not E.get("ADMIN_TOKEN"):
+              say("error", "Delete mode needs a LINKED_ISSUES_TOKEN secret with admin rights: the "
+                  "built-in token cannot delete issues. Nothing was changed."); sys.exit(1)
+
+          # Keyword references, read the way GitHub reads them: one keyword per reference,
+          # nothing inside HTML comments, fenced code or inline code.
+          body = E.get("BODY") or ""
+          body = re.sub(r"<!--.*?-->", " ", body, flags=re.S)
+          body = re.sub(r"^(```|~~~).*?^\1[^\n]*$", " ", body, flags=re.S | re.M)
+          body = re.sub(r"`[^`\n]*`", " ", body)
+          server = re.escape(E.get("SERVER", "https://github.com").rstrip("/"))
+          ref = re.compile(r"(?<![\w-])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+(?:"
+                           rf"{server}/(?P<u>[\w.-]+/[\w.-]+)/issues/(?P<un>\d+)"
+                           r"|(?P<s>[\w.-]+/[\w.-]+)#(?P<sn>\d+)|#(?P<n>\d+))(?![\w-])", re.I)
+          refs = []
+          for m in ref.finditer(body):
+              slug = m["u"] or m["s"] or REPO
+              num = int(m["un"] or m["sn"] or m["n"])
+              if slug.lower() != REPO.lower():
+                  say("notice", f"{slug}#{num} is in another repository; left alone.")
+              elif num not in refs:
+                  refs.append(num)
+          if not refs:
+              say("", f"PR #{PR} names no issue with a closing keyword; done."); sys.exit(0)
+          if len(refs) > 50:
+              say("warning", f"PR #{PR} names {len(refs)} issues; only the first 50 are handled.")
+              refs = refs[:50]
+
+          native = BASE == E.get("DEFAULT")
+          deleted = []
+          for n in refs:
+              status, issue = call("GET", f"{API}/repos/{REPO}/issues/{n}", E["TOKEN"])
+              if status == 404:
+                  say("notice", f"#{n} does not exist (a typo, or already deleted); skipped."); continue
+              if not 200 <= status < 300:
+                  say("error", f"GET issue #{n} -> HTTP {status}: {issue.get('message', issue)}")
+                  failed = True; continue
+              if "pull_request" in issue:
+                  say("notice", f"#{n} is a pull request; skipped."); continue
+              if (issue.get("sub_issues_summary") or {}).get("total", 0) > 0:
+                  say("notice", f"#{n} is an epic; it closes from its sub-issues, not from a PR."); continue
+              labels = {(l.get("name") if isinstance(l, dict) else l) for l in issue.get("labels", [])}
+
+              if MODE == "delete" and LABEL in labels:
+                  status, parent = call("GET", f"{API}/repos/{REPO}/issues/{n}/parent", E["TOKEN"])
+                  if 200 <= status < 300:
+                      say("notice", f"#{n} is a sub-issue of #{parent.get('number')}; closing it "
+                          "instead of deleting, so its epic can still close.")
+                  elif status != 404:
+                      say("error", f"parent lookup for #{n} -> HTTP {status}; not deleted.")
+                      failed = True; continue
+                  else:
+                      status, res = call("POST", E["GRAPHQL"], E["ADMIN_TOKEN"], {
+                          "query": "mutation($id: ID!) { deleteIssue(input: {issueId: $id}) { clientMutationId } }",
+                          "variables": {"id": issue["node_id"]}})
+                      if 200 <= status < 300 and not res.get("errors"):
+                          deleted.append((n, issue.get("title", "")))
+                          say("", f"Deleted #{n}.")
+                      else:
+                          say("error", f"delete #{n} -> HTTP {status}: {res.get('errors') or res.get('message')}")
+                          failed = True
+                      continue
+
+              if native:
+                  say("", f"#{n}: PR targets the default branch, so GitHub closes it; left alone.")
+                  continue
+              if issue.get("state") != "open":
+                  say("", f"#{n} is already closed; left alone."); continue
+              if must("PATCH", f"repos/{REPO}/issues/{n}", E["TOKEN"],
+                      {"state": "closed", "state_reason": "completed"}) is None:
+                  continue
+              must("POST", f"repos/{REPO}/issues/{n}/comments", E["TOKEN"],
+                   {"body": f"Closed automatically: #{PR} merged into `{BASE}`."})
+              say("", f"Closed #{n}.")
+
+          if deleted:
+              lines = "\n".join(f"- #{n} " + "`" + t.replace("`", "'") + "`" for n, t in deleted)
+              must("POST", f"repos/{REPO}/issues/{PR}/comments", E["TOKEN"],
+                   {"body": f"Deleted on merge (label `{LABEL}`):\n\n{lines}"})
+          sys.exit(1 if failed else 0)
+          PY

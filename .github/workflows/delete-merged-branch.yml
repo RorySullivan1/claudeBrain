@@ -1,0 +1,139 @@
+# delete-merged-branch: delete a pull request's head branch once the PR merges.
+#
+# Install by copying this file to .github/workflows/delete-merged-branch.yml.
+# GitHub's own "Automatically delete head branches" setting (Settings > General, admin
+# only) does the same with nothing to install. Use this workflow where that setting is
+# off or out of reach, or for the guards below, which the setting doesn't apply:
+#   - only a merged PR whose branch lives in this repository; a fork's branch is not ours
+#     to delete (the run warns and leaves it);
+#   - never the default branch, a protected branch, or a branch a ruleset keeps from
+#     deletion;
+#   - never a branch that moved after the merge (its tip no longer matches the PR's head
+#     commit), so commits pushed afterwards are not lost;
+#   - never a branch that is still the head or the base of another open PR, because
+#     deleting it would close that PR;
+#   - never a PR labelled `keep-branch`.
+# A deleted branch can be restored from the merged PR's page ("Restore branch").
+# Settings: repository variable DELETE_MERGED_BRANCH (on | off, default on), optional
+# DELETE_MERGED_BRANCH_KEEP_LABEL (default keep-branch).
+# It runs on `pull_request`, so it fires for PRs into any branch that has this file.
+# Not `pull_request_target`, which GitHub now blocks by default in public repos.
+# It checks out no code; the branch name reaches the script only as data, through env.
+# Probed against a fake API: probes/probe_delete_branch.py in the github-pull-requests skill (github-ops plugin)
+name: delete-merged-branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  delete-branch:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the merged head branch
+        env:
+          TOKEN: ${{ github.token }}
+          MODE: ${{ vars.DELETE_MERGED_BRANCH || 'on' }}
+          KEEP_LABEL: ${{ vars.DELETE_MERGED_BRANCH_KEEP_LABEL || 'keep-branch' }}
+          API: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
+
+          E = os.environ
+          API, REPO, PR, BRANCH = E["API"].rstrip("/"), E["REPO"], E["PR"], E["BRANCH"]
+          MODE, KEEP = E.get("MODE", "on").strip().lower(), E.get("KEEP_LABEL", "keep-branch")
+          OWNER = REPO.split("/")[0]
+          ref = urllib.parse.quote(BRANCH, safe="/")
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def call(method, path):
+              """(status, json). A transport failure is status 0, never an exception."""
+              req = urllib.request.Request(f"{API}/{path}", method=method, headers={
+                  "Authorization": f"Bearer {E['TOKEN']}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return r.status, json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read() or b"{}")
+                  except ValueError:
+                      return e.code, {}
+              except (OSError, ValueError) as e:
+                  return 0, {"message": str(e)}
+
+          def need(method, path, what):
+              """GET that must succeed; on failure, stop without deleting anything."""
+              status, body = call(method, path)
+              if not 200 <= status < 300:
+                  msg = body.get("message", body) if isinstance(body, dict) else body
+                  say("error", f"{what}: {method} {path} -> HTTP {status}: {msg}. Branch `{BRANCH}` kept.")
+                  sys.exit(1)
+              return status, body
+
+          def keep(why):
+              say("", f"Branch `{BRANCH}` kept: {why}."); sys.exit(0)
+
+          if MODE == "off":
+              keep("DELETE_MERGED_BRANCH is off")
+          if MODE != "on":
+              say("error", f"DELETE_MERGED_BRANCH must be on or off, not {MODE!r}. Nothing was changed."); sys.exit(1)
+          if E.get("HEAD_REPO", "").lower() != REPO.lower():
+              say("warning", f"PR #{PR} came from {E.get('HEAD_REPO') or 'a deleted fork'}; its branch "
+                  "is not in this repository, so it is left alone."); sys.exit(0)
+          if BRANCH == E.get("DEFAULT"):
+              keep("it is the default branch")
+          try:
+              labels = json.loads(E.get("LABELS") or "[]") or []
+          except ValueError:
+              labels = []
+          if KEEP in labels:
+              keep(f"the PR is labelled `{KEEP}`")
+
+          status, now = call("GET", f"repos/{REPO}/git/ref/heads/{ref}")
+          if status == 404:
+              keep("it is already gone")
+          if not 200 <= status < 300:
+              say("error", f"ref lookup -> HTTP {status}: {now.get('message', now)}. Branch `{BRANCH}` kept.")
+              sys.exit(1)
+          if (now.get("object") or {}).get("sha") != E.get("HEAD_SHA"):
+              keep("it has moved since the merge, so it holds commits the PR did not")
+
+          _, branch = need("GET", f"repos/{REPO}/branches/{ref}", "branch lookup")
+          if branch.get("protected"):
+              keep("it is protected")
+          _, rules = need("GET", f"repos/{REPO}/rules/branches/{ref}", "ruleset lookup")
+          if any(r.get("type") == "deletion" for r in rules if isinstance(r, dict)):
+              keep("a ruleset restricts its deletion")
+
+          for side, query in (("base", f"base={urllib.parse.quote(BRANCH, safe='')}"),
+                              ("head", f"head={urllib.parse.quote(f'{OWNER}:{BRANCH}', safe='')}")):
+              _, pulls = need("GET", f"repos/{REPO}/pulls?state=open&per_page=100&{query}", f"open-PR ({side}) lookup")
+              others = [p.get("number") for p in pulls if str(p.get("number")) != PR]
+              if others:
+                  keep(f"it is still the {side} of open PR " + ", ".join(f"#{n}" for n in others))
+
+          status, body = call("DELETE", f"repos/{REPO}/git/refs/heads/{ref}")
+          if 200 <= status < 300:
+              say("", f"Deleted branch `{BRANCH}` (merged in #{PR}). Restore it from the PR page if needed.")
+          elif status == 422 and "does not exist" in str(body.get("message", "")).lower():
+              keep("it was deleted by someone else meanwhile")
+          else:
+              say("error", f"delete `{BRANCH}` -> HTTP {status}: {body.get('message', body)}"); sys.exit(1)
+          PY

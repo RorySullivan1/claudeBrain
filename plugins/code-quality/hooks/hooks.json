@@ -1,0 +1,17 @@
+{
+  "description": "Opt-in prose budget on edits (silent without .claude/prose-budget.json).",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/py\" hooks/prose_budget.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

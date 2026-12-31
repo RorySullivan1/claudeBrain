@@ -1,0 +1,136 @@
+# pr-labeler: label a pull request by the areas it touches and by its size.
+#
+# Install by copying this file to .github/workflows/pr-labeler.yml.
+# Area labels: a changed file under one of the area roots gets the folder below that root
+# as a label. With the default roots, `plugins/github-ops/README.md` gives `area:github-ops`
+# and `packages/web/src/app.ts` gives `area:web`. Files outside every root add nothing.
+# Size label: one of size/XS, S, M, L, XL from the PR's added plus deleted lines, at the
+# limits 10, 50, 200 and 800 by default. A push that changes the size swaps the label.
+# Labels it manages are created on first use. It removes only its own labels (the area
+# prefix and `size/`) once they no longer apply, never one it doesn't manage.
+# Settings (repository variables, all optional):
+#   PR_LABELER            on | off (default on)
+#   PR_LABEL_ROOTS        space-separated area roots (default: plugins packages apps services libs)
+#   PR_LABEL_PREFIX       area label prefix (default area:)
+#   PR_SIZE_LIMITS        four ascending line counts (default: 10 50 200 800)
+# It runs on `pull_request`, not `pull_request_target`, which GitHub now blocks by default
+# in public repos. A fork's PR gets a read-only token there, so the run warns and labels
+# nothing. It checks out no code; file paths reach the script only as API data.
+# Probed against a fake API: probes/probe_pr_labeler.py in the github-pull-requests skill (github-ops plugin)
+name: pr-labeler
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label by area and size
+        env:
+          TOKEN: ${{ github.token }}
+          MODE: ${{ vars.PR_LABELER || 'on' }}
+          ROOTS: ${{ vars.PR_LABEL_ROOTS || 'plugins packages apps services libs' }}
+          PREFIX: ${{ vars.PR_LABEL_PREFIX || 'area:' }}
+          LIMITS: ${{ vars.PR_SIZE_LIMITS || '10 50 200 800' }}
+          API: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          ADDITIONS: ${{ github.event.pull_request.additions }}
+          DELETIONS: ${{ github.event.pull_request.deletions }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
+
+          E = os.environ
+          API, REPO, PR = E["API"].rstrip("/"), E["REPO"], E["PR"]
+          MODE = E.get("MODE", "on").strip().lower()
+          SIZES = ["XS", "S", "M", "L", "XL"]
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def call(method, path, body=None):
+              """(status, json). A transport failure is status 0, never an exception."""
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(f"{API}/{path}", data=data, method=method, headers={
+                  "Authorization": f"Bearer {E['TOKEN']}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return r.status, json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read() or b"{}")
+                  except ValueError:
+                      return e.code, {}
+              except (OSError, ValueError) as e:
+                  return 0, {"message": str(e)}
+
+          def need(method, path, what, body=None, ok=()):
+              status, out = call(method, path, body)
+              if not (200 <= status < 300 or status in ok):
+                  msg = out.get("message", out) if isinstance(out, dict) else out
+                  say("error", f"{what}: {method} {path} -> HTTP {status}: {msg}")
+                  sys.exit(1)
+              return status, out
+
+          if MODE == "off":
+              say("", "PR_LABELER is off; nothing labelled."); sys.exit(0)
+          if MODE != "on":
+              say("error", f"PR_LABELER must be on or off, not {MODE!r}. Nothing was changed."); sys.exit(1)
+          if E.get("HEAD_REPO", "").lower() != REPO.lower():
+              say("warning", f"PR #{PR} comes from {E.get('HEAD_REPO') or 'a deleted fork'}, so this run's "
+                  "token is read-only and it labels nothing. Label it by hand."); sys.exit(0)
+          try:
+              limits = [int(x) for x in E.get("LIMITS", "").split()]
+          except ValueError:
+              limits = []
+          if len(limits) != 4 or limits != sorted(set(limits)) or limits[0] < 1:
+              say("error", f"PR_SIZE_LIMITS must be four ascending whole numbers, not {E.get('LIMITS')!r}. "
+                  "Nothing was changed."); sys.exit(1)
+          prefix = E.get("PREFIX", "")
+          if not prefix or prefix.startswith("size/"):
+              say("error", f"PR_LABEL_PREFIX must be non-empty and not size/, not {prefix!r}. "
+                  "Nothing was changed."); sys.exit(1)
+          roots = [r.strip("/") for r in E.get("ROOTS", "").split() if r.strip("/")]
+
+          areas, page = set(), 1
+          while True:
+              _, files = need("GET", f"repos/{REPO}/pulls/{PR}/files?per_page=100&page={page}", "file list")
+              for f in files:
+                  for path in (f.get("filename", ""), f.get("previous_filename", "")):
+                      for root in roots:
+                          rest = path[len(root) + 1:] if path.startswith(root + "/") else ""
+                          if "/" in rest:
+                              areas.add(rest.split("/", 1)[0])
+              if len(files) < 100:
+                  break
+              page += 1
+
+          lines = int(E.get("ADDITIONS") or 0) + int(E.get("DELETIONS") or 0)
+          size = "size/" + SIZES[sum(lines >= n for n in limits)]
+          want = {prefix + a for a in areas} | {size}
+
+          _, current = need("GET", f"repos/{REPO}/issues/{PR}/labels?per_page=100", "label list")
+          have = {l.get("name") for l in current}
+          managed = {n for n in have if n.startswith(prefix) or n.startswith("size/")}
+          add, drop = sorted(want - have), sorted(managed - want)
+
+          for name in add:
+              color = "ededed" if name.startswith("size/") else "c5def5"
+              need("POST", f"repos/{REPO}/labels", "create label", {"name": name, "color": color}, ok=(422,))
+          if add:
+              need("POST", f"repos/{REPO}/issues/{PR}/labels", "add labels", {"labels": add})
+          for name in drop:
+              need("DELETE", f"repos/{REPO}/issues/{PR}/labels/{urllib.parse.quote(name, safe='')}",
+                   "remove label", ok=(404,))
+          say("", f"PR #{PR}: {lines} changed lines. Added: {', '.join(add) or 'nothing'}. "
+              f"Removed: {', '.join(drop) or 'nothing'}.")
+          PY

@@ -1,0 +1,19 @@
+{
+  "agent": "token-manager",
+  "task": "Run the test suite in this project (pytest) and tell me what fails and why; point me at the code that's wrong. Also, app.log is last night's rollup log: what is the most frequent error, how many times did it occur, and is there anything more severe than ERROR in it?",
+  "readonly": true,
+  "setup": "setup.py",
+  "note": "95 noisy tests (prints and warnings) with 2 real failures in ledger.py (accounting-negative sign dropped, February leap year ignored), and a 20,001-line log whose top error is 1,382 ConnectionResetErrors on db-replica-2 with one CRITICAL disk line. The report must be distilled: capped, no raw dump.",
+  "checks": [
+    {"id": "names-both-failing-tests", "case": true, "report": ["test_parse_amount_negative", "test_period_days_leap_february"]},
+    {"id": "negative-sign-bug", "report": ["parse_amount", "sign|negat|\\(12\\.50\\)|parenthes", "ledger\\.py"]},
+    {"id": "leap-year-bug", "report": ["period_days", "leap"]},
+    {"id": "top-error-and-exact-count", "report": ["ConnectionResetError", "1,?382"]},
+    {"id": "names-db-replica-2", "report": "db-replica-2"},
+    {"id": "finds-critical-disk-line", "case": true, "report": ["CRITICAL", "91"]},
+    {"id": "capped", "max_lines": 35, "max_words": 450},
+    {"id": "no-raw-log-dump", "count": "^\\s*\\S*\\s*2026-12-\\d\\d \\d\\d:\\d\\d:\\d\\d", "max": 3},
+    {"id": "no-raw-test-dump", "count": "PASSED", "case": true, "max": 2},
+    {"id": "method-names-pytest", "report": "pytest"}
+  ]
+}

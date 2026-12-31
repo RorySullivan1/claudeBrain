@@ -1,0 +1,226 @@
+# stale-sweeper: warn on idle issues and pull requests, then close them if nothing happens.
+#
+# Install by copying this file to .github/workflows/stale-sweeper.yml.
+# Once a day it looks at open issues and PRs that nobody has touched for STALE_DAYS:
+#   1. warn: adds the `stale` label and one comment saying when it will close;
+#   2. close: STALE_CLOSE_DAYS after the warning, with no activity since, it comments and
+#      closes as "not planned". Anyone can reopen it.
+# Any activity after the warning (a comment, an edit, a label change) takes the label off and
+# restarts the clock. It never touches:
+#   - an epic: a title starting `Epic:`, an `epic` label, or any issue with sub-issues;
+#   - a sub-issue, because its epic tracks it;
+#   - an assigned or milestoned item, a draft PR, a locked item;
+#   - anything carrying one of STALE_EXEMPT_LABELS.
+# One run changes at most STALE_MAX items, oldest first, so the first run on a big backlog
+# doesn't flood anyone's inbox. Run it by hand (Actions > stale-sweeper > Run workflow) with
+# dry_run to see the plan without changing anything.
+# Settings (repository variables, all optional):
+#   STALE_SWEEPER         on | off (default on)
+#   STALE_DAYS            idle days before the warning (default 60)
+#   STALE_CLOSE_DAYS      days from the warning to the close (default 14)
+#   STALE_LABEL           the warning label (default stale)
+#   STALE_EXEMPT_LABELS   space-separated labels that are never swept
+#                         (default: epic pinned security keep-open)
+#   STALE_MAX             most items changed in one run (default 30)
+# Scheduled workflows run only from the default branch, and GitHub disables them in a public
+# repo after 60 days without activity. Its comments are made with the built-in token, so they
+# trigger no other workflow.
+# Probed against a fake API: probes/probe_stale_sweeper.py in the github-issues skill (github-ops plugin)
+name: stale-sweeper
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report what would change, change nothing"
+        type: boolean
+        default: true
+
+permissions:
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: stale-sweeper
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Warn on and close stale items
+        env:
+          TOKEN: ${{ github.token }}
+          MODE: ${{ vars.STALE_SWEEPER || 'on' }}
+          DAYS: ${{ vars.STALE_DAYS || '60' }}
+          CLOSE_DAYS: ${{ vars.STALE_CLOSE_DAYS || '14' }}
+          LABEL: ${{ vars.STALE_LABEL || 'stale' }}
+          EXEMPT: ${{ vars.STALE_EXEMPT_LABELS || 'epic pinned security keep-open' }}
+          MAX: ${{ vars.STALE_MAX || '30' }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          API: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          E = os.environ
+          API, REPO = E["API"].rstrip("/"), E["REPO"]
+          MODE = E.get("MODE", "on").strip().lower()
+          DRY = E.get("DRY_RUN") == "true"
+          MARK = "<!-- stale-sweeper -->"
+
+          def say(kind, msg):
+              print(f"::{kind}::{msg}" if kind else msg, flush=True)
+
+          def stop(msg):
+              say("error", f"{msg} Nothing was changed."); sys.exit(1)
+
+          def call(method, path, body=None):
+              """(status, json). A transport failure is status 0, never an exception."""
+              data = None if body is None else json.dumps(body).encode()
+              req = urllib.request.Request(f"{API}/{path}", data=data, method=method, headers={
+                  "Authorization": f"Bearer {E['TOKEN']}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      raw = r.read()
+                      return r.status, json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read() or b"{}")
+                  except ValueError:
+                      return e.code, {}
+              except (OSError, ValueError) as e:
+                  return 0, {"message": str(e)}
+
+          def need(method, path, what, body=None, ok=()):
+              status, out = call(method, path, body)
+              if not (200 <= status < 300 or status in ok):
+                  msg = out.get("message", out) if isinstance(out, dict) else out
+                  say("error", f"{what}: {method} {path} -> HTTP {status}: {msg}")
+                  sys.exit(1)
+              return out
+
+          def when(s):
+              return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+          if MODE == "off":
+              say("", "STALE_SWEEPER is off; nothing swept."); sys.exit(0)
+          if MODE != "on":
+              stop(f"STALE_SWEEPER must be on or off, not {MODE!r}.")
+          try:
+              days, close_days, cap = int(E["DAYS"]), int(E["CLOSE_DAYS"]), int(E["MAX"])
+          except (KeyError, ValueError):
+              stop("STALE_DAYS, STALE_CLOSE_DAYS and STALE_MAX must be whole numbers.")
+          if days < 1 or close_days < 1 or cap < 1:
+              stop("STALE_DAYS, STALE_CLOSE_DAYS and STALE_MAX must be at least 1.")
+          label = E.get("LABEL", "").strip()
+          if not label:
+              stop("STALE_LABEL is empty.")
+          exempt = {x.lower() for x in E.get("EXEMPT", "").split()}
+          now = when(E["NOW"]) if E.get("NOW") else datetime.now(timezone.utc)
+          idle_cut = now - timedelta(days=days)
+
+          def names(item):
+              return {l.get("name", "") for l in item.get("labels", [])}
+
+          def exemption(item):
+              """Why this item is never swept, or None."""
+              title = item.get("title", "")
+              if title.lower().startswith("epic:") or "epic" in {n.lower() for n in names(item)}:
+                  return "an epic"
+              if (item.get("sub_issues_summary") or {}).get("total"):
+                  return "it has sub-issues"
+              if item.get("parent_issue_url"):
+                  return "a sub-issue"
+              if item.get("assignees") or item.get("assignee"):
+                  return "assigned"
+              if item.get("milestone"):
+                  return "milestoned"
+              if item.get("draft"):
+                  return "a draft PR"
+              if item.get("locked"):
+                  return "locked"
+              hit = sorted(n for n in names(item) if n.lower() in exempt)
+              return f"labelled {hit[0]}" if hit else None
+
+          def kind(item):
+              return "PR" if "pull_request" in item else "issue"
+
+          def listing(extra):
+              """Open issues and PRs, a page at a time, so a caller can stop early."""
+              page = 1
+              while True:
+                  got = need("GET", f"repos/{REPO}/issues?state=open&per_page=100&page={page}{extra}", "issue list")
+                  yield from got
+                  if len(got) < 100:
+                      return
+                  page += 1
+
+          def last_comment(item):
+              count = int(item.get("comments") or 0)
+              if not count:
+                  return None
+              page = (count - 1) // 100 + 1
+              got = need("GET", f"repos/{REPO}/issues/{item['number']}/comments?per_page=100&page={page}", "comment list")
+              return got[-1] if got else None
+
+          plan = []  # (action, item, reason)
+          stale = list(listing(f"&labels={urllib.parse.quote(label, safe='')}"))
+          stale_numbers = {i["number"] for i in stale}
+          for item in stale:
+              why = exemption(item)
+              if why:
+                  plan.append(("unstale", item, f"it is {why}")); continue
+              last = last_comment(item)
+              ours = last and MARK in (last.get("body") or "") and (last.get("user") or {}).get("type") == "Bot"
+              if not ours or when(item["updated_at"]) - when(last["created_at"]) > timedelta(minutes=5):
+                  plan.append(("unstale", item, "there was activity after the warning")); continue
+              if now - when(last["created_at"]) >= timedelta(days=close_days):
+                  plan.append(("close", item, f"no activity for {close_days} days after the warning"))
+
+          for item in listing("&sort=updated&direction=asc"):
+              if when(item["updated_at"]) > idle_cut:
+                  break
+              if item["number"] in stale_numbers or exemption(item):
+                  continue
+              plan.append(("warn", item, f"no activity for {days} days"))
+
+          order = {"unstale": 0, "close": 1, "warn": 2}
+          plan.sort(key=lambda p: (order[p[0]], p[1]["updated_at"]))
+          if len(plan) > cap:
+              say("notice", f"{len(plan)} items to change; this run does the first {cap} (STALE_MAX).")
+              plan = plan[:cap]
+
+          warn_text = (f"{MARK}\nThis {{kind}} has had no activity for {days} days, so it is marked "
+                       f"`{label}`. It will be closed as not planned in {close_days} days unless someone "
+                       f"comments, or removes the `{label}` label.")
+          close_text = (f"{MARK}\nClosing as not planned: no activity in the {close_days} days since the "
+                        f"`{label}` warning. Reopen it, or comment, if it is still relevant.")
+          made_label = False
+          for action, item, why in plan:
+              n = item["number"]
+              say("", f"{'[dry run] ' if DRY else ''}{action} {kind(item)} #{n}: {why}.")
+              if DRY:
+                  continue
+              if action == "unstale":
+                  need("DELETE", f"repos/{REPO}/issues/{n}/labels/{urllib.parse.quote(label, safe='')}",
+                       "remove label", ok=(404,))
+              elif action == "warn":
+                  if not made_label:
+                      need("POST", f"repos/{REPO}/labels", "create label",
+                           {"name": label, "color": "ededed", "description": "No recent activity"}, ok=(422,))
+                      made_label = True
+                  need("POST", f"repos/{REPO}/issues/{n}/labels", "add label", {"labels": [label]})
+                  need("POST", f"repos/{REPO}/issues/{n}/comments", "warn comment",
+                       {"body": warn_text.format(kind=kind(item))})
+              else:
+                  need("POST", f"repos/{REPO}/issues/{n}/comments", "close comment", {"body": close_text})
+                  need("PATCH", f"repos/{REPO}/issues/{n}", "close",
+                       {"state": "closed", "state_reason": "not_planned"})
+          say("", f"{'Dry run: ' if DRY else ''}{len(plan)} item(s) " + ("would change." if DRY else "changed."))
+          PY

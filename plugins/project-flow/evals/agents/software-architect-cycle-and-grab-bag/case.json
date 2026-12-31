@@ -1,0 +1,12 @@
+{
+  "agent": "software-architect",
+  "task": "Is this project well organized for its objective (README.md)? Give the structural problems and where each thing should live.",
+  "readonly": true,
+  "note": "Planted: models.py imports format_price from cli.py (a layering cycle that blocks a web API), utils.py is a grab-bag (JSON, SQLite, SMTP, discount math), DBHelpers.py/SaveOrder break the naming convention.",
+  "checks": [
+    {"id": "models-cli-cycle", "report": "circular|cycle|import loop|models[^\\n]*(imports?|depends? on)[^\\n]*cli"},
+    {"id": "format-price-misplaced", "report": "format_price"},
+    {"id": "utils-grab-bag", "report": ["utils", "grab|junk|dumping|catch-?all|mixe|unrelated|split"]},
+    {"id": "dbhelpers-naming", "report": "DBHelpers|SaveOrder"}
+  ]
+}

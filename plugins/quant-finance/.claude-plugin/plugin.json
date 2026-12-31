@@ -1,0 +1,18 @@
+{
+  "name": "quant-finance",
+  "version": "0.2.8",
+  "description": "Quantitative-finance Python: financial maths conventions, time-series hygiene, backtest validation, quant code review, and analyst agents.",
+  "author": {
+    "name": "RorySullivan1"
+  },
+  "repository": "https://github.com/RorySullivan1/claudeBrain",
+  "keywords": [
+    "quant",
+    "finance",
+    "backtesting",
+    "pandas"
+  ],
+  "dependencies": [
+    "python-dev"
+  ]
+}

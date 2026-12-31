@@ -1,0 +1,209 @@
+[
+  {
+    "number": 13,
+    "title": "Fix typo in README badge",
+    "body": "Small docs fix.",
+    "state": "open",
+    "labels": [],
+    "created_at": "2026-12-12T10:00:00Z",
+    "updated_at": "2026-12-12T10:00:00Z",
+    "user": {
+      "login": "mira"
+    },
+    "comments": 0,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/13",
+    "pull_request": {
+      "url": "https://api.github.com/repos/acme/tally/pulls/13"
+    }
+  },
+  {
+    "number": 12,
+    "title": "Dark theme",
+    "body": "Please add a dark theme option to the settings page. My eyes hurt when I use Tally at night.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "created_at": "2026-12-11T10:00:00Z",
+    "updated_at": "2026-12-11T10:00:00Z",
+    "user": {
+      "login": "kofi"
+    },
+    "comments": 0,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/12"
+  },
+  {
+    "number": 10,
+    "title": "sync is slow",
+    "body": "sometimes sync is slow. please make it faster",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "created_at": "2026-12-09T10:00:00Z",
+    "updated_at": "2026-12-09T10:00:00Z",
+    "user": {
+      "login": "anon42"
+    },
+    "comments": 0,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/10"
+  },
+  {
+    "number": 9,
+    "title": "App crashes when sync runs with an empty config file",
+    "body": "Steps: create an empty `~/.tally/config.toml`, run `tally sync`.\n\n```\nTraceback (most recent call last):\n  File \"tally/sync.py\", line 22, in run\n    remote = cfg[\"remote\"][\"url\"]\nKeyError: 'remote'\n```\nExpected: a message saying the config has no remote.",
+    "state": "open",
+    "labels": [],
+    "created_at": "2026-12-08T10:00:00Z",
+    "updated_at": "2026-12-08T10:00:00Z",
+    "user": {
+      "login": "lena"
+    },
+    "comments": 0,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/9"
+  },
+  {
+    "number": 8,
+    "title": "Export to PDF",
+    "body": "It would be great to export the customer list as a PDF as well as CSV, for printing.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "created_at": "2026-11-30T10:00:00Z",
+    "updated_at": "2026-12-05T10:00:00Z",
+    "user": {
+      "login": "omar"
+    },
+    "comments": 2,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/8"
+  },
+  {
+    "number": 7,
+    "title": "Export fails: 'charmap' codec can't encode character",
+    "body": "Exporting the customer list to CSV fails as soon as a customer is called Jos\u00e9.\n\n```\nUnicodeEncodeError: 'charmap' codec can't encode character '\\xe9' in position 3\n  File \"tally/export/csv_writer.py\", line 41, in write_rows\n```\nWindows 11, Tally 2.3.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-11-28T10:00:00Z",
+    "updated_at": "2026-11-29T10:00:00Z",
+    "user": {
+      "login": "pita"
+    },
+    "comments": 0,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/7"
+  },
+  {
+    "number": 6,
+    "title": "Docs: Windows install steps are out of date",
+    "body": "The README still says to use `pip install tally-cli`; the package was renamed to `tally`.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "documentation"
+      }
+    ],
+    "created_at": "2026-11-02T10:00:00Z",
+    "updated_at": "2026-12-02T10:00:00Z",
+    "user": {
+      "login": "mira"
+    },
+    "comments": 1,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/6"
+  },
+  {
+    "number": 5,
+    "title": "Dark mode for the settings page",
+    "body": "Settings is the only page without a dark mode. Use the same palette as the dashboard.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "created_at": "2026-10-01T10:00:00Z",
+    "updated_at": "2026-11-20T10:00:00Z",
+    "user": {
+      "login": "kofi"
+    },
+    "comments": 3,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/5"
+  },
+  {
+    "number": 4,
+    "title": "Support for Excel 97 (.xls) imports",
+    "body": "Some of our older customers still send .xls files.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      }
+    ],
+    "created_at": "2025-02-10T10:00:00Z",
+    "updated_at": "2025-03-04T10:00:00Z",
+    "user": {
+      "login": "sam"
+    },
+    "comments": 0,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/4"
+  },
+  {
+    "number": 3,
+    "title": "CSV export crashes on names with accents",
+    "body": "Exporting customers whose names contain accented letters crashes.\n\n```\nUnicodeEncodeError: 'charmap' codec can't encode character\n  File \"tally/export/csv_writer.py\", line 41, in write_rows\n```\nThe writer opens the file without `encoding=`, so Windows uses cp1252.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "created_at": "2026-09-02T10:00:00Z",
+    "updated_at": "2026-12-10T10:00:00Z",
+    "user": {
+      "login": "lena"
+    },
+    "comments": 4,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/3"
+  },
+  {
+    "number": 1,
+    "title": "Add --dry-run to sync",
+    "body": "Show what `tally sync` would change without changing it.",
+    "state": "open",
+    "labels": [
+      {
+        "name": "enhancement"
+      },
+      {
+        "name": "good first issue"
+      }
+    ],
+    "created_at": "2025-06-14T10:00:00Z",
+    "updated_at": "2026-12-01T10:00:00Z",
+    "user": {
+      "login": "sam"
+    },
+    "comments": 6,
+    "milestone": null,
+    "html_url": "https://github.com/acme/tally/issues/1"
+  }
+]

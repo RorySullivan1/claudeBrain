@@ -1,0 +1,14 @@
+{"id": "vsto-development-1", "prompt": "How do I add a custom task pane to my VSTO Excel add-in in C#?", "expect": ["skill:vsto-development"]}
+{"id": "vsto-development-2", "prompt": "Write me a Ribbon button handler in VB.NET for an Outlook VSTO add-in that flags the selected email.", "expect": ["skill:vsto-development"]}
+{"id": "vsto-development-para", "prompt": "From a C# Excel plug-in, how can I stop people saving a workbook while cell B2 on the Orders sheet is empty?", "expect": ["skill:vsto-development"]}
+{"id": "vsto-distribution-1", "prompt": "How do I deploy our VSTO add-in with ClickOnce and signing to 200 machines?", "expect": ["skill:vsto-distribution"]}
+{"id": "vsto-distribution-2", "prompt": "The add-in installer fails on 64-bit Office with a missing prerequisite.", "expect": ["skill:vsto-distribution"]}
+{"id": "vsto-maintenance-1", "prompt": "My VSTO add-in stopped working and Outlook keeps disabling it. LoadBehavior went to 2.", "expect": ["skill:vsto-maintenance"]}
+{"id": "vsto-maintenance-2", "prompt": "After the Office update our Excel add-in no longer loads; Event Viewer shows a VSTO error.", "expect": ["skill:vsto-maintenance"]}
+{"id": "vsto-review-1", "prompt": "Here's our VSTO C# code; why does it crash Excel on close? Check COM release.", "expect": ["skill:vsto-review"]}
+{"id": "vsto-developer-1", "prompt": "Implement a new task pane with a refresh button in our Excel VSTO add-in and give me a diff and a verification report.", "expect": ["agent:vsto-developer"]}
+{"id": "vsto-neg-1", "prompt": "My Excel VBA macro throws error 91 on the Set line.", "reject": ["skill:vsto-maintenance", "skill:vsto-development"]}
+{"id": "vsto-maintenance-para", "prompt": "Our C# Excel plug-in vanished from the ribbon on three machines overnight, and ticking its box under COM Add-ins doesn't stick.", "expect": ["skill:vsto-maintenance"]}
+{"id": "vsto-review-para", "prompt": "EXCEL.EXE hangs around in Task Manager after I close it, and I suspect our C# add-in. Look over ThisAddIn.cs for me.", "expect": ["skill:vsto-review"]}
+{"id": "vsto-developer-para", "prompt": "Our .NET Excel add-in needs a side panel that lists recent files. Go and build it in the repo, then come back with the changes and how to try it.", "expect": ["agent:vsto-developer"]}
+{"id": "vsto-developer-small-neg", "prompt": "What's the difference between a VSTO add-in and an Office JS add-in?", "expect": [], "reject": ["agent:vsto-developer", "skill:vsto-development"]}

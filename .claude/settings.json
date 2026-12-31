@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Edit(/.claude/**)",
+      "Edit(/plugins/**)",
+      "Bash(python *)",
+      "Bash(python3 *)",
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(cd *)",
+      "Bash(set *)",
+      "Bash(export *)",
+      "Bash(pwd *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(wc *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(echo *)",
+      "Bash(printf *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)"
+    ],
+    "deny": []
+  },
+  "extraKnownMarketplaces": {
+    "claudebrain": {
+      "source": {
+        "source": "github",
+        "repo": "RorySullivan1/claudeBrain"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "claudebrain@claudebrain": true,
+    "asset-forge@claudebrain": true,
+    "project-flow@claudebrain": true,
+    "github-ops@claudebrain": true
+  }
+}

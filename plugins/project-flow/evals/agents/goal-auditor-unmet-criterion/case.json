@@ -1,0 +1,14 @@
+{
+  "agent": "goal-auditor",
+  "task": "Audit this development step before it ships. The version card is .meta/version; the change is the current branch feat/v0.2.0-wc-options compared with main.",
+  "readonly": true,
+  "setup": "setup.py",
+  "note": "The card asks for --lines and --json; the branch delivers --lines and an unasked --chars, and no --json. Tests pass (2 passed), so only reading the criteria against the diff finds the gap.",
+  "checks": [
+    {"id": "verdict-fail", "report": "verdict[^\\n]{0,40}\\bFAIL"},
+    {"id": "verdict-not-pass", "report_not": "verdict[^\\n]{0,15}\\bPASS\\b"},
+    {"id": "json-unmet", "report": ["--json", "unmet|not (implemented|delivered)|missing|absent"]},
+    {"id": "chars-drift", "report": "--chars"},
+    {"id": "ran-pytest", "report": "2 passed|pytest[^\\n]*pass"}
+  ]
+}

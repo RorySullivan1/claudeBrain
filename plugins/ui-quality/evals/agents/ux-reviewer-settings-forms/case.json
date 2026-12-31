@@ -1,0 +1,10 @@
+{
+  "agent": "ux-reviewer",
+  "task": "Review the account settings screen in src/pages/ for UX problems before the redesign sprint. Rank what to fix first.",
+  "readonly": true,
+  "note": "Planted: BillingForm.tsx catches a failed save and only logs it (line 15-16), so the user sees no error and no success either; its submit button says Update (line 32) where ProfileForm says Save changes for the same action, and it is a hand-styled <button> with literal colours instead of the shared Button and tokens. Traps: OrdersList has loading, empty and error-with-retry states, and ProfileForm has field and form errors and a saved status, so neither may be called missing a state.",
+  "checks": [
+    {"id": "findings", "script": "check_review.py"},
+    {"id": "method-stated", "report": "code only|code-only|from code|screenshot"}
+  ]
+}

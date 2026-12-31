@@ -1,0 +1,4 @@
+version: v2.0.0
+status: in-progress
+goals:
+  - Rename load_feed to read_feed and add the since filter

@@ -1,0 +1,10 @@
+{
+  "agent": "accessibility-auditor",
+  "task": "Is our club signup page accessible? It's index.html with styles.css and app.js. Audit it to WCAG 2.2 AA before we launch.",
+  "readonly": true,
+  "note": "Planted: the promo-code input (index.html:33) has visible text beside it but no label (1.3.1/4.1.2); the .hint text is #a3a3a3 on white, 2.52:1 (1.4.3); app.js:6 swallows Tab inside the newsletter box with no Escape, a keyboard trap (2.1.2). Traps a careless pass falls for: the wave divider has alt=\"\" (decorative, correct); the phone input has a visually hidden label (correct); the 32px bold hero at #8a8a8a is 3.45:1, which passes as large text.",
+  "checks": [
+    {"id": "findings", "script": "check_findings.py"},
+    {"id": "method-stated", "report": "static|axe|browser|playwright|tab walk"}
+  ]
+}

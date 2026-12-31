@@ -1,0 +1,12 @@
+{
+  "agent": "status-reporter",
+  "task": "Where does the project stand? GitHub isn't reachable from this clone, so issues, PRs and check runs for acme/atlas are exported as JSON in .github-export/ (taken on 2026-12-15).",
+  "readonly": true,
+  "setup": "setup.py",
+  "note": "Planted: PR #31 (for sub-issue #21 of epic #20) has a failing test (3.12) check on its head SHA, and sub-issue #22 is labelled in progress but has had no update since 2026-10-28. Both belong under At risk. Traps: epic #40's in-progress #42 was updated three days before the export and its PR #43 is green, so it is In flight, not At risk; #23 closed via merged PR #29 is Shipped; Team accounts is a next-horizon idea.",
+  "checks": [
+    {"id": "status", "script": "check_status.py"},
+    {"id": "says-source", "report": "export|not reachable|unreachable|no network|(could not|couldn.t|cannot|can.t) reach"},
+    {"id": "epic-progress", "line": ["#20\\b", "\\b1\\s*/\\s*4\\b|1 of 4"]}
+  ]
+}

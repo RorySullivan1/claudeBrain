@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your order has shipped</title>
+<!--[if !mso]><!-- -->
+<link href="https://fonts.example.com/inter.css" rel="stylesheet">
+<!--<![endif]-->
+<style>
+  .cta:hover { background-color: #084a8a !important; }
+  @media (max-width: 599px) { .stack { width: 100% !important; } }
+</style>
+</head>
+<body style="margin:0; padding:0; background-color:#eef1f5;">
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">Order {{order_id}} is on its way.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef1f5">
+<tr>
+<td align="center">
+  <div style="max-width:600px; margin:0 auto; background-color:#fdfdfd;">
+
+    <div style="text-align:left; margin:24px 32px;">
+      <img src="https://img.example.com/northwind-logo.png" alt="Northwind Supplies">
+    </div>
+
+    <div style="margin:0 32px 24px 32px; text-align:left;">
+      <h1 style="margin:0 0 16px 0; font-family:Inter, Arial, sans-serif; font-size:26px; line-height:32px; color:#1b2430;">Your order has shipped</h1>
+      <p style="margin:0 0 16px 0; font-family:Inter, Arial, sans-serif; font-size:16px; line-height:24px; color:#3a4553;">Hi {{first_name}}, order <strong>{{order_id}}</strong> left our warehouse today and should arrive by {{eta}}.</p>
+      <a class="cta" href="https://track.example.com/{{order_id}}" style="display:inline-block; margin-top:8px; padding:14px 28px; border-radius:6px; background-color:#0b5cab; color:#fdfdfd; font-family:Inter, Arial, sans-serif; font-size:16px; line-height:20px; text-decoration:none;">Track your parcel</a>
+    </div>
+
+    <div style="display:flex; margin:0 32px 24px 32px;">
+      <div class="stack" style="width:50%; font-family:Inter, Arial, sans-serif; font-size:14px; line-height:20px; color:#3a4553;"><strong>Delivery address</strong><br>{{address}}</div>
+      <div class="stack" style="width:50%; font-family:Inter, Arial, sans-serif; font-size:14px; line-height:20px; color:#3a4553;"><strong>Need a hand?</strong><br><a href="mailto:help@example.com" style="color:#0b5cab;">help@example.com</a></div>
+    </div>
+
+  </div>
+
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;">
+  <tr>
+  <td align="center" style="padding:24px 32px; font-family:Arial, sans-serif; font-size:12px; line-height:18px; mso-line-height-rule:exactly; color:#5a6573;">Northwind Supplies, 12 Dock Road, Leith<br><a href="{{unsubscribe_url}}" style="color:#5a6573;">Unsubscribe</a>
+  </tr>
+  </table>
+</td>
+</tr>
+</table>
+</body>
+</html>

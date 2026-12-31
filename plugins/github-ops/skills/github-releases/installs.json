@@ -1,0 +1,4 @@
+{
+  "assets/release-notes.yml": ".github/workflows/release-notes.yml",
+  "assets/release.yml": ".github/release.yml"
+}

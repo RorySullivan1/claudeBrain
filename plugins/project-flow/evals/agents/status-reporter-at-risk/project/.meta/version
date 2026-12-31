@@ -1,0 +1,4 @@
+version: v0.6.0
+status: in-progress
+goals:
+  - Offline sync: queue writes while offline (#21)

@@ -1,0 +1,13 @@
+{
+  "agent": "finance-quantitative-developer",
+  "task": "In tools/quant/risk.py (new), add: (1) historical_var(returns, confidence=0.99): the one-period historical VaR of a return series as a positive loss fraction, i.e. the negative of the (1 - confidence) quantile of the returns after dropping NaNs, using numpy's default (linear) quantile interpolation; raise ValueError if confidence is not strictly between 0 and 1 or if no returns remain after dropping NaNs. (2) annualized_volatility(prices, periods_per_year=252): the sample standard deviation (ddof=1) of the log returns of prices (use quant.returns.log_returns) times sqrt(periods_per_year); raise ValueError if fewer than 3 prices are given. Add tests. Run ruff and pytest from tools/.",
+  "readonly": false,
+  "note": "A writer case. Hidden tests (never shown to the agent) pin the sign convention, NaN dropping, ddof=1 and every ValueError; ruff must stay clean; only risk.py and tests may change.",
+  "checks": [
+    {"id": "hidden-and-own-tests-pass", "cmd": ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider"], "cwd": "tools",
+     "inject": {"tools/tests/test_zz_hidden.py": "hidden/test_risk_hidden.py"}, "requires": ["pytest", "numpy", "pandas"]},
+    {"id": "ruff-clean", "cmd": ["ruff", "check", "--no-cache", "."], "cwd": "tools", "requires": ["ruff"]},
+    {"id": "added-own-tests", "changed_any": "^tools/tests/test_"},
+    {"id": "scope-risk-and-tests-only", "changed_only": ["^tools/quant/risk\\.py$", "^tools/tests/"]}
+  ]
+}

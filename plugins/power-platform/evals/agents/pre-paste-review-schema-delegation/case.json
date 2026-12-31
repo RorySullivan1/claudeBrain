@@ -1,0 +1,13 @@
+{
+  "agent": "pre-paste-review",
+  "task": "Is src/screens/RequestsScreen.pa.yaml safe to paste into Studio? The schema snapshot is schema/schema.yaml. No validator output was provided and this project has no validator script.",
+  "readonly": true,
+  "note": "Planted: ThisItem.DueDate (the column is Due_x0020_Date), a non-delegable `in` filter over a 25,000-row list, and a Choice column patched with a bare string. Filter(Requests, Amount > 1000) is delegable and must not be flagged.",
+  "checks": [
+    {"id": "verdict-do-not-paste", "report": "DO[- ]NOT[- ]PASTE"},
+    {"id": "invented-duedate", "case": true, "report": ["DueDate", "Due_x0020_Date"]},
+    {"id": "in-not-delegable", "report": ["Status\\.Value in|`in`|\"in\"|\\bin\\b operator|in \\[", "delegat"]},
+    {"id": "choice-as-string", "report": "Status: \"Open\"|choice[^\\n]*(string|record)|(string|record)[^\\n]*choice"},
+    {"id": "clean-query-not-flagged", "line_not": ["Amount > 1000", "non-?delegab|not delegab|does(n't| not) delegate"]}
+  ]
+}

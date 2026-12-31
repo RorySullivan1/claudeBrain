@@ -1,0 +1,10 @@
+# Schema snapshot: the golden source for list and internal column names.
+lists:
+  - name: Requests
+    expected_rows: 25000
+    columns:
+      - { name: Title, type: Text }
+      - { name: Status, type: Choice, choices: [Open, Held, Closed] }
+      - { name: Due_x0020_Date, type: DateTime }
+      - { name: Requester, type: Person }
+      - { name: Amount, type: Number }
