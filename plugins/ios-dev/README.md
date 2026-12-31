@@ -9,11 +9,11 @@ claude plugin install ios-dev@claudebrain
 
 **Always-on context cost:** ~52 tokens per session (`claude plugin details ios-dev@claudebrain`). Skills and agents add more only when they fire.
 
-**Needs:** a GitHub repository, a signed-in `gh`, and Python 3.9 or later. No Mac, iPhone or Apple account. `/install-ios-build` adds the workflow that builds the app.
+**Needs:** a GitHub repository, a signed-in `gh`, and Python 3.9 or later. No Mac, iPhone or Apple account. `/install-ios-build` adds the workflow that builds the app. The optional quick checks need Swift on Linux, which they can download.
 
 ## Skills
 
-- `ios-cloud-build` — The loop for building an iOS app from the cloud or Windows: change, push, wait for the Mac build, read the errors, tests and screenshots, fix. Its `scripts/read_run.py` reads a run's results, and its `assets/ios-build.yml` is the workflow that builds the app
+- `ios-cloud-build` — The loop for building an iOS app from the cloud or Windows: change, push, wait for the Mac build, read the errors, tests and screenshots, fix. Its `scripts/check_swift.py` catches simple mistakes on Linux first, its `scripts/read_run.py` reads a run's results, and its `assets/ios-build.yml` is the workflow that builds the app
 
 ## Commands
 
@@ -39,11 +39,26 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 - A newer push cancels the run before it.
 - A stuck run stops after 30 minutes, which is $1.86 at most.
 
+## Quick checks on Linux
+
+`skills/ios-cloud-build/scripts/check_swift.py` finds simple mistakes in seconds, so a Mac run isn't spent on them. `--install` gets the Swift that matches the app's Xcode from swift.org (1.1 GB, 1.7 GB on disk) and checks its signature. Without Swift, the rest of the plugin works as before.
+
+| Mistake | Found on Linux |
+|---|---|
+| Syntax error, in any file | Yes |
+| Wrong type or missing import, in a file with no Apple framework | Yes |
+| Failing unit test of such code | Yes |
+| Wrong use of SwiftUI, UIKit or another Apple framework | No |
+| UI tests, screenshots, project settings | No |
+
 ## Probes
+
+`skills/ios-cloud-build/probes/probe_check_swift.py` plants each kind of mistake above in a small app and checks what `check_swift.py` finds. Those cases need Swift and are skipped without it.
+
 
 `skills/ios-cloud-build/probes/probe_ios_build.py` checks the workflow's limits, and runs its shell steps against stand-ins for Xcode. In claudeBrain it also checks that `ios-sample.yml`, which does run on a Mac, has the same steps. It needs bash, jq and PyYAML.
 
-`skills/ios-cloud-build/probes/probe_read_run.py` checks `read_run.py` against saved results from two real Mac runs, one with a compile error and one with failing tests, and checks its waiting and workflow lookup. Both run in CI on every pull request and need no network.
+`skills/ios-cloud-build/probes/probe_read_run.py` checks `read_run.py` against saved results from two real Mac runs, one with a compile error and one with failing tests, and checks its waiting and workflow lookup. All three run in CI on every pull request that changes a plugin, and need no network.
 
 ## Evals
 
@@ -51,4 +66,4 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 9 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 11 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

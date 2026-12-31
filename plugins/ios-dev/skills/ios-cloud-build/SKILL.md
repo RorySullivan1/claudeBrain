@@ -40,7 +40,7 @@ If `xcodebuild -version` works on this machine, build here instead.
 2. **Reread the diff as the compiler would.** A Mac run takes minutes, so catch the cheap mistakes
    first: a missing `import`, a renamed symbol still used elsewhere, a new file outside `sources`, a
    test that still expects the old text, a README that describes the old behaviour. Search for every
-   use of anything you renamed.
+   use of anything you renamed. Then run the [quick checks](#quick-checks-without-a-mac).
 3. **Commit and push once**, with everything that belongs together. Most workflows cancel an older
    run when a new push arrives, so don't push again while you want the current result.
 4. **Make sure a run starts.** If the workflow runs on `pull_request`, a push alone does nothing
@@ -82,6 +82,37 @@ If `xcodebuild -version` works on this machine, build here instead.
 
 **After three failed runs on the same error, stop** and tell the user what you tried and what the
 error says. More guesses cost Mac time and rarely land.
+
+## Quick checks without a Mac
+
+Swift runs on Linux, but SwiftUI and UIKit don't. This script checks what it can there, in seconds:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/ios-cloud-build/scripts/check_swift.py" path/to/app
+```
+
+The folder is the one that holds `project.yml` or the Xcode project. The script checks:
+
+| Check | Covers |
+|---|---|
+| Syntax | Every Swift file |
+| Types, missing imports, concurrency rules | Files that use nothing from Apple's own frameworks |
+| Unit tests | Tests that need only those files |
+
+- **Exit 0:** nothing found. It lists the files left to the Mac, so a misspelled SwiftUI modifier is
+  still possible. This is never proof that the app builds.
+- **Exit 1:** fix what it names, then run it again. A syntax error is always real. A compile error or a
+  failed test nearly always is, but if it names an Apple API that Swift on Linux lacks or treats
+  differently, leave the code alone and let the Mac decide.
+- **Exit 2:** it checked nothing, and says why. Carry on with the loop; these checks are optional.
+
+If Swift isn't installed, add `--install` once per machine. On Ubuntu or Debian it downloads 1.1 GB
+from swift.org, in the version that matches `.xcode-version`, and took 40 seconds in a cloud session.
+On anyone's own computer, ask first. A new cloud session starts without it. Skip it for a change that
+touches only SwiftUI and is a line or two: rereading is quicker.
+
+To get more out of these checks, keep logic such as sums, rules and parsing in files that don't import
+SwiftUI.
 
 ## Keeping a screenshot
 
