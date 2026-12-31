@@ -1,18 +1,19 @@
 # ios-dev
 
-iOS app development without a Mac: build and test on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.
+iOS app development without a Mac: choose the stack and plan the app, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install ios-dev@claudebrain
 ```
 
-**Always-on context cost:** ~52 tokens per session (`claude plugin details ios-dev@claudebrain`). Skills and agents add more only when they fire.
+**Always-on context cost:** ~104 tokens per session (`claude plugin details ios-dev@claudebrain`, less the ~30 it counts for `/install-ios-build`, which is never listed). Skills and agents add more only when they fire.
 
 **Needs:** a GitHub repository, a signed-in `gh`, and Python 3.9 or later. No Mac, iPhone or Apple account. `/install-ios-build` adds the workflow that builds the app. The optional quick checks need Swift on Linux, which they can download.
 
 ## Skills
 
+- `ios-app-planning` — Turns an app idea into one stack (a web page, SwiftUI or Expo) with a reason and a trade-off, and fills in its one-page `assets/app-plan.md`. Expo stays marked unproven until [issue 170](https://github.com/RorySullivan1/claudeBrain/issues/170) confirms it
 - `ios-cloud-build` — The loop for building an iOS app from the cloud or Windows: change, push, wait for the Mac build, read the errors, tests and screenshots, fix. Its `scripts/check_swift.py` catches simple mistakes on Linux first, its `scripts/read_run.py` reads a run's results, and its `assets/ios-build.yml` is the workflow that builds the app
 
 ## Commands
@@ -62,8 +63,8 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## Evals
 
-`evals/triggers.jsonl` holds 4 trigger cases: prompts that should, or should not, load this plugin's skills. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 8 trigger cases: prompts that should, or should not, load this plugin's skills. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 11 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 16 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

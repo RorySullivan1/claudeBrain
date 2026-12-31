@@ -7,6 +7,8 @@ description: >-
 
 # iOS cloud build
 
+**Routes to:** `ios-app-planning`
+
 Build and test an iOS app from a machine that can't run Xcode, such as a Linux cloud session or a
 Windows PC. A GitHub Mac runner does the building; you push, wait, read what came back and fix it.
 Nothing here needs an Apple account, because simulator builds are not signed with one.
@@ -196,5 +198,6 @@ them and tell the user.
 
 ## Out of scope
 
-- Choosing a stack, or how to write Swift and SwiftUI well.
+- Choosing a stack: that is `ios-app-planning`.
+- How to write Swift and SwiftUI well.
 - Signing, TestFlight and the App Store.
