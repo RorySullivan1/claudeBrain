@@ -5,7 +5,7 @@ name: plugins-validate
 # and neither are model runs of the skill/agent evals (no signed-in CLI): only their self-checks.
 on:
   pull_request:
-    paths: [".claude-plugin/**", "plugins/**", ".github/workflows/plugins-validate.yml"]
+    paths: [".claude-plugin/**", "plugins/**", ".github/workflows/plugins-validate.yml", ".github/workflows/ios-sample.yml"]
   push:
     branches: [main]
     paths: [".claude-plugin/**", "plugins/**"]
@@ -72,6 +72,7 @@ jobs:
           python3 plugins/brand-publishing/skills/branding/probes/probe_contrast.py
           python3 plugins/ui-quality/scripts/probes/probe_a11y.py
           python3 plugins/ios-dev/skills/ios-cloud-build/probes/probe_read_run.py
+          python3 plugins/ios-dev/skills/ios-cloud-build/probes/probe_ios_build.py
       - name: Skill and agent eval self-checks (offline, no model)
         run: |
           set -e

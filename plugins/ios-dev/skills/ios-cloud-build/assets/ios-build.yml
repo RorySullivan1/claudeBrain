@@ -1,0 +1,150 @@
+# ios-build: build an iOS app on a GitHub Mac and run its tests in an iPhone simulator.
+#
+# Install by copying this file to .github/workflows/ios-build.yml. It needs no Apple account.
+# It expects one app at the repository root: a `project.yml` (XcodeGen generates the project), or a
+# committed .xcodeproj or .xcworkspace. CocoaPods apps need an extra step that this file doesn't have.
+#
+# Cost: free in a public repository. In a private one a Mac costs $0.062 a minute once the plan's
+# included usage is spent, each job rounded up to a whole minute:
+# https://docs.github.com/en/billing/reference/actions-runner-pricing
+# What keeps that down: it runs only for pull requests and by hand, never on a push to a branch
+# with no pull request; it skips a pull request that changes only the files excluded under `paths`;
+# a new push cancels the run before it; and a stuck run stops after 30 minutes ($1.86).
+# GitHub compares the whole pull request with `paths`, so a docs-only push to a pull request that
+# also changes the app still builds. A skipped run leaves a required check pending, so don't make
+# this a required check while `paths` is in use.
+#
+# Settings (repository variables, all optional):
+#   IOS_APP_DIR     the app's folder, if it isn't the root. Then narrow `paths` to that folder too:
+#                   it is the one block meant to be edited.
+#   IOS_SCHEME      default: the scheme named after the project, or the only one
+#   IOS_SIMULATOR   default: iPhone 17
+#   IOS_RUNNER      default: macos-26-intel. macos-26 (Apple silicon) was faster but short of Macs in
+#                   December 2026: https://github.com/orgs/community/discussions/211885
+# A `.xcode-version` file in the app's folder, such as `26.6`, picks the Xcode. Without one the
+# runner's default is used, which changes over time.
+#
+# The token is read-only and no secrets are used, so it is safe on pull requests from forks.
+# The `ios-report` artifact is what ios-dev's read_run.py downloads.
+# Probed offline: probes/probe_ios_build.py in the ios-cloud-build skill (ios-dev plugin)
+name: ios-build
+
+on:
+  pull_request:
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!LICENSE*"
+      - "!.gitignore"
+      - "!.claude/**"
+      - "!.github/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-26-intel' }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ${{ vars.IOS_APP_DIR || '.' }}
+    env:
+      SCHEME: ${{ vars.IOS_SCHEME }}
+      SIMULATOR: ${{ vars.IOS_SIMULATOR || 'iPhone 17' }}
+      XCODEGEN_VERSION: "2.49.1"
+      XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          if [ ! -f .xcode-version ]; then
+            echo "::notice::No .xcode-version file, so this uses the runner's default Xcode"
+            exit 0
+          fi
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          if [ ! -d "$xcode" ]; then
+            echo "::error::.xcode-version asks for $xcode, which is not on this runner"
+            ls -d /Applications/Xcode*
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Generate the Xcode project
+        run: |
+          if [ ! -f project.yml ]; then
+            echo "No project.yml, so this uses the committed Xcode project"
+            exit 0
+          fi
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+      - name: Build and test
+        run: |
+          shopt -s nullglob
+          workspaces=(*.xcworkspace)
+          projects=(*.xcodeproj)
+          if [ ${#workspaces[@]} -eq 1 ]; then
+            container="${workspaces[0]}"
+            flag=-workspace
+          elif [ ${#workspaces[@]} -eq 0 ] && [ ${#projects[@]} -eq 1 ]; then
+            container="${projects[0]}"
+            flag=-project
+          else
+            echo "::error::Expected one Xcode project in $PWD, found ${#workspaces[@]} workspaces and ${#projects[@]} projects. If the app is in another folder, set the IOS_APP_DIR repository variable"
+            find . -maxdepth 4 \( -name project.yml -o -name '*.xcodeproj' \) -prune
+            exit 1
+          fi
+          if [ -z "$SCHEME" ]; then
+            # Resolving packages can print lines ahead of the JSON.
+            schemes="$(xcodebuild -list -json "$flag" "$container" | sed -n '/^{/,$p' |
+              jq -r '(.workspace // .project).schemes[]?')"
+            name="${container%.*}"
+            if grep -Fxq -- "$name" <<< "$schemes"; then
+              SCHEME="$name"
+            elif [ "$(grep -c . <<< "$schemes")" -eq 1 ]; then
+              SCHEME="$schemes"
+            else
+              echo "::error::Can't tell which scheme to test. Set the IOS_SCHEME repository variable to one of: $(paste -sd, - <<< "$schemes")"
+              exit 1
+            fi
+          fi
+          echo "Testing scheme $SCHEME of $container on $SIMULATOR"
+          xcodebuild -version
+          xcodebuild test \
+            "$flag" "$container" \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,name=$SIMULATOR,OS=latest" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult"
+      # Each command may fail on its own: a build that didn't compile has no test results.
+      - name: Collect the results
+        if: always()
+        run: |
+          bundle="$RUNNER_TEMP/Tests.xcresult"
+          report="$RUNNER_TEMP/ios-report"
+          [ -d "$bundle" ] || exit 0
+          mkdir -p "$report"
+          results() { xcrun xcresulttool get "$@" --path "$bundle"; }
+          results build-results > "$report/build-results.json" || true
+          results test-results summary > "$report/test-summary.json" || true
+          results test-results tests > "$report/tests.json" || true
+          xcrun xcresulttool export attachments --path "$bundle" --output-path "$report/attachments" || true
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-report
+          path: ${{ runner.temp }}/ios-report
+          if-no-files-found: ignore
+          retention-days: 7

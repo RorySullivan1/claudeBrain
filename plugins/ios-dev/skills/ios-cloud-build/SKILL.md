@@ -28,7 +28,8 @@ If `xcodebuild -version` works on this machine, build here instead.
    [free on public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
    In a private one a Mac costs
    [$0.062 a minute](https://docs.github.com/en/billing/reference/actions-runner-pricing) past the
-   plan's included minutes. Tell the user before the first run there.
+   plan's included usage, so claudeBrain's one-screen sample costs about $0.31 a run on Apple silicon
+   and $0.74 on Intel. Tell the user before the first run there.
 4. **Check for a run in progress** with the script below. If one is testing work that isn't yours,
    let it finish before you push.
 
@@ -134,18 +135,21 @@ A job that never got one shows a capacity note and no steps.
 
 - Re-run the job once if this session is allowed to. If not, ask the user to press **Re-run failed
   jobs** on the run's page. Don't push an empty commit to start one.
-- If it keeps happening, offer to change `runs-on` to the other kind of Mac:
+- If it keeps happening, offer to change to the other kind of Mac, with the `IOS_RUNNER`
+  repository variable for the shipped workflow or `runs-on` in another:
   [`macos-26` is Apple silicon and `macos-26-intel` is Intel](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
   In claudeBrain's sample app, the Intel run took 12 minutes against 5 on Apple silicon (measured
   2026-12-30, one run each).
 
 ## No workflow yet
 
-This plugin doesn't ship one yet. claudeBrain's
-[`ios-sample.yml`](https://github.com/RorySullivan1/claudeBrain/blob/main/.github/workflows/ios-sample.yml)
-is a working one to adapt: change its paths, project, scheme and simulator. Keep the steps that
-collect and upload `ios-report`, since the script reads that artifact. Adding a workflow is a change
-to the user's repository, so say that you are doing it.
+This plugin ships one, `assets/ios-build.yml`. Adding it changes the user's repository, so say what it
+does and what it costs, and get their agreement. Then follow
+`${CLAUDE_PLUGIN_ROOT}/commands/install-ios-build.md`; the user can also run it as `/install-ios-build`.
+
+It builds pull requests that change more than documentation, cancels a run when a newer push arrives
+and stops a stuck run after 30 minutes. GitHub compares the whole pull request, so a docs-only push
+to one that also changes the app builds again.
 
 ## Watch out
 
