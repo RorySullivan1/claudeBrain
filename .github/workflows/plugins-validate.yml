@@ -73,6 +73,8 @@ jobs:
           python3 plugins/ui-quality/scripts/probes/probe_a11y.py
           python3 plugins/ios-dev/skills/ios-cloud-build/probes/probe_read_run.py
           python3 plugins/ios-dev/skills/ios-cloud-build/probes/probe_ios_build.py
+          # Its Swift cases use the Swift that GitHub's Ubuntu image ships, and are skipped without one.
+          python3 plugins/ios-dev/skills/ios-cloud-build/probes/probe_check_swift.py
       - name: Skill and agent eval self-checks (offline, no model)
         run: |
           set -e
