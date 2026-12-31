@@ -38,6 +38,7 @@ KEY = "52BB7E3DE28A71BE22EC05FFEF80A866B47A981F"  # "Swift 6.x Release Signing K
 UNUSED = ("*/sourcekit-lsp", "*/clangd", "*/docc", "*lldb*", "*sourcekitd*", "*/swift_static",
           "*/lib/swift/embedded")
 STEP_SECONDS = 300
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 TEST_MODULES = {"Testing", "XCTest"}
 PORTABLE = TEST_MODULES | {"Swift", "Foundation", "FoundationEssentials", "FoundationNetworking", "Dispatch",
@@ -73,7 +74,8 @@ def run(*args: object, seconds: int | None = STEP_SECONDS) -> tuple[int, str]:
         raise CannotCheck(f"{command[0]} is not installed") from None
     except subprocess.TimeoutExpired:
         raise CannotCheck(f"`{' '.join(command[:2])}` was still going after {seconds} seconds") from None
-    return done.returncode, done.stdout.decode("utf-8", "replace")
+    # Since 6.4, `swift build` colours its errors even when nobody is at the terminal.
+    return done.returncode, ANSI.sub("", done.stdout.decode("utf-8", "replace"))
 
 
 # --- Swift itself -----------------------------------------------------------------------------
