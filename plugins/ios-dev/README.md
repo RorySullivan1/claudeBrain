@@ -20,6 +20,10 @@ claude plugin install ios-dev@claudebrain
 
 - `/install-ios-build` — Install the Mac build and test workflow into the current repo: copies the shipped file byte for byte, commits it on a branch, and with `--pr` opens the PR. User-invoked only (`disable-model-invocation`)
 
+## Apple's terms
+
+`references/plain-language-terms.md` explains 52 terms, from bundle ID to provisioning profile, in at most three sentences each, with a link to the source. The skills look up one entry when a new term first matters to the user, so it costs nothing until then. An asset that starts using a new Apple term adds an entry, on one line.
+
 ## The build workflow
 
 `skills/ios-cloud-build/assets/ios-build.yml` builds an app and runs its tests in an iPhone simulator, then uploads the results that `read_run.py` reads. It finds the project and scheme by itself; its header lists the optional settings.
@@ -67,4 +71,4 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 16 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 19 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
