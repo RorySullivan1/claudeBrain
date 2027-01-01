@@ -7,7 +7,7 @@ description: >-
 
 # iOS app planning
 
-**Routes to:** `ios-cloud-build`
+**Routes to:** `ios-cloud-build`, `swiftui-development`
 
 Turn an app idea into one stack and a one-page plan. The user may never have built an app, so you make the
 technical choice and explain it; they correct the facts about their idea.
@@ -155,7 +155,8 @@ plan in your reply.
 - Keep it to one page, with no code and no file layout.
 
 Then tell the user the pick, the reason, the trade-off and what you assumed, and ask if the plan is right
-before anything is built. For a SwiftUI app, building and testing is `ios-cloud-build`.
+before anything is built. For a SwiftUI app, writing it is `swiftui-development`, and building and
+testing it is `ios-cloud-build`.
 
 ## Worked example
 

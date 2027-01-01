@@ -7,7 +7,7 @@ description: >-
 
 # iOS cloud build
 
-**Routes to:** `ios-app-planning`
+**Routes to:** `ios-app-planning`, `swiftui-development`
 
 Build and test an iOS app from a machine that can't run Xcode, such as a Linux cloud session or a
 Windows PC. A GitHub Mac runner does the building; you push, wait, read what came back and fix it.
@@ -203,5 +203,5 @@ them and tell the user.
 ## Out of scope
 
 - Choosing a stack: that is `ios-app-planning`.
-- How to write Swift and SwiftUI well.
+- How to write Swift and SwiftUI well: that is `swiftui-development`.
 - Signing, TestFlight and the App Store.

@@ -50,7 +50,24 @@ view that uses the store needs its own: `.modelContainer(for: Note.self, inMemor
 @Query(sort: \Note.createdAt, order: .reverse) private var notes: [Note]
 ```
 
-`@Query` works only in a view and keeps itself up to date. Don't copy its result into `@State`.
+`@Query` works only in a view and keeps itself up to date. Don't copy its result into `@State`. When a read
+fails, the list is simply empty, so check
+[`fetchError`](https://developer.apple.com/documentation/swiftdata/query/fetcherror) before you say that there is
+nothing saved. Note the underscore:
+
+```swift
+.overlay {
+    if _notes.fetchError != nil {
+        ContentUnavailableView(
+            "Couldn't load your notes",
+            systemImage: "exclamationmark.triangle",
+            description: Text("Close the app and open it again.")
+        )
+    } else if notes.isEmpty {
+        ContentUnavailableView("No notes yet", systemImage: "note.text")
+    }
+}
+```
 
 ## Add
 

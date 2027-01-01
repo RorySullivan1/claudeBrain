@@ -28,7 +28,8 @@ newer is marked with its version.
   for free. Hand-drawn bars and buttons lose all four.
 - **One owner for each piece of data.** Everything else reads it or is lent a binding to it.
 - **Logic lives outside views.** Sums, rules and parsing go in plain Swift files with no SwiftUI import,
-  where a test can reach them and Linux can check them.
+  where a test can reach them and Linux can check them. Keep their tests in a file of their own too: a test
+  file that imports SwiftData is left to the Mac whole.
 - **Every screen has more than one state.** Decide what it shows when empty, loading and failed before you
   write the full one.
 
@@ -110,6 +111,7 @@ To use something newer than the app's lowest version, wrap it in `if #available(
   }
   ```
 
+- For one fixed place with no list, `NavigationLink("Saved counts") { SavedCountsView() }` is enough.
 - **Push** to go deeper into something. Use a **sheet** for a short task with Cancel and Save. Use **tabs** for
   two to five places of equal weight, not for actions.
 - A sheet closes itself with `@Environment(\.dismiss) private var dismiss`. To open one for a chosen item,
@@ -165,13 +167,14 @@ What is left to you:
 - **Names:** a button that shows only an icon needs a spoken name. `Button("Add note", systemImage: "plus")`
   has one. A picture needs `.accessibilityLabel("…")`, or `.accessibilityHidden(true)` if it is decoration.
 - **Touch size:** at least [44 by 44
-  points](https://developer.apple.com/design/human-interface-guidelines/buttons) for anything tapped.
+  points](https://developer.apple.com/design/human-interface-guidelines/buttons) for anything tapped. Use
+  `.controlSize(.large)` on a main button that stands alone.
 - **Colour:** use `.primary`, `.secondary` and `.tint`, which adapt to dark mode. Never let colour alone carry
   the meaning.
 - `.accessibilityIdentifier` is for tests. It gives a VoiceOver user nothing.
 
 Add [`try app.performAccessibilityAudit()`](https://developer.apple.com/documentation/accessibility/performing-accessibility-audits-for-your-app)
-to the UI test of each new screen. It fails the test on problems such as low contrast, clipped text and missing
+to a UI test, for each screen you add or visibly change, sheets included. It fails the test on problems such as low contrast, clipped text and missing
 names. Passing it doesn't prove the screen works with VoiceOver, which needs a person to try it.
 
 ## Concurrency
@@ -204,6 +207,8 @@ instead.
   this plugin hasn't tried that.
 - Mark a test that touches a `@MainActor` class `@MainActor`.
 - Wait with `waitForExistence(timeout:)`. Never `sleep`.
+- Give two buttons that can be on screen together different titles, such as "Save count" and "Save", or the
+  test can't tell which to tap.
 - Saved data outlives a UI test, so each test makes its own unique record or starts with an empty store in
   memory.
 
@@ -229,6 +234,9 @@ instead.
   go, so a push from the counter, which needs a `NavigationStack` at the root.
 - **States:** no notes yet shows `ContentUnavailableView`. Save is disabled while the text is blank. A failed
   save shows an alert and keeps the text.
+- **After saving:** does the count start again? The request doesn't say, so pick the likelier answer, and tell
+  the user.
+- **Left out:** deleting notes. Offer it; don't build it unasked.
 - **Tests:** a unit test that a blank note is refused. A UI test that writes a note, quits, reopens and finds it,
   with a screenshot and the audit.
 - **Report:** "You can now write notes, and they are still there after the app is closed. Both tests passed

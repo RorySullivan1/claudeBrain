@@ -1,13 +1,13 @@
 # ios-dev
 
-iOS app development without a Mac: choose the stack and plan the app, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.
+iOS app development without a Mac: choose the stack and plan the app, write it in SwiftUI, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install ios-dev@claudebrain
 ```
 
-**Always-on context cost:** ~104 tokens per session (`claude plugin details ios-dev@claudebrain`, less the ~30 it counts for `/install-ios-build`, which is never listed). Skills and agents add more only when they fire.
+**Always-on context cost:** ~166 tokens per session (`claude plugin details ios-dev@claudebrain`, less the ~30 it counts for `/install-ios-build`, which is never listed). Skills and agents add more only when they fire.
 
 **Needs:** a GitHub repository, a signed-in `gh`, and Python 3.9 or later. No Mac, iPhone or Apple account. `/install-ios-build` adds the workflow that builds the app. The optional quick checks need Swift on Linux, which they can download.
 
@@ -16,13 +16,15 @@ claude plugin install ios-dev@claudebrain
 - `ios-app-planning` — Turns an app idea into one stack (a web page, SwiftUI or Expo) with a reason and a trade-off, and fills in its one-page `assets/app-plan.md`. Expo stays marked unproven until [issue 170](https://github.com/RorySullivan1/claudeBrain/issues/170) confirms it
 - `ios-cloud-build` — The loop for building an iOS app from the cloud or Windows: change, push, wait for the Mac build, read the errors, tests and screenshots, fix. Its `scripts/check_swift.py` catches simple mistakes on Linux first, its `scripts/read_run.py` reads a run's results, and its `assets/ios-build.yml` is the workflow that builds the app
 
+- `swiftui-development` — How to write the app in Swift and SwiftUI, for iOS 17 and later: screens, state, saved data, networking, errors, accessibility and tests. Its `references/saving-data.md` and `references/networking.md` hold code that was built and tested on a Mac
+
 ## Commands
 
 - `/install-ios-build` — Install the Mac build and test workflow into the current repo: copies the shipped file byte for byte, commits it on a branch, and with `--pr` opens the PR. User-invoked only (`disable-model-invocation`)
 
 ## Apple's terms
 
-`references/plain-language-terms.md` explains 52 terms, from bundle ID to provisioning profile, in at most three sentences each, with a link to the source. The skills look up one entry when a new term first matters to the user, so it costs nothing until then. An asset that starts using a new Apple term adds an entry, on one line.
+`references/plain-language-terms.md` explains 57 terms, from bundle ID to provisioning profile, in at most three sentences each, with a link to the source. The skills look up one entry when a new term first matters to the user, so it costs nothing until then. An asset that starts using a new Apple term adds an entry, on one line.
 
 ## The build workflow
 
@@ -67,7 +69,7 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## Evals
 
-`evals/triggers.jsonl` holds 8 trigger cases: prompts that should, or should not, load this plugin's skills. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 12 trigger cases: prompts that should, or should not, load this plugin's skills. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 
