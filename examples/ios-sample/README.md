@@ -1,8 +1,9 @@
 # iOS sample app
 
-A one-screen SwiftUI app that proves an iOS app can be built and tested with no Mac at hand. The
+A small SwiftUI tap counter, with named saved counts, that proves an iOS app can be built and
+tested with no Mac at hand. The
 [`ios-sample`](../../.github/workflows/ios-sample.yml) workflow builds it on a GitHub Mac runner
-and runs one unit test and one UI test in an iPhone simulator. It needs no Apple account.
+and runs its unit tests and UI tests in an iPhone simulator. It needs no Apple account.
 
 That workflow is the one ios-dev ships, narrowed to this folder. To build your own app the same way,
 enable ios-dev in its repository and run `/install-ios-build`.
@@ -11,8 +12,8 @@ enable ios-dev in its repository and run `/install-ios-build`.
 |---|---|
 | `project.yml` | The project definition. Edit this, never an Xcode project file. |
 | `.xcode-version` | The only place the Xcode version is pinned. |
-| `App/` | The app: a counter and the screen that shows it. |
-| `UnitTests/`, `UITests/` | One test each. The UI test also keeps a screenshot. |
+| `App/` | The app: a counter, its screen, and saving and listing counts (SwiftData). |
+| `UnitTests/`, `UITests/` | Tests for the rules, saving and the screens. UI tests also keep screenshots. |
 
 To move to another Xcode, change `.xcode-version` to a version installed on the
 [macOS 26 image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md).

@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 @main
@@ -6,5 +7,6 @@ struct SampleApp: App {
         WindowGroup {
             CounterView()
         }
+        .modelContainer(for: SavedCount.self, inMemory: CommandLine.arguments.contains("--in-memory"))
     }
 }

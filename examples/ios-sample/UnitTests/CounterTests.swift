@@ -9,3 +9,15 @@ import Testing
     counter.increment()
     #expect(counter.label == "2 taps")
 }
+
+@Test func resetStartsTheCountAgain() {
+    var counter = Counter()
+    counter.increment()
+    counter.reset()
+    #expect(counter.value == 0)
+}
+
+@Test func aCountNameIsTrimmedAndCannotBeBlank() {
+    #expect(CountName.cleaned("  Press-ups \n") == "Press-ups")
+    #expect(CountName.cleaned("   ") == nil)
+}
