@@ -173,9 +173,38 @@ What is left to you:
   the meaning.
 - `.accessibilityIdentifier` is for tests. It gives a VoiceOver user nothing.
 
-Add [`try app.performAccessibilityAudit()`](https://developer.apple.com/documentation/accessibility/performing-accessibility-audits-for-your-app)
-to a UI test, for each screen you add or visibly change, sheets included. It fails the test on problems such as low contrast, clipped text and missing
-names. Passing it doesn't prove the screen works with VoiceOver, which needs a person to try it.
+Check each screen you add or visibly change, sheets included, in a UI test:
+
+- **Names and sizes:** Apple's [accessibility
+  audit](https://developer.apple.com/documentation/accessibility/performing-accessibility-audits-for-your-app)
+  fails the test when something has no name or is too small to tap. Name the checks. The full audit also fails
+  on Apple's own controls: on an ordinary form in iOS 26 it reported the standard Save button, text field and
+  footer for contrast and text size.
+- **Large text:** launch the app with very large text and keep a screenshot. Look for words cut off or
+  overlapping.
+
+```swift
+@MainActor
+func testNotesAreAccessible() throws {
+    let app = XCUIApplication()
+    app.launchArguments = [
+        "--in-memory",
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL",
+    ]
+    app.launch()
+    app.buttons["Notes"].tap()
+    XCTAssertTrue(app.staticTexts["No notes yet"].waitForExistence(timeout: 10))
+
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.name = "Notes with very large text"
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+
+    try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .trait])
+}
+```
+
+Passing doesn't prove the screen works with VoiceOver. That needs a person to try it on a phone.
 
 ## Concurrency
 
