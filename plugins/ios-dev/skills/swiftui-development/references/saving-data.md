@@ -203,8 +203,13 @@ Once the app is on someone's phone, its data has the old shape.
 
 - **Adding a property:** give it a default value in its declaration, or make it optional. SwiftData then
   fills in the existing records by itself.
-- **Adding one without either:** opening the old data fails, so the app breaks for everyone who already has it. A
-  clean simulator never shows this.
+- **Adding one without either:** don't. Opening the old data threw an error or crashed in 4 of our 5 tries on
+  iOS 26, with a number, text, a date and an enum. The app then breaks for people who already have it, while a
+  clean simulator shows nothing wrong.
+
+These rules come from tests, since Apple's pages don't spell them out for SwiftData. Before shipping a changed
+model, test it: make a store with the old model at a temporary `ModelConfiguration(url:)`, then open it with the
+new one.
 
 To rename a property without losing its data, keep the old name:
 [`@Attribute(originalName: "text") var body: String = ""`](https://developer.apple.com/documentation/swiftdata/preserving-your-apps-model-data-across-launches).

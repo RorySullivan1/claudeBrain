@@ -73,4 +73,4 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 19 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 25 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).

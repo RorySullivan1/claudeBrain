@@ -128,7 +128,7 @@ anything that is saved.** It holds a tested model, form and relaunch test. The r
 - Call `try context.save()` when the user presses Save, and show an alert if it throws. Autosave picks its own
   moment and has nobody to tell when it fails.
 - Give every new property on a model that has shipped a default value in its declaration. Without one, the
-  app can't open the data already on people's phones.
+  app may fail to open the data already on people's phones.
 
 ## Networking
 
@@ -276,8 +276,8 @@ instead.
 1. **Code that reads well and doesn't exist.** A made-up modifier looks fine until the Mac build. If you
    can't name its page, look it up.
 2. **Saved, but only on screen.** A list that updates proves nothing about the disk. Only a relaunch does.
-3. **A model changed without a default value.** It works on a clean simulator and fails for everyone who
-   already has the app.
+3. **A model changed without a default value.** It works on a clean simulator and can fail for everyone
+   who already has the app.
 4. **New files in the wrong folder.** Outside `sources`, they are silently left out.
 
 Apple's documentation governs the linked facts, read on 2027-01-01. If it disagrees with this skill, follow

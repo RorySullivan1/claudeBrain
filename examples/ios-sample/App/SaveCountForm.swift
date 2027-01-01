@@ -1,23 +1,26 @@
 import SwiftData
 import SwiftUI
 
-struct NoteForm: View {
+struct SaveCountForm: View {
+    let value: Int
+    let onSaved: () -> Void
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @State private var text = ""
+    @State private var name = ""
     @State private var saveFailed = false
-
-    private var trimmed: String {
-        text.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Note", text: $text)
-                    .accessibilityIdentifier("note-text")
+                Section {
+                    TextField("Name, such as Press-ups", text: $name)
+                        .accessibilityIdentifier("count-name")
+                } footer: {
+                    Text("Saving \(Counter.label(for: value)).")
+                }
             }
-            .navigationTitle("New note")
+            .navigationTitle("Save count")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -25,10 +28,10 @@ struct NoteForm: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(trimmed.isEmpty)
+                        .disabled(CountName.cleaned(name) == nil)
                 }
             }
-            .alert("Your note wasn't saved", isPresented: $saveFailed) {
+            .alert("Your count wasn't saved", isPresented: $saveFailed) {
             } message: {
                 Text("Try again. If it keeps happening, check that the phone has free space.")
             }
@@ -36,13 +39,20 @@ struct NoteForm: View {
     }
 
     private func save() {
-        context.insert(Note(text: trimmed))
+        guard let cleaned = CountName.cleaned(name) else { return }
+        context.insert(SavedCount(name: cleaned, value: value))
         do {
             try context.save()
+            onSaved()
             dismiss()
         } catch {
             context.rollback()
             saveFailed = true
         }
     }
+}
+
+#Preview {
+    SaveCountForm(value: 12) {}
+        .modelContainer(for: SavedCount.self, inMemory: true)
 }
