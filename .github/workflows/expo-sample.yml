@@ -1,0 +1,118 @@
+name: expo-sample
+
+on:
+  pull_request:
+    paths: ["examples/expo-sample/**", ".github/workflows/expo-sample.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: examples/expo-sample
+    env:
+      SIMULATOR: ${{ vars.IOS_SIMULATOR || 'iPhone 17' }}
+      MAESTRO_VERSION: "2.14.0"
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      MAESTRO_CLI_NO_ANALYTICS: "true"
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+      EXPO_NO_TELEMETRY: "1"
+      LANG: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          if [ ! -f .xcode-version ]; then
+            echo "::notice::No .xcode-version file, so this uses the runner's default Xcode"
+            exit 0
+          fi
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          if [ ! -d "$xcode" ]; then
+            echo "::error::.xcode-version asks for $xcode, which is not on this runner"
+            ls -d /Applications/Xcode*
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Install the packages
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::No package-lock.json in $PWD. This workflow installs with npm. If the app is in another folder, set the IOS_APP_DIR repository variable"
+            exit 1
+          fi
+          npm ci --no-audit --no-fund
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          if [ -f ios/Podfile ]; then
+            (cd ios && pod install)
+          fi
+      - name: Build the app
+        run: |
+          shopt -s nullglob
+          cd ios
+          workspaces=(*.xcworkspace)
+          projects=(*.xcodeproj)
+          if [ ${#workspaces[@]} -gt 0 ]; then
+            container=(-workspace "${workspaces[0]}")
+          else
+            container=(-project "${projects[0]}")
+          fi
+          xcodebuild -version
+          # Release puts the JavaScript inside the app, so it runs with no development server.
+          xcodebuild build \
+            "${container[@]}" \
+            -scheme "${projects[0]%.*}" \
+            -configuration Release \
+            -destination "platform=iOS Simulator,name=$SIMULATOR,OS=latest" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/Build.xcresult" \
+            -quiet
+      - name: Get Maestro
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+      - name: Test in the simulator
+        run: |
+          device="$(xcrun simctl list devices available --json |
+            jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP"/DerivedData/Build/Products/Release-iphonesimulator/*.app
+          mkdir -p "$RUNNER_TEMP/ios-report"
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$device" test \
+            --format junit --output "$RUNNER_TEMP/ios-report/maestro.xml" \
+            --test-output-dir "$RUNNER_TEMP/ios-report/maestro" \
+            .maestro
+      - name: Collect the results
+        if: always()
+        run: |
+          bundle="$RUNNER_TEMP/Build.xcresult"
+          report="$RUNNER_TEMP/ios-report"
+          [ -d "$bundle" ] || exit 0
+          mkdir -p "$report"
+          xcrun xcresulttool get build-results --path "$bundle" > "$report/build-results.json" || true
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-report-${{ matrix.runner }}
+          path: ${{ runner.temp }}/ios-report
+          if-no-files-found: ignore
+          retention-days: 7
