@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
 
 ## `src/app/new-note.tsx`
 
-The form. A failed save leaves the text where it is.
+The form. `contentInsetAdjustmentBehavior` keeps the title bar off the text field. A failed save leaves the text where it is.
 
 ```tsx
 import { useRouter, useTheme } from 'expo-router';
@@ -162,7 +162,10 @@ export default function NewNoteScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.form}
+      keyboardShouldPersistTaps="handled">
       <TextInput
         accessibilityLabel="Note"
         testID="note-text"
@@ -242,7 +245,9 @@ name: A saved note is still there after a restart
 ---
 - launchApp:
     clearState: true
-- assertVisible: "No notes yet"
+- extendedWaitUntil:
+    visible: "No notes yet"
+    timeout: 120000
 - takeScreenshot: No notes
 - tapOn: "Add note"
 - tapOn:
@@ -253,6 +258,8 @@ name: A saved note is still there after a restart
 - assertVisible: "Buy milk"
 - killApp
 - launchApp
-- assertVisible: "Buy milk"
+- extendedWaitUntil:
+    visible: "Buy milk"
+    timeout: 120000
 - takeScreenshot: After a restart
 ```

@@ -67,11 +67,14 @@ says how they are joined. Nothing else goes in that folder, tests included.
 | Records the user makes | [`expo-sqlite`](https://docs.expo.dev/versions/latest/sdk/sqlite/) |
 | A password or token | [`expo-secure-store`](https://docs.expo.dev/versions/latest/sdk/securestore/) |
 | A phone feature | [Expo's own package](https://docs.expo.dev/versions/latest/) for it, before anyone else's |
-| A list that can grow | `FlatList` with `contentInsetAdjustmentBehavior="automatic"` |
+| A list that can grow | `FlatList` |
 
 `references/notes-app.md` is a complete small app that ran on a Mac: a list, a form, saved data and all
 three kinds of test. Copy its shape for the first screen that saves something.
 
+- **Give every `ScrollView` and `FlatList` `contentInsetAdjustmentBehavior="automatic"`**, and make it the
+  first thing on the screen. Without it, iOS draws the title bar over the top of the content. A test here
+  passed with its text field half hidden that way; only the screenshot showed it, and a browser doesn't.
 - **Saved data outlives your mistakes.** Change a table by adding a new step to the list of migrations, never
   by editing one that has shipped: people who have the app already ran the old one.
 - **Reload a list when its screen comes back**, with `useFocusEffect`. `useEffect` runs only once.
@@ -121,6 +124,9 @@ name: A saved note is still there after a restart
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "No notes yet"
+    timeout: 120000
 - tapOn: "Add note"
 - tapOn:
     id: "note-text"
@@ -128,13 +134,17 @@ name: A saved note is still there after a restart
 - tapOn: "Save note"
 - killApp
 - launchApp
-- assertVisible: "Buy milk"
+- extendedWaitUntil:
+    visible: "Buy milk"
+    timeout: 120000
 - takeScreenshot: After a restart
 ```
 
 `id` is the `testID` in the code. Text matches the whole label as a
 [regular expression](https://docs.maestro.dev/reference/selectors). Start with `clearState`, or the last
-run's data is still there. Take a screenshot of each screen you changed.
+run's data is still there. After each `launchApp`, use `extendedWaitUntil`: `assertVisible` [gives up after
+about 7 seconds](https://docs.maestro.dev/reference/commands-available/extendedwaituntil), and the first
+start on GitHub's Mac takes longer. Take a screenshot of each screen you changed.
 
 ### A rough preview
 

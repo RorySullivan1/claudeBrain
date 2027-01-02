@@ -23,7 +23,10 @@ export default function NewNoteScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.form}
+      keyboardShouldPersistTaps="handled">
       <TextInput
         accessibilityLabel="Note"
         testID="note-text"
