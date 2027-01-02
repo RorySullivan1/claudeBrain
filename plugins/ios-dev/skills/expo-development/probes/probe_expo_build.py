@@ -54,8 +54,9 @@ check("it starts for the same changes as the Swift workflow", paths, swift[True]
 check("and only for pull requests and by hand", set(workflow[True]), {"pull_request", "workflow_dispatch"})
 for part in ("permissions", "concurrency"):
     check(f"it has the same {part}", workflow[part], swift[part])
-for part in ("runs-on", "defaults"):
-    check(f"it has the same {part}", job[part], swift_job[part])
+check("it has the same defaults", job["defaults"], swift_job["defaults"])
+check("it uses Apple silicon, because Intel is far slower, unless told otherwise", job["runs-on"],
+      "${{ vars.IOS_RUNNER || 'macos-26' }}")
 for name in ("checkout", "Select Xcode", "Upload the results"):
     check(f"the step '{name}' is the same", steps[name], swift_steps[name])
 check("a stuck run is stopped", job["timeout-minutes"], 60)
@@ -103,10 +104,10 @@ for made, expected in ((("ios/My.xcodeproj/x", "ios/My.xcworkspace/x"), "-worksp
     built = run_step("Build the app", made)[2][-1]
     check(f"it builds {expected.split()[1]}", re.search(r"xcodebuild build (.*?)-configuration Release", built)[1], expected)
 
-code, _, ran = run_step("Start the simulator")
-check("the newest iOS that has the chosen iPhone is started, and named for later steps",
-      (code, ran[1:]), (0, ["xcrun simctl boot NEW", "DEVICE=NEW"]))
-code, out, _ = run_step("Start the simulator", SIMULATOR="iPhone 3G")
+code, _, ran = run_step("Find the simulator")
+check("the newest iOS that has the chosen iPhone is picked for later steps",
+      (code, ran[1:]), (0, ["DEVICE=NEW"]))
+code, out, _ = run_step("Find the simulator", SIMULATOR="iPhone 3G")
 check("an iPhone this Mac lacks stops the run and names the setting", (code, "IOS_SIMULATOR" in out), (1, True))
 
 code, _, ran = run_step("Test in the simulator", (".maestro/save.yaml",))

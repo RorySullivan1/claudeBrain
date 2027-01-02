@@ -17,8 +17,8 @@
 #   IOS_APP_DIR     the app's folder, if it isn't the root. Then narrow `paths` to that folder too:
 #                   it is the one block meant to be edited.
 #   IOS_SIMULATOR   default: iPhone 17
-#   IOS_RUNNER      default: macos-26-intel. macos-26 (Apple silicon) was short of Macs in December 2026:
-#                   https://github.com/orgs/community/discussions/211885
+#   IOS_RUNNER      default: macos-26, which is Apple silicon. Don't use macos-26-intel: on 2027-01-02 it was
+#                   still building a two-screen app after 41 minutes, where Apple silicon took 9 to 16.
 # A `.xcode-version` file in the app's folder, such as `26.6`, picks the Xcode. Expo SDK 58 needs 26.4 or later:
 # https://docs.expo.dev/versions/latest/
 #
@@ -50,7 +50,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    runs-on: ${{ vars.IOS_RUNNER || 'macos-26-intel' }}
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     defaults:
       run:
@@ -99,9 +99,9 @@ jobs:
           if [ -f ios/Podfile ]; then
             (cd ios && pod install)
           fi
-      # The simulator starts up while the app builds. Asking for it by id also avoids a failure seen on an
-      # Intel Mac, where Xcode looked before any simulator was ready and found none.
-      - name: Start the simulator
+      # Xcode finds no simulator if it looks before they are ready, which happened on an Intel Mac. Listing them
+      # waits for that. Starting one here too made the build slower: 16 minutes against 9, one run each.
+      - name: Find the simulator
         run: |
           device="$(xcrun simctl list devices available --json |
             jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
@@ -110,7 +110,6 @@ jobs:
             xcrun simctl list devices available
             exit 1
           fi
-          xcrun simctl boot "$device"
           echo "DEVICE=$device" >> "$GITHUB_ENV"
       - name: Build the app
         run: |

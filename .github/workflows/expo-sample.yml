@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26-intel, macos-26]
+        runner: [macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     defaults:
@@ -67,9 +67,9 @@ jobs:
           if [ -f ios/Podfile ]; then
             (cd ios && pod install)
           fi
-      # The simulator starts up while the app builds. Asking for it by id also avoids a failure seen on an
-      # Intel Mac, where Xcode looked before any simulator was ready and found none.
-      - name: Start the simulator
+      # Xcode finds no simulator if it looks before they are ready, which happened on an Intel Mac. Listing them
+      # waits for that. Starting one here too made the build slower: 16 minutes against 9, one run each.
+      - name: Find the simulator
         run: |
           device="$(xcrun simctl list devices available --json |
             jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
@@ -78,7 +78,6 @@ jobs:
             xcrun simctl list devices available
             exit 1
           fi
-          xcrun simctl boot "$device"
           echo "DEVICE=$device" >> "$GITHUB_ENV"
       - name: Build the app
         run: |
