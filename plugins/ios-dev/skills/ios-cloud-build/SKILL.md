@@ -7,7 +7,7 @@ description: >-
 
 # iOS cloud build
 
-**Routes to:** `ios-app-planning`, `swiftui-development`
+**Routes to:** `expo-development`, `ios-app-planning`, `swiftui-development`
 
 Build and test an iOS app from a machine that can't run Xcode, such as a Linux cloud session or a
 Windows PC. A GitHub Mac runner does the building; you push, wait, read what came back and fix it.
@@ -21,6 +21,9 @@ If `xcodebuild -version` works on this machine, build here instead.
 **If the user is new to iOS**, explain an Apple term the first time it affects them, such as a scheme they
 must choose or a signing error. Search `${CLAUDE_PLUGIN_ROOT}/references/plain-language-terms.md` for
 that one term; its first lines say how.
+
+**An Expo app** (`expo` in its `package.json`) has other quick checks, another workflow and its own kind of
+screen test: read `expo-development` for those. Waiting for a run and reading it, below, are the same.
 
 ## Before the first change
 
@@ -180,7 +183,7 @@ A job that never got one shows a capacity note and no steps.
 
 ## No workflow yet
 
-This plugin ships one, `assets/ios-build.yml`. Adding it changes the user's repository, so say what it
+This plugin ships one, `assets/ios-build.yml`, and another for Expo apps in `expo-development`. Adding it changes the user's repository, so say what it
 does and what it costs, and get their agreement. Then follow
 `${CLAUDE_PLUGIN_ROOT}/commands/install-ios-build.md`; the user can also run it as `/install-ios-build`.
 
@@ -203,5 +206,5 @@ them and tell the user.
 ## Out of scope
 
 - Choosing a stack: that is `ios-app-planning`.
-- How to write Swift and SwiftUI well: that is `swiftui-development`.
+- How to write the app well: that is `swiftui-development`, or `expo-development` for Expo.
 - Signing, TestFlight and the App Store.

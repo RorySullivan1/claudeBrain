@@ -7,7 +7,7 @@ description: >-
 
 # iOS app planning
 
-**Routes to:** `ios-cloud-build`, `swiftui-development`
+**Routes to:** `expo-development`, `ios-cloud-build`, `swiftui-development`
 
 Turn an app idea into one stack and a one-page plan. The user may never have built an app, so you make the
 technical choice and explain it; they correct the facts about their idea.
@@ -20,7 +20,7 @@ technical choice and explain it; they correct the facts about their idea.
 - **Plain words.** Explain a term the first time you use it: "SwiftUI, Apple's own toolkit for building
   screens". Before you explain an Apple term, search
   `${CLAUDE_PLUGIN_ROOT}/references/plain-language-terms.md` for it; its first lines say how.
-- **Say what is unproven.** See [Expo](#expo-is-unproven-here).
+- **Say what is unproven.** See [Expo](#what-expo-is-proven-to-do-here).
 
 ## 1. Learn the four facts
 
@@ -52,7 +52,7 @@ asks for one.
 2. **SwiftUI:** Android isn't needed now or soon, or the app is built around something Apple-only, such as
    the Health app or Apple Watch.
 3. **Expo:** the app needs the phone's own features, such as working all day with no signal, and Android is
-   needed now or soon after. Unproven here, so it takes the user's agreement.
+   needed now or soon after.
 
 If the user wants an app although a web page would do, tell them once, then use lines 2 and 3. An app that
 is only a website is different: Apple may refuse it, so say that plainly.
@@ -69,7 +69,7 @@ why, and leave the choice of service for later.
 | Phone features | What Safari allows, below | All of Apple's | [Many ready made](https://docs.expo.dev/versions/latest/), including [widgets](https://docs.expo.dev/versions/latest/sdk/widgets/); the rest through add-ons or [your own Swift](https://docs.expo.dev/modules/overview/) |
 | Saves data on the phone | Yes, with a limit, below | [SwiftData](https://developer.apple.com/documentation/swiftdata), iOS 17 and later | [SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/) and others |
 | Main cost | No App Store listing | Android means writing a second app | A layer between the app and Apple's features, and its updates to keep up with |
-| In this plugin | Not covered | Built and tested by `ios-cloud-build` | Unproven |
+| In this plugin | Not covered | iPhone app built and tested | iPhone app built and tested; Android not |
 
 ## When a web page does the job better
 
@@ -99,19 +99,17 @@ an alert matters. These do need an app:
 This plugin builds iPhone apps. If the answer is a web page, write the plan as usual, with the page's
 sections as its screens, and stop there; the page itself is ordinary web work.
 
-## Expo is unproven here
+## What Expo is proven to do here
 
-Nobody has yet built an Expo app with this plugin from a machine without a Mac. Expo's documentation says [a
-simulator build needs no Apple account](https://docs.expo.dev/build-reference/simulators/), but [claudeBrain
-issue 170](https://github.com/RorySullivan1/claudeBrain/issues/170) has to confirm the whole process first.
-Until this section changes:
+On 2027-01-02 a small Expo app was made in a cloud session, built on a GitHub Mac and used in an iPhone
+simulator, where it kept its data after a restart. No Mac, Apple account or Expo account was needed.
+`expo-development` holds the steps. Tell the user what that leaves open:
 
-- When Expo fits best, say so, and say in the same breath that it is unproven here. Never describe it as
-  working.
-- Offer the choice: start in SwiftUI for iPhone now and accept a second app for Android later, or try Expo
-  knowing the build may not work. Recommend SwiftUI if iPhone can come first, and Expo if Android users must
-  have it at launch.
-- Mark it in the plan: `Stack: Expo (unproven)`. Don't set the project up until the user agrees.
+- **Android is not covered.** The same code should run there, but this plugin has no way to build or test it.
+  If Android users must have it at launch, say that this part is still theirs to solve.
+- **A Mac build is slow.** A small app took 20 to 26 minutes, against 5 to 12 for SwiftUI, and a private
+  repository pays for those minutes. Most mistakes are caught before it, without a Mac.
+- **Real phones are untested**, as they are for SwiftUI.
 
 ## Costs to mention early
 
@@ -155,8 +153,8 @@ plan in your reply.
 - Keep it to one page, with no code and no file layout.
 
 Then tell the user the pick, the reason, the trade-off and what you assumed, and ask if the plan is right
-before anything is built. For a SwiftUI app, writing it is `swiftui-development`, and building and
-testing it is `ios-cloud-build`.
+before anything is built. Writing it is `swiftui-development` or `expo-development`, and
+`ios-cloud-build` covers building and testing it.
 
 ## Worked example
 
@@ -168,11 +166,10 @@ testing it is `ios-cloud-build`.
   routes? I'd guess yes. And could the Android members join later? I'd guess yes."
 - **They say** yes to all three, with Android this year.
 - **Pick:** logging all day with no signal rules out a web page. Android this year points to Expo.
-- **Answer:** "Expo fits this best, because it makes one app for iPhone and Android that can save routes
-  with no signal. The catch is that I haven't proven I can build Expo apps here yet. The safer start is
-  SwiftUI, Apple's own toolkit: the iPhone version works sooner, but Android would be a second app. Since
-  iPhone can come first, I'd start with SwiftUI. Sharing routes also needs a server, which we'd choose
-  later."
+- **Answer:** "I'd use Expo, because it makes one app for iPhone and Android that can save routes with no
+  signal. The catch is an extra layer between the app and the phone, which needs updating a few times a year.
+  I can build and test the iPhone version here, but not the Android one yet. Sharing routes also needs a
+  server, which we'd choose later."
 
 ## Watch out
 

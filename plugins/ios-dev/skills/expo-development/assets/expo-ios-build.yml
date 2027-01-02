@@ -1,0 +1,183 @@
+# expo-ios-build: build an Expo app on a GitHub Mac and use it in an iPhone simulator.
+#
+# Install by copying this file to .github/workflows/expo-ios-build.yml. It needs no Apple or Expo account.
+# It expects one Expo app at the repository root, with a package-lock.json: it installs with npm. It makes
+# the Xcode project from app.json, builds the app with its JavaScript inside, and runs the Maestro flows in
+# .maestro/. With no flows, it only shows that the app opens and stays open.
+#
+# Cost: free in a public repository. In a private one a Mac costs $0.062 a minute once the plan's included
+# usage is spent, rounded up to a whole minute:
+# https://docs.github.com/en/billing/reference/actions-runner-pricing
+# It runs only for pull requests that change more than documentation, and by hand. A new push cancels the run
+# before it, and a stuck run stops after 60 minutes ($3.72). GitHub compares the whole pull request with
+# `paths`, so a docs-only push to one that also changes the app still builds. A skipped run leaves a required
+# check pending, so don't make this a required check while `paths` is in use.
+#
+# Settings (repository variables, all optional):
+#   IOS_APP_DIR     the app's folder, if it isn't the root. Then narrow `paths` to that folder too:
+#                   it is the one block meant to be edited.
+#   IOS_SIMULATOR   default: iPhone 17
+#   IOS_RUNNER      default: macos-26, which is Apple silicon. Don't use macos-26-intel: on 2027-01-02 it was
+#                   still building a two-screen app after 41 minutes, where Apple silicon took 9 to 16.
+# A `.xcode-version` file in the app's folder, such as `26.6`, picks the Xcode. Expo SDK 58 needs 26.4 or later:
+# https://docs.expo.dev/versions/latest/
+#
+# The token is read-only and no secrets are used, so it is safe on pull requests from forks. Maestro's and
+# Expo's usage statistics are switched off.
+# The `ios-report` artifact is what ios-dev's read_run.py downloads.
+# Probed offline: probes/probe_expo_build.py in the expo-development skill (ios-dev plugin)
+name: expo-ios-build
+
+on:
+  pull_request:
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!docs/**"
+      - "!LICENSE*"
+      - "!.gitignore"
+      - "!.claude/**"
+      - "!.github/**"
+      - ".github/workflows/expo-ios-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ${{ vars.IOS_APP_DIR || '.' }}
+    env:
+      SIMULATOR: ${{ vars.IOS_SIMULATOR || 'iPhone 17' }}
+      MAESTRO_VERSION: "2.14.0"
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+      MAESTRO_CLI_NO_ANALYTICS: "true"
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+      EXPO_NO_TELEMETRY: "1"
+      LANG: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          if [ ! -f .xcode-version ]; then
+            echo "::notice::No .xcode-version file, so this uses the runner's default Xcode"
+            exit 0
+          fi
+          xcode="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app"
+          if [ ! -d "$xcode" ]; then
+            echo "::error::.xcode-version asks for $xcode, which is not on this runner"
+            ls -d /Applications/Xcode*
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Install the packages
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::No package-lock.json in $PWD. This workflow installs with npm. If the app is in another folder, set the IOS_APP_DIR repository variable"
+            exit 1
+          fi
+          # npm doesn't retry a download that stalls partway, which happens on these Macs.
+          for attempt in 1 2 3; do
+            npm ci --no-audit --no-fund && exit 0
+            echo "::warning::npm ci failed, attempt $attempt of 3"
+          done
+          exit 1
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          if [ -f ios/Podfile ]; then
+            (cd ios && pod install)
+          fi
+      # Xcode finds no simulator if it looks before they are ready, which happened on an Intel Mac. Listing them
+      # waits for that. Starting one here too slowed the build and didn't shorten the run.
+      - name: Find the simulator
+        run: |
+          device="$(xcrun simctl list devices available --json |
+            jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
+          if [ "$device" = null ]; then
+            echo "::error::No simulator called $SIMULATOR on this Mac. Set the IOS_SIMULATOR repository variable to one of these"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+      - name: Build the app
+        run: |
+          shopt -s nullglob
+          cd ios
+          workspaces=(*.xcworkspace)
+          projects=(*.xcodeproj)
+          if [ ${#workspaces[@]} -gt 0 ]; then
+            container=(-workspace "${workspaces[0]}")
+          else
+            container=(-project "${projects[0]}")
+          fi
+          xcodebuild -version
+          # Release puts the JavaScript inside the app, so it runs with no development server. It would
+          # also build for every kind of Mac and write debug files; the last two settings skip that.
+          xcodebuild build \
+            "${container[@]}" \
+            -scheme "${projects[0]%.*}" \
+            -configuration Release \
+            -destination "platform=iOS Simulator,id=$DEVICE" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/Build.xcresult" \
+            -quiet \
+            ONLY_ACTIVE_ARCH=YES DEBUG_INFORMATION_FORMAT=dwarf
+      - name: Get Maestro
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          echo "$MAESTRO_SHA256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+      - name: Test in the simulator
+        run: |
+          xcrun simctl bootstatus "$DEVICE" -b
+          apps=("$RUNNER_TEMP"/DerivedData/Build/Products/Release-iphonesimulator/*.app)
+          report="$RUNNER_TEMP/ios-report"
+          mkdir -p "$report"
+          xcrun simctl install "$DEVICE" "${apps[0]}"
+          if ! ls .maestro/*.y*ml > /dev/null 2>&1; then
+            # No flows yet, so only show that the app opens and stays open.
+            id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${apps[0]}/Info.plist")"
+            pid="$(xcrun simctl launch "$DEVICE" "$id" | sed 's/.*: //')"
+            sleep 60
+            mkdir -p "$report/maestro/no-flows/The app opens"
+            xcrun simctl io "$DEVICE" screenshot "$report/maestro/no-flows/The app opens/after one minute.png"
+            if ! ps -p "$pid" > /dev/null; then
+              echo "::error::$id closed by itself within a minute of opening"
+              exit 1
+            fi
+            echo "::notice::No tests in .maestro, so this run only shows that the app opens"
+            exit 0
+          fi
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test \
+            --format junit --output "$report/maestro.xml" \
+            --test-output-dir "$report/maestro" \
+            .maestro
+      - name: Collect the results
+        if: always()
+        run: |
+          bundle="$RUNNER_TEMP/Build.xcresult"
+          report="$RUNNER_TEMP/ios-report"
+          [ -d "$bundle" ] || exit 0
+          mkdir -p "$report"
+          xcrun xcresulttool get build-results --path "$bundle" > "$report/build-results.json" || true
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-report
+          path: ${{ runner.temp }}/ios-report
+          if-no-files-found: ignore
+          retention-days: 7

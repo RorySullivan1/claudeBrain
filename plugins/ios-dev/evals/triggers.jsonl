@@ -10,3 +10,7 @@
 {"id": "swiftui-development-para", "prompt": "My iPhone app forgets the shopping list every time I close it. Fix that.", "expect": ["skill:swiftui-development"]}
 {"id": "swiftui-development-neg", "prompt": "The iPhone app's Mac build finished for my last push. Show me the errors and the screenshots.", "expect": ["skill:ios-cloud-build"], "reject": ["skill:swiftui-development"]}
 {"id": "swiftui-development-neg-web", "prompt": "Build an accessible React settings page with a theme picker for our website.", "reject": ["skill:swiftui-development"]}
+{"id": "expo-development-1", "prompt": "Create a new Expo app with a list screen and a form. I only have a Windows laptop.", "expect": ["skill:expo-development"]}
+{"id": "expo-development-para", "prompt": "Our React Native app needs a page where people can change their display name. Add it.", "expect": ["skill:expo-development"]}
+{"id": "expo-development-neg", "prompt": "Add a page to my SwiftUI iPhone app where people can change their display name.", "expect": ["skill:swiftui-development"], "reject": ["skill:expo-development"]}
+{"id": "expo-development-neg-web", "prompt": "Add a display name form to our React website's account page.", "reject": ["skill:expo-development"]}
