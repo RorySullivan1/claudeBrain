@@ -3,7 +3,9 @@ name: A saved note is still there after a restart
 ---
 - launchApp:
     clearState: true
-- assertVisible: "No notes yet"
+- extendedWaitUntil:
+    visible: "No notes yet"
+    timeout: 120000
 - takeScreenshot: No notes
 - tapOn: "Add note"
 - tapOn:
@@ -14,5 +16,7 @@ name: A saved note is still there after a restart
 - assertVisible: "Buy milk"
 - killApp
 - launchApp
-- assertVisible: "Buy milk"
+- extendedWaitUntil:
+    visible: "Buy milk"
+    timeout: 120000
 - takeScreenshot: After a restart

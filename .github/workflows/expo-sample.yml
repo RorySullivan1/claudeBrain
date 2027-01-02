@@ -55,7 +55,12 @@ jobs:
             echo "::error::No package-lock.json in $PWD. This workflow installs with npm. If the app is in another folder, set the IOS_APP_DIR repository variable"
             exit 1
           fi
-          npm ci --no-audit --no-fund
+          # npm doesn't retry a download that stalls partway, which happens on these Macs.
+          for attempt in 1 2 3; do
+            npm ci --no-audit --no-fund && exit 0
+            echo "::warning::npm ci failed, attempt $attempt of 3"
+          done
+          exit 1
       - name: Generate the Xcode project
         run: |
           npx expo prebuild --platform ios --no-install
@@ -74,7 +79,8 @@ jobs:
             container=(-project "${projects[0]}")
           fi
           xcodebuild -version
-          # Release puts the JavaScript inside the app, so it runs with no development server.
+          # Release puts the JavaScript inside the app, so it runs with no development server. It would
+          # also build for every kind of Mac and write debug files; the last two settings skip that.
           xcodebuild build \
             "${container[@]}" \
             -scheme "${projects[0]%.*}" \
@@ -82,7 +88,8 @@ jobs:
             -destination "platform=iOS Simulator,name=$SIMULATOR,OS=latest" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Build.xcresult" \
-            -quiet
+            -quiet \
+            ONLY_ACTIVE_ARCH=YES DEBUG_INFORMATION_FORMAT=dwarf
       - name: Get Maestro
         run: |
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/maestro.zip" \
@@ -94,11 +101,56 @@ jobs:
           device="$(xcrun simctl list devices available --json |
             jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
           xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$RUNNER_TEMP"/DerivedData/Build/Products/Release-iphonesimulator/*.app
-          mkdir -p "$RUNNER_TEMP/ios-report"
+          apps=("$RUNNER_TEMP"/DerivedData/Build/Products/Release-iphonesimulator/*.app)
+          report="$RUNNER_TEMP/ios-report"
+          mkdir -p "$report"
+          xcrun simctl install "$device" "${apps[0]}"
+          if ! ls .maestro/*.y*ml > /dev/null 2>&1; then
+            # No flows yet, so only show that the app opens and stays open.
+            id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${apps[0]}/Info.plist")"
+            pid="$(xcrun simctl launch "$device" "$id" | sed 's/.*: //')"
+            sleep 60
+            mkdir -p "$report/maestro/no-flows/The app opens"
+            xcrun simctl io "$device" screenshot "$report/maestro/no-flows/The app opens/after one minute.png"
+            if ! ps -p "$pid" > /dev/null; then
+              echo "::error::$id closed by itself within a minute of opening"
+              exit 1
+            fi
+            echo "::notice::No tests in .maestro, so this run only shows that the app opens"
+            exit 0
+          fi
           "$RUNNER_TEMP/maestro/bin/maestro" --device "$device" test \
-            --format junit --output "$RUNNER_TEMP/ios-report/maestro.xml" \
-            --test-output-dir "$RUNNER_TEMP/ios-report/maestro" \
+            --format junit --output "$report/maestro.xml" \
+            --test-output-dir "$report/maestro" \
+            .maestro
+      - name: "Trial only: the same step with no flows"
+        if: always()
+        run: |
+          mv .maestro /tmp/flows
+          device="$(xcrun simctl list devices available --json |
+            jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
+          xcrun simctl bootstatus "$device" -b
+          apps=("$RUNNER_TEMP"/DerivedData/Build/Products/Release-iphonesimulator/*.app)
+          report="$RUNNER_TEMP/ios-report"
+          mkdir -p "$report"
+          xcrun simctl install "$device" "${apps[0]}"
+          if ! ls .maestro/*.y*ml > /dev/null 2>&1; then
+            # No flows yet, so only show that the app opens and stays open.
+            id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${apps[0]}/Info.plist")"
+            pid="$(xcrun simctl launch "$device" "$id" | sed 's/.*: //')"
+            sleep 60
+            mkdir -p "$report/maestro/no-flows/The app opens"
+            xcrun simctl io "$device" screenshot "$report/maestro/no-flows/The app opens/after one minute.png"
+            if ! ps -p "$pid" > /dev/null; then
+              echo "::error::$id closed by itself within a minute of opening"
+              exit 1
+            fi
+            echo "::notice::No tests in .maestro, so this run only shows that the app opens"
+            exit 0
+          fi
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$device" test \
+            --format junit --output "$report/maestro.xml" \
+            --test-output-dir "$report/maestro" \
             .maestro
       - name: Collect the results
         if: always()

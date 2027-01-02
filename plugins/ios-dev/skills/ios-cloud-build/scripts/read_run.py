@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ElementTree
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
@@ -188,13 +189,32 @@ def test_results(report: Path) -> tuple[list[str], list[dict]]:
     return passed, failures
 
 
+def maestro_results(report: Path) -> tuple[list[str], list[dict]] | None:
+    """The same for an Expo app, whose screen tests are Maestro's and come as a JUnit file."""
+    try:
+        cases = list(ElementTree.parse(report / "maestro.xml").iter("testcase"))
+    except (FileNotFoundError, ElementTree.ParseError):
+        return None
+    passed, failures = [], []
+    for case in cases:
+        problems = [*case.findall("failure"), *case.findall("error")]
+        if problems:
+            failures.append({"test": case.get("name"),
+                             "messages": [(p.text or p.get("message") or "").strip() for p in problems]})
+        elif case.get("status", "SUCCESS") == "SUCCESS":
+            passed.append(case.get("name"))
+    return passed, failures
+
+
 def screenshots(report: Path) -> list[dict]:
     folder = report / "attachments"
     manifest = load(folder / "manifest.json") or []
     return [{"test": test.get("testIdentifier"), "name": NAME_SUFFIX.sub("", item.get("suggestedHumanReadableName") or ""),
              "path": str(folder / item["exportedFileName"])}
             for test in manifest for item in test.get("attachments", [])
-            if Path(item["exportedFileName"]).suffix.lower() in IMAGES]
+            if Path(item["exportedFileName"]).suffix.lower() in IMAGES] + [
+            {"test": path.relative_to(report / "maestro").parts[1], "name": path.stem, "path": str(path)}
+            for path in sorted((report / "maestro").glob("*/*/**/*")) if path.suffix.lower() in IMAGES]
 
 
 def log_errors(log: str) -> tuple[list[dict], list[str]]:
@@ -217,9 +237,11 @@ def log_errors(log: str) -> tuple[list[dict], list[str]]:
 def read(report: Path, log: str | None) -> dict:
     summary = load(report / "test-summary.json")
     passed, failed = test_results(report)
-    return {"errors": build_errors(report), "failed_tests": failed, "passed_tests": passed,
-            "tests": {"passed": summary.get("passedTests", 0), "failed": summary.get("failedTests", 0)}
-                     if summary else None,
+    tests = {"passed": summary.get("passedTests", 0), "failed": summary.get("failedTests", 0)} if summary else None
+    if maestro := maestro_results(report):
+        passed, failed = maestro
+        tests = {"passed": len(passed), "failed": len(failed)}
+    return {"errors": build_errors(report), "failed_tests": failed, "passed_tests": passed, "tests": tests,
             "screenshots": screenshots(report), "log_tail": []} | (from_log(log) if log else {})
 
 
