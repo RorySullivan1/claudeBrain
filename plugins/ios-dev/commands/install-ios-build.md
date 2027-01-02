@@ -40,8 +40,12 @@ Pick by the app. An **Expo app** has `expo` among the `dependencies` in its `pac
 
 - **Public:** free.
 - **Private:** [$0.062 a minute](https://docs.github.com/en/billing/reference/actions-runner-pricing)
-  once the plan's included usage is spent. claudeBrain's one-screen sample takes 5 to 12 minutes, so
-  $0.31 to $0.74 a run, and the 30-minute limit caps a run at $1.86. Ask before you continue.
+  once the plan's included usage is spent. Ask before you continue.
+
+  | App | Measured on a small app | At most |
+  |---|---|---|
+  | Swift | 5 to 12 minutes, $0.31 to $0.74 | 30 minutes, $1.86 |
+  | Expo | 20 to 25 minutes, $1.25 to $1.55 | 60 minutes, $3.72 |
 
 If GitHub can't be reached, give both cases and ask.
 

@@ -13,7 +13,7 @@ Make an iPhone app in TypeScript, from Windows or a cloud session, and prove it 
 mistakes can be found before the Mac is needed, which matters because its build is slow.
 
 **Checked with** Expo SDK 58 on 2027-01-02. Expo changes several times a year, so its own pages win over
-this skill. Android is only ever built and tested by other means: nothing here proves it.
+this skill. Nothing here builds or tests Android.
 
 ## Principles
 
@@ -93,7 +93,7 @@ three kinds of test. Copy its shape for the first screen that saves something.
    npx tsc --noEmit                   # wrong types and misspelled names
    npx jest                           # rules and screens
    npx expo-doctor                    # package versions and app.json
-   npx expo export --platform ios --output-dir /tmp/ios-bundle    # everything the iPhone app imports exists
+   npx expo export --platform ios     # everything the app imports exists; writes dist/, which is ignored
    ```
 
    If `tsc` can't find the types for a `.css` file in a new project, start `npx expo start` once and stop it:
@@ -112,7 +112,11 @@ The workflow is `assets/expo-ios-build.yml`. Install it by following
 `${CLAUDE_PLUGIN_ROOT}/commands/install-ios-build.md`, which covers Expo apps, after telling the user what it
 does and costs. It makes the Xcode project, builds the app, and runs the flows in `.maestro/`.
 
-Times to follow.
+**A run takes 20 to 25 minutes**, measured on a two-screen app on 2027-01-02. That is free in a public
+repository. In a private one it is about $1.25 to $1.55 [once the plan's included minutes are
+spent](https://docs.github.com/en/billing/reference/actions-runner-pricing), so put several changes in one push.
+It uses Apple silicon Macs. An Intel Mac was still building after 41 minutes, so if no Apple silicon Mac is free,
+wait instead of changing `IOS_RUNNER`.
 
 ### Testing by using the app
 
@@ -151,8 +155,8 @@ start on GitHub's Mac takes longer. Take a screenshot of each screen you changed
 The same code can run as a web page, so you can see a screen in seconds. It shows layout and wording. Buttons,
 titles and fonts look different on an iPhone, so never show it to the user as the iPhone app.
 
-Run `npx expo export --platform web --output-dir /tmp/web` with `"web": { "output": "single" }` in
-`app.json`, serve that folder, and take the picture with a headless browser at 402 by 874. Two traps:
+Run `npx expo export --platform web` with `"web": { "output": "single" }` in
+`app.json`, serve the `dist` folder it writes, and take the picture with a headless browser at 402 by 874. Two traps:
 
 - `expo-sqlite` needs [extra setup for the web](https://docs.expo.dev/versions/latest/sdk/sqlite/#web-setup),
   and `withExclusiveTransactionAsync` doesn't exist there.

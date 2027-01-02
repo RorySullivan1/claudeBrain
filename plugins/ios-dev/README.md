@@ -7,7 +7,7 @@ claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install ios-dev@claudebrain
 ```
 
-**Always-on context cost:** ~166 tokens per session (`claude plugin details ios-dev@claudebrain`, less the ~30 it counts for `/install-ios-build`, which is never listed). Skills and agents add more only when they fire.
+**Always-on context cost:** ~216 tokens per session (`claude plugin details ios-dev@claudebrain`, less the ~30 it counts for `/install-ios-build`, which is never listed). Skills and agents add more only when they fire.
 
 **Needs:** a GitHub repository, a signed-in `gh`, and Python 3.9 or later. No Mac, iPhone or Apple account. `/install-ios-build` adds the workflow that builds the app. The optional quick checks need Swift on Linux, which they can download.
 
@@ -50,7 +50,7 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## The Expo workflow
 
-`skills/expo-development/assets/expo-ios-build.yml` has the same triggers and limits, but stops a stuck run after 60 minutes ($3.72 in a private repository), because an Expo app takes longer to build. @@READMECOST@@
+`skills/expo-development/assets/expo-ios-build.yml` has the same triggers and limits, but stops a stuck run after 60 minutes ($3.72 in a private repository), because an Expo app takes longer to build. A two-screen app took 20 to 25 minutes on Apple silicon (2027-01-02), so about $1.25 to $1.55 a run in a private repository. It uses Apple silicon by default: an Intel Mac was still building after 41 minutes.
 
 ## Quick checks on Linux
 
@@ -81,4 +81,4 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## Claim ledger
 
-`reviews/ledger.jsonl` holds 25 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
+`reviews/ledger.jsonl` holds 31 recorded judgment(s) about this plugin's factual claims (schema: claudebrain's `claim-grounding` skill).
