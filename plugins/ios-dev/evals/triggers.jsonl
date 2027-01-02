@@ -1,16 +1,19 @@
 {"id": "ios-cloud-build-1", "prompt": "I only have Windows. Build my iPhone app on a GitHub Mac runner and tell me if the tests pass.", "expect": ["skill:ios-cloud-build"]}
-{"id": "ios-cloud-build-2", "prompt": "Add a Reset button to the SwiftUI counter screen and make sure the app still builds.", "expect": ["skill:ios-cloud-build"], "accept": ["skill:swiftui-development"]}
+{"id": "ios-cloud-build-2", "prompt": "Add a Reset button to the SwiftUI counter screen and make sure the app still builds.", "expect": ["skill:ios-cloud-build"], "accept": ["skill:swiftui-development", "agent:ios-developer"]}
 {"id": "ios-cloud-build-para", "prompt": "I don't own any Apple hardware. How can I see what my phone app looks like after your last change?", "expect": ["skill:ios-cloud-build"]}
 {"id": "ios-cloud-build-neg", "prompt": "The GitHub Actions run for our Python package failed in pytest on ubuntu-latest. Work out why.", "reject": ["skill:ios-cloud-build"]}
 {"id": "ios-app-planning-1", "prompt": "I want to make an iPhone app for tracking my houseplants. Should I use SwiftUI or React Native?", "expect": ["skill:ios-app-planning"]}
 {"id": "ios-app-planning-para", "prompt": "My bakery already has a website. Is it worth getting something into the App Store too, and what would I make it with?", "expect": ["skill:ios-app-planning"]}
 {"id": "ios-app-planning-neg", "prompt": "Plan a Power Apps canvas app that our technicians open on their phones to log site visits.", "reject": ["skill:ios-app-planning"]}
 {"id": "ios-app-planning-neg-build", "prompt": "The SwiftUI settings screen is finished. Run the iPhone app's tests and show me the screen.", "expect": ["skill:ios-cloud-build"], "reject": ["skill:ios-app-planning"]}
-{"id": "swiftui-development-1", "prompt": "Add a settings page to my SwiftUI app where people pick a theme, and keep their choice.", "expect": ["skill:swiftui-development"]}
-{"id": "swiftui-development-para", "prompt": "My iPhone app forgets the shopping list every time I close it. Fix that.", "expect": ["skill:swiftui-development"]}
-{"id": "swiftui-development-neg", "prompt": "The iPhone app's Mac build finished for my last push. Show me the errors and the screenshots.", "expect": ["skill:ios-cloud-build"], "reject": ["skill:swiftui-development"]}
+{"id": "swiftui-development-1", "prompt": "Add a settings page to my SwiftUI app where people pick a theme, and keep their choice.", "expect": ["skill:swiftui-development"], "accept": ["agent:ios-developer"]}
+{"id": "swiftui-development-para", "prompt": "My iPhone app forgets the shopping list every time I close it. Fix that.", "expect": ["skill:swiftui-development"], "accept": ["agent:ios-developer"]}
+{"id": "swiftui-development-neg", "prompt": "The iPhone app's Mac build finished for my last push. Show me the errors and the screenshots.", "expect": ["skill:ios-cloud-build"], "reject": ["skill:swiftui-development", "agent:ios-developer"]}
 {"id": "swiftui-development-neg-web", "prompt": "Build an accessible React settings page with a theme picker for our website.", "reject": ["skill:swiftui-development"]}
 {"id": "expo-development-1", "prompt": "Create a new Expo app with a list screen and a form. I only have a Windows laptop.", "expect": ["skill:expo-development"]}
-{"id": "expo-development-para", "prompt": "Our React Native app needs a page where people can change their display name. Add it.", "expect": ["skill:expo-development"]}
-{"id": "expo-development-neg", "prompt": "Add a page to my SwiftUI iPhone app where people can change their display name.", "expect": ["skill:swiftui-development"], "reject": ["skill:expo-development"]}
+{"id": "expo-development-para", "prompt": "Our React Native app needs a page where people can change their display name. Add it.", "expect": ["skill:expo-development"], "accept": ["agent:ios-developer"]}
+{"id": "expo-development-neg", "prompt": "Add a page to my SwiftUI iPhone app where people can change their display name.", "expect": ["skill:swiftui-development"], "accept": ["agent:ios-developer"], "reject": ["skill:expo-development"]}
 {"id": "expo-development-neg-web", "prompt": "Add a display name form to our React website's account page.", "reject": ["skill:expo-development"]}
+{"id": "ios-developer-1", "prompt": "Build a favourites feature for my SwiftUI iPhone app, get it tested on a Mac, and hand me back the diff and the screenshots.", "expect": ["agent:ios-developer"]}
+{"id": "ios-developer-para", "prompt": "People keep asking for a search box in our phone app, the Expo one. Go and make it without filling up this chat, and come back when you know it works.", "expect": ["agent:ios-developer"]}
+{"id": "ios-developer-neg", "prompt": "Build a favourites button for our React website with Vitest tests, run them, and hand me back the diff.", "expect": ["agent:ui-quality:frontend-developer"], "accept": ["skill:ui-quality:frontend-component-design"], "reject": ["agent:ios-developer"]}

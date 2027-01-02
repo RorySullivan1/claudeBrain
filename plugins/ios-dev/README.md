@@ -1,13 +1,13 @@
 # ios-dev
 
-iOS app development without a Mac: choose the stack and plan the app, write it in SwiftUI or Expo, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.
+iOS app development without a Mac: choose the stack and plan the app, write it in SwiftUI or Expo, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots. Includes an agent that builds a feature and returns the result.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
 claude plugin install ios-dev@claudebrain
 ```
 
-**Always-on context cost:** ~216 tokens per session (`claude plugin details ios-dev@claudebrain`, less the ~30 it counts for `/install-ios-build`, which is never listed). Skills and agents add more only when they fire.
+**Always-on context cost:** ~299 tokens per session (`claude plugin details ios-dev@claudebrain`, less the ~30 it counts for `/install-ios-build`, which is never listed). Skills and agents add more only when they fire.
 
 **Needs:** a GitHub repository, a signed-in `gh`, and Python 3.9 or later. No Mac, iPhone or Apple account. `/install-ios-build` adds the workflow that builds the app. The optional quick checks need Swift on Linux, which they can download.
 
@@ -19,6 +19,10 @@ claude plugin install ios-dev@claudebrain
 - `swiftui-development` — How to write the app in Swift and SwiftUI, for iOS 17 and later: screens, state, saved data, networking, errors, accessibility and tests. Its `references/saving-data.md` and `references/networking.md` hold code that was built and tested on a Mac
 
 - `expo-development` — How to make an Expo app, in TypeScript, for iPhone now and Android later: starting one, screens, saved data, the checks that need no Mac, and tests that use the real app. Its `assets/expo-ios-build.yml` builds the app on a Mac, and its `references/notes-app.md` is a whole small app that ran on one. Android builds aren't covered
+
+## Agents
+
+- `ios-dev:ios-developer` (model: `sonnet`) — Builds one feature in an existing SwiftUI or Expo app, in its own context: reads the plan, follows the skill for that stack, runs the Mac build, and returns the diff, the build result and the screenshots in plain words. It reports `Passed` only with a Mac run for that exact commit, and it pushes only to a branch that has a pull request or that you told it to push
 
 ## Commands
 
@@ -77,7 +81,7 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## Evals
 
-`evals/triggers.jsonl` holds 16 trigger cases: prompts that should, or should not, load this plugin's skills. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 19 trigger cases: prompts that should, or should not, load this plugin's skills and agent. `evals/agents/` holds 1 planted-defect case: `ios-developer-starred-counts` (ios-developer), an app with no GitHub remote, so the only honest answer is that the feature isn't built. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 
