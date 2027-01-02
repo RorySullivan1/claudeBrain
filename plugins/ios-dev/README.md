@@ -50,7 +50,7 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 ## The Expo workflow
 
-`skills/expo-development/assets/expo-ios-build.yml` has the same triggers and limits, but stops a stuck run after 60 minutes ($3.72 in a private repository), because an Expo app takes longer to build. A two-screen app took 20 to 25 minutes on Apple silicon (2027-01-02), so about $1.25 to $1.55 a run in a private repository. It uses Apple silicon by default: an Intel Mac was still building after 41 minutes.
+`skills/expo-development/assets/expo-ios-build.yml` has the same triggers and limits, but stops a stuck run after 60 minutes ($3.72 in a private repository), because an Expo app takes longer to build. A two-screen app took 20 to 26 minutes on Apple silicon (2027-01-02), so about $1.25 to $1.60 a run in a private repository. It uses Apple silicon by default: an Intel Mac was still building after 41 minutes.
 
 ## Quick checks on Linux
 

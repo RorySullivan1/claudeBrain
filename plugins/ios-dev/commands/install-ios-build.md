@@ -45,7 +45,7 @@ Pick by the app. An **Expo app** has `expo` among the `dependencies` in its `pac
   | App | Measured on a small app | At most |
   |---|---|---|
   | Swift | 5 to 12 minutes, $0.31 to $0.74 | 30 minutes, $1.86 |
-  | Expo | 20 to 25 minutes, $1.25 to $1.55 | 60 minutes, $3.72 |
+  | Expo | 20 to 26 minutes, $1.25 to $1.60 | 60 minutes, $3.72 |
 
 If GitHub can't be reached, give both cases and ask.
 

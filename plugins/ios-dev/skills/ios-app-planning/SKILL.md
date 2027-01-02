@@ -107,7 +107,7 @@ simulator, where it kept its data after a restart. No Mac, Apple account or Expo
 
 - **Android is not covered.** The same code should run there, but this plugin has no way to build or test it.
   If Android users must have it at launch, say that this part is still theirs to solve.
-- **A Mac build is slow.** A small app took 20 to 25 minutes, against 5 to 12 for SwiftUI, and a private
+- **A Mac build is slow.** A small app took 20 to 26 minutes, against 5 to 12 for SwiftUI, and a private
   repository pays for those minutes. Most mistakes are caught before it, without a Mac.
 - **Real phones are untested**, as they are for SwiftUI.
 

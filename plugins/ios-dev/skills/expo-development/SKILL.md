@@ -112,8 +112,8 @@ The workflow is `assets/expo-ios-build.yml`. Install it by following
 `${CLAUDE_PLUGIN_ROOT}/commands/install-ios-build.md`, which covers Expo apps, after telling the user what it
 does and costs. It makes the Xcode project, builds the app, and runs the flows in `.maestro/`.
 
-**A run takes 20 to 25 minutes**, measured on a two-screen app on 2027-01-02. That is free in a public
-repository. In a private one it is about $1.25 to $1.55 [once the plan's included minutes are
+**A run takes 20 to 26 minutes**, measured on a two-screen app on 2027-01-02. That is free in a public
+repository. In a private one it is about $1.25 to $1.60 [once the plan's included minutes are
 spent](https://docs.github.com/en/billing/reference/actions-runner-pricing), so put several changes in one push.
 It uses Apple silicon Macs. An Intel Mac was still building after 41 minutes, so if no Apple silicon Mac is free,
 wait instead of changing `IOS_RUNNER`.

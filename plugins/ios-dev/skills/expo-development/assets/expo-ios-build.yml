@@ -100,7 +100,7 @@ jobs:
             (cd ios && pod install)
           fi
       # Xcode finds no simulator if it looks before they are ready, which happened on an Intel Mac. Listing them
-      # waits for that. Starting one here too made the build slower: 16 minutes against 9, one run each.
+      # waits for that. Starting one here too slowed the build and didn't shorten the run.
       - name: Find the simulator
         run: |
           device="$(xcrun simctl list devices available --json |
