@@ -1,6 +1,6 @@
 # ios-dev
 
-iOS app development without a Mac: choose the stack and plan the app, write it in SwiftUI, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.
+iOS app development without a Mac: choose the stack and plan the app, write it in SwiftUI or Expo, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots.
 
 ```bash
 claude plugin marketplace add RorySullivan1/claudeBrain
@@ -13,18 +13,20 @@ claude plugin install ios-dev@claudebrain
 
 ## Skills
 
-- `ios-app-planning` — Turns an app idea into one stack (a web page, SwiftUI or Expo) with a reason and a trade-off, and fills in its one-page `assets/app-plan.md`. Expo stays marked unproven until [issue 170](https://github.com/RorySullivan1/claudeBrain/issues/170) confirms it
+- `ios-app-planning` — Turns an app idea into one stack (a web page, SwiftUI or Expo) with a reason and a trade-off, and fills in its one-page `assets/app-plan.md`.
 - `ios-cloud-build` — The loop for building an iOS app from the cloud or Windows: change, push, wait for the Mac build, read the errors, tests and screenshots, fix. Its `scripts/check_swift.py` catches simple mistakes on Linux first, its `scripts/read_run.py` reads a run's results, and its `assets/ios-build.yml` is the workflow that builds the app
 
 - `swiftui-development` — How to write the app in Swift and SwiftUI, for iOS 17 and later: screens, state, saved data, networking, errors, accessibility and tests. Its `references/saving-data.md` and `references/networking.md` hold code that was built and tested on a Mac
 
+- `expo-development` — How to make an Expo app, in TypeScript, for iPhone now and Android later: starting one, screens, saved data, the checks that need no Mac, and tests that use the real app. Its `assets/expo-ios-build.yml` builds the app on a Mac, and its `references/notes-app.md` is a whole small app that ran on one. Android builds aren't covered
+
 ## Commands
 
-- `/install-ios-build` — Install the Mac build and test workflow into the current repo: copies the shipped file byte for byte, commits it on a branch, and with `--pr` opens the PR. User-invoked only (`disable-model-invocation`)
+- `/install-ios-build` — Install the Mac build and test workflow, for a Swift or an Expo app, into the current repo: copies the shipped file byte for byte, commits it on a branch, and with `--pr` opens the PR. User-invoked only (`disable-model-invocation`)
 
 ## Apple's terms
 
-`references/plain-language-terms.md` explains 57 terms, from bundle ID to provisioning profile, in at most three sentences each, with a link to the source. The skills look up one entry when a new term first matters to the user, so it costs nothing until then. An asset that starts using a new Apple term adds an entry, on one line.
+`references/plain-language-terms.md` explains 58 terms, from bundle ID to provisioning profile, in at most three sentences each, with a link to the source. The skills look up one entry when a new term first matters to the user, so it costs nothing until then. An asset that starts using a new Apple term adds an entry, on one line.
 
 ## The build workflow
 
@@ -46,6 +48,10 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 - A newer push cancels the run before it.
 - A stuck run stops after 30 minutes, which is $1.86 at most.
 
+## The Expo workflow
+
+`skills/expo-development/assets/expo-ios-build.yml` has the same triggers and limits, but stops a stuck run after 60 minutes ($3.72 in a private repository), because an Expo app takes longer to build. @@READMECOST@@
+
 ## Quick checks on Linux
 
 `skills/ios-cloud-build/scripts/check_swift.py` finds simple mistakes in seconds, so a Mac run isn't spent on them. `--install` gets the Swift that matches the app's Xcode from swift.org (1.1 GB, 1.7 GB on disk) and checks its signature. Without Swift, the rest of the plugin works as before.
@@ -65,11 +71,13 @@ claudeBrain's one-screen sample app took 5 minutes on an Apple silicon Mac and 1
 
 `skills/ios-cloud-build/probes/probe_ios_build.py` checks the workflow's limits, and runs its shell steps against stand-ins for Xcode. In claudeBrain it also checks that `ios-sample.yml`, which does run on a Mac, has the same steps. It needs bash, jq and PyYAML.
 
-`skills/ios-cloud-build/probes/probe_read_run.py` checks `read_run.py` against saved results from two real Mac runs, one with a compile error and one with failing tests, and checks its waiting and workflow lookup. All three run in CI on every pull request that changes a plugin, and need no network.
+`skills/ios-cloud-build/probes/probe_read_run.py` checks `read_run.py` against saved results from two real Mac runs, one with a compile error and one with failing tests, and checks its waiting and workflow lookup. 
+
+`skills/expo-development/probes/probe_expo_build.py` checks that the Expo workflow keeps the Swift one's limits, and runs its shell steps against stand-ins for npm, Xcode and the simulator. All four run in CI on every pull request that changes a plugin, and need no network.
 
 ## Evals
 
-`evals/triggers.jsonl` holds 12 trigger cases: prompts that should, or should not, load this plugin's skills. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
+`evals/triggers.jsonl` holds 16 trigger cases: prompts that should, or should not, load this plugin's skills. asset-forge's `/test-assets` command runs them; its `guides/testing.md` describes the method.
 
 ## Claim ledger
 

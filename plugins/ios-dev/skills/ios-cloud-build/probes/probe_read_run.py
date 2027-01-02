@@ -103,6 +103,21 @@ with tempfile.TemporaryDirectory() as root:
     check("passed tests are named, skipped ones are not", read_run.test_results(Path(root)), (["A/works()"], []))
 check("a very long log line is cut", len(read_run.log_errors("x" * 5000)[1][0]), read_run.LOG_WIDTH)
 
+with tempfile.TemporaryDirectory() as root:
+    # The layout of a real Maestro 2.14.0 run, with its failure message.
+    (Path(root) / "maestro.xml").write_text("""<testsuites><testsuite tests="2" failures="1">
+        <testcase name="Opens" status="SUCCESS"/>
+        <testcase name="Saves" status="ERROR"><failure>Assertion is false: "Buy milk" is visible</failure></testcase>
+        </testsuite></testsuites>""")
+    picture = Path(root) / "maestro/2027-01-02_011506/Saves/screenshots/step-004.png"
+    picture.parent.mkdir(parents=True)
+    picture.touch()
+    code, got = read("--report", root)
+check("an Expo app's failed flow fails the run, with its message", (code, got["failed_tests"]),
+      (1, [{"test": "Saves", "messages": ['Assertion is false: "Buy milk" is visible']}]))
+check("its passed flow is named and counted", (got["passed_tests"], got["tests"]), (["Opens"], {"passed": 1, "failed": 1}))
+check("its picture comes with the flow's name", [(s["test"], s["name"]) for s in got["screenshots"]], [("Saves", "step-004")])
+
 
 def workflow_among(files: dict[str, str]) -> str:
     with tempfile.TemporaryDirectory() as root:

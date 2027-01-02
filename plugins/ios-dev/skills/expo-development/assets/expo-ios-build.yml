@@ -1,3 +1,31 @@
+# expo-ios-build: build an Expo app on a GitHub Mac and use it in an iPhone simulator.
+#
+# Install by copying this file to .github/workflows/expo-ios-build.yml. It needs no Apple or Expo account.
+# It expects one Expo app at the repository root, with a package-lock.json: it installs with npm. It makes
+# the Xcode project from app.json, builds the app with its JavaScript inside, and runs the Maestro flows in
+# .maestro/. With no flows, it only shows that the app opens and stays open.
+#
+# Cost: free in a public repository. In a private one a Mac costs $0.062 a minute once the plan's included
+# usage is spent, rounded up to a whole minute:
+# https://docs.github.com/en/billing/reference/actions-runner-pricing
+# It runs only for pull requests that change more than documentation, and by hand. A new push cancels the run
+# before it, and a stuck run stops after 60 minutes ($3.72). GitHub compares the whole pull request with
+# `paths`, so a docs-only push to one that also changes the app still builds. A skipped run leaves a required
+# check pending, so don't make this a required check while `paths` is in use.
+#
+# Settings (repository variables, all optional):
+#   IOS_APP_DIR     the app's folder, if it isn't the root. Then narrow `paths` to that folder too:
+#                   it is the one block meant to be edited.
+#   IOS_SIMULATOR   default: iPhone 17
+#   IOS_RUNNER      default: macos-26-intel. macos-26 (Apple silicon) was short of Macs in December 2026:
+#                   https://github.com/orgs/community/discussions/211885
+# A `.xcode-version` file in the app's folder, such as `26.6`, picks the Xcode. Expo SDK 58 needs 26.4 or later:
+# https://docs.expo.dev/versions/latest/
+#
+# The token is read-only and no secrets are used, so it is safe on pull requests from forks. Maestro's and
+# Expo's usage statistics are switched off.
+# The `ios-report` artifact is what ios-dev's read_run.py downloads.
+# Probed offline: probes/probe_expo_build.py in the expo-development skill (ios-dev plugin)
 name: expo-ios-build
 
 on:

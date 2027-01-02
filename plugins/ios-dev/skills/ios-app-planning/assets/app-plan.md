@@ -4,7 +4,7 @@
 
 ## Stack
 
-**<SwiftUI | Expo (unproven) | Web page>**
+**<SwiftUI | Expo | Web page>**
 
 - **Why:** <the fact about this app that decided it>
 - **Trade-off:** <what this choice costs>
