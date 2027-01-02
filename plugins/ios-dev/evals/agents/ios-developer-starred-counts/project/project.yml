@@ -1,0 +1,41 @@
+# XcodeGen spec: the source of truth for the Xcode project, which is generated and never committed.
+name: Tally
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_IDENTITY: "-"
+targets:
+  Tally:
+    type: application
+    platform: iOS
+    sources:
+      - App/TallyApp.swift
+      - App/Model
+      - App/Screens
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  TallyUnitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [UnitTests]
+    dependencies:
+      - target: Tally
+  TallyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Tally
+schemes:
+  Tally:
+    build:
+      targets:
+        Tally: all
+    test:
+      targets: [TallyUnitTests, TallyUITests]

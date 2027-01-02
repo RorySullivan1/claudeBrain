@@ -35,7 +35,7 @@ examples/ios-sample/              ← a small iOS app, built and tested on a Mac
 | `power-platform` | Canvas apps, Power Fx, SharePoint, Power BI, Power Query, Graph. |
 | `brand-publishing`, `print-pdf`, `tech-docs` | Branding → decks/documents; WeasyPrint PDF + factsheet; technical docs. |
 | `ui-quality` | Accessibility audits (WCAG 2.2 AA), UX reviews, front-end component design, a React developer agent. |
-| `ios-dev` | iOS apps without a Mac: choose the stack, write SwiftUI or Expo, build and test on a GitHub Mac runner, read the results back. |
+| `ios-dev` | iOS apps without a Mac: choose the stack, write SwiftUI or Expo, build and test on a GitHub Mac runner, read the results back; an iOS developer agent. |
 
 Each plugin's `README.md` lists its assets and its measured always-on context cost.
 

@@ -39,9 +39,9 @@ see [Skill listing budget](#skill-listing-budget) before picking a set.
 | `print-pdf` | ~87 | 356 | Print-first HTML/CSS rendered to PDF with WeasyPrint, and a branded product factsheet template built on it. |
 | `tech-docs` | ~88 | 359 | Developer-facing technical documentation and end-user guides. |
 | `ui-quality` | ~290 | 159 | Accessibility audits to WCAG 2.2 AA and UX reviews for web, Power Apps, HTML email, PDF and deck surfaces, plus front-end component design and a React developer agent. |
-| `ios-dev` | ~166 | 677 | iOS app development without a Mac: choose the stack and plan the app, write it in SwiftUI, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots. |
+| `ios-dev` | ~299 | 881 | iOS app development without a Mac: choose the stack and plan the app, write it in SwiftUI or Expo, build and test it on a GitHub Mac runner, then read back the errors, test results and simulator screenshots. Includes an agent that builds a feature and returns the result. |
 
-All sixteen together come to about 5,990 always-on tokens (13,498 before descriptions were cut
+All sixteen together come to about 6,123 always-on tokens (13,498 before descriptions were cut
 to about 150 characters to fit the shared listing, 20,906 before the first trim), the same
 descriptions a project loaded every session when it took the whole asset set as one `.claude/`
 folder, as the old example project did. The core alone is about 553. That difference is the
@@ -57,7 +57,7 @@ fit one by one can overflow together. Measured with claudebrain's `hooks/listing
 |---|---|---|---|
 | This repo's `.claude/settings.json` (4 plugins) | 30 | 4,694 | 59% |
 | `examples/consumer` (9 plugins) | 40 | 6,945 | 87% |
-| All 16 plugins | 83 | 14,368 | 180% |
+| All 16 plugins | 85 | 14,823 | 185% |
 
 Both shipped sets fit; they did not before descriptions were cut to about 150 characters (they
 listed 12,571 and 22,647). All 16 at once still overflow a 200k model, so enable the plugins a
