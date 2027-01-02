@@ -99,6 +99,19 @@ jobs:
           if [ -f ios/Podfile ]; then
             (cd ios && pod install)
           fi
+      # The simulator starts up while the app builds. Asking for it by id also avoids a failure seen on an
+      # Intel Mac, where Xcode looked before any simulator was ready and found none.
+      - name: Start the simulator
+        run: |
+          device="$(xcrun simctl list devices available --json |
+            jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
+          if [ "$device" = null ]; then
+            echo "::error::No simulator called $SIMULATOR on this Mac. Set the IOS_SIMULATOR repository variable to one of these"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          xcrun simctl boot "$device"
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
       - name: Build the app
         run: |
           shopt -s nullglob
@@ -117,7 +130,7 @@ jobs:
             "${container[@]}" \
             -scheme "${projects[0]%.*}" \
             -configuration Release \
-            -destination "platform=iOS Simulator,name=$SIMULATOR,OS=latest" \
+            -destination "platform=iOS Simulator,id=$DEVICE" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -resultBundlePath "$RUNNER_TEMP/Build.xcresult" \
             -quiet \
@@ -130,20 +143,18 @@ jobs:
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
       - name: Test in the simulator
         run: |
-          device="$(xcrun simctl list devices available --json |
-            jq -r --arg name "$SIMULATOR" '[.devices | to_entries | sort_by(.key)[] | .value[] | select(.name == $name)] | last | .udid')"
-          xcrun simctl bootstatus "$device" -b
+          xcrun simctl bootstatus "$DEVICE" -b
           apps=("$RUNNER_TEMP"/DerivedData/Build/Products/Release-iphonesimulator/*.app)
           report="$RUNNER_TEMP/ios-report"
           mkdir -p "$report"
-          xcrun simctl install "$device" "${apps[0]}"
+          xcrun simctl install "$DEVICE" "${apps[0]}"
           if ! ls .maestro/*.y*ml > /dev/null 2>&1; then
             # No flows yet, so only show that the app opens and stays open.
             id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${apps[0]}/Info.plist")"
-            pid="$(xcrun simctl launch "$device" "$id" | sed 's/.*: //')"
+            pid="$(xcrun simctl launch "$DEVICE" "$id" | sed 's/.*: //')"
             sleep 60
             mkdir -p "$report/maestro/no-flows/The app opens"
-            xcrun simctl io "$device" screenshot "$report/maestro/no-flows/The app opens/after one minute.png"
+            xcrun simctl io "$DEVICE" screenshot "$report/maestro/no-flows/The app opens/after one minute.png"
             if ! ps -p "$pid" > /dev/null; then
               echo "::error::$id closed by itself within a minute of opening"
               exit 1
@@ -151,7 +162,7 @@ jobs:
             echo "::notice::No tests in .maestro, so this run only shows that the app opens"
             exit 0
           fi
-          "$RUNNER_TEMP/maestro/bin/maestro" --device "$device" test \
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$DEVICE" test \
             --format junit --output "$report/maestro.xml" \
             --test-output-dir "$report/maestro" \
             .maestro

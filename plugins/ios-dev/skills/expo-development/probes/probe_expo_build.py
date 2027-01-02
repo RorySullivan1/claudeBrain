@@ -81,7 +81,8 @@ def run_step(name: str, files: tuple[str, ...] = (), **env: str) -> tuple[int, s
             tool.chmod(0o755)
         done = subprocess.run(["bash", "-e", "-c", steps[name]["run"]], cwd=app, capture_output=True, text=True,
                               env={"PATH": f"{tools}:{os.environ['PATH']}", "RUNNER_TEMP": str(temp), "LOG": str(log),
-                                   "SIMULATOR": "iPhone 17", "NPM_WORKS_ON": "1", "PODS": "", **env})
+                                   "SIMULATOR": "iPhone 17", "NPM_WORKS_ON": "1", "PODS": "", "DEVICE": "NEW",
+                                   "GITHUB_ENV": str(log), **env})
         return done.returncode, done.stdout, log.read_text().replace(str(temp), "TEMP").splitlines()
 
 
@@ -102,9 +103,13 @@ for made, expected in ((("ios/My.xcodeproj/x", "ios/My.xcworkspace/x"), "-worksp
     built = run_step("Build the app", made)[2][-1]
     check(f"it builds {expected.split()[1]}", re.search(r"xcodebuild build (.*?)-configuration Release", built)[1], expected)
 
+code, _, ran = run_step("Start the simulator")
+check("the newest iOS that has the chosen iPhone is started, and named for later steps",
+      (code, ran[1:]), (0, ["xcrun simctl boot NEW", "DEVICE=NEW"]))
+code, out, _ = run_step("Start the simulator", SIMULATOR="iPhone 3G")
+check("an iPhone this Mac lacks stops the run and names the setting", (code, "IOS_SIMULATOR" in out), (1, True))
+
 code, _, ran = run_step("Test in the simulator", (".maestro/save.yaml",))
-check("the newest iOS that has the chosen iPhone is used",
-      [c.split(" TEMP")[0] for c in ran if "install" in c], ["xcrun simctl install NEW"])
 check("the flows are run there", ran[-1].startswith("maestro --device NEW test --format junit"), True)
 check("with no build there is nothing to collect", run_step("Collect the results")[0], 0)
 
